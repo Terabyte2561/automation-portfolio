@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brian YT Shin — Supply Chain Automation & Analytics</title>
-<meta name="description" content="Seven interactive dashboards and five automation tools for reverse logistics — built with Python, SAP scripting and Google Apps Script. All data shown is synthetic.">
+<title>Brian YT Shin — Supply Chain Analytics & Automation</title>
+<meta name="description" content="Seven dashboards and five automation tools for reverse logistics, built with Python, SAP scripting and Google Apps Script. All data shown is synthetic.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -73,6 +73,7 @@ h1 .grad{background:linear-gradient(120deg,var(--cyan2),var(--violet) 60%,#f472b
 /* sections */
 section{padding:104px 0;position:relative}
 .sec-h{margin-bottom:44px;max-width:720px}
+.sec-h h2,.sec-h p{text-wrap:balance}
 .kicker{font-size:.74rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan2);margin-bottom:12px}
 h2{font-size:clamp(1.8rem,3.6vw,2.7rem);line-height:1.12;margin-bottom:14px}
 .sec-h p{color:var(--muted);font-size:1.02rem}
@@ -204,7 +205,7 @@ footer .lk a{color:var(--cyan2)}footer .lk a:hover{text-decoration:underline}
   <div class="wrap nav-in">
     <a class="brand" href="#top"><i>BS</i> Brian YT Shin</a>
     <div class="links">
-      <a href="#how">How it works</a><a href="#dash" class="keep">Dashboards</a><a href="#auto" class="keep">Automation</a><a href="#stack">Stack</a>
+      <a href="#how">How it works</a><a href="#dash" class="keep">Dashboards</a><a href="#auto" class="keep">Automations</a><a href="#stack">Toolbox</a>
       <button class="theme" id="theme" aria-label="Toggle theme" title="Toggle theme">◐</button>
     </div>
   </div>
@@ -216,15 +217,15 @@ footer .lk a{color:var(--cyan2)}footer .lk a:hover{text-decoration:underline}
   <div class="wrap hero-in">
     <span class="eyebrow"><b></b> Supply chain · reverse logistics</span>
     <h1>I build <span class="grad" id="word">dashboards</span><span class="caret"></span><br>that run themselves.</h1>
-    <p class="lead">Senior supply-chain manager at Verizon who ships production tools: interactive dashboards, SAP GUI automation and Google Apps Script pipelines — with no servers to maintain and no licenses to buy.</p>
+    <p class="lead">Senior supply chain manager at Verizon. I turn manual reporting and SAP work into dashboards and automations that run on their own, using Python, SAP scripting and Google Apps Script.</p>
     <div class="cta">
-      <a class="btn p" href="#dash">Explore the dashboards →</a>
-      <a class="btn g" href="#auto">See the automation</a>
+      <a class="btn p" href="#dash">View the dashboards →</a>
+      <a class="btn g" href="#auto">See the automations</a>
     </div>
     <div class="stats">
-      <div class="stat"><b data-n="7">0</b><span>live dashboards</span></div>
-      <div class="stat"><b data-n="5">0</b><span>automation tools</span></div>
-      <div class="stat"><b data-n="45" data-suf="+">0</b><span>active users across global supply chain</span></div>
+      <div class="stat"><b data-n="7">0</b><span>dashboards</span></div>
+      <div class="stat"><b data-n="5">0</b><span>automations</span></div>
+      <div class="stat"><b data-n="45" data-suf="+">0</b><span>active users in the global supply chain</span></div>
     </div>
   </div>
   <div class="scroll">scroll<i></i></div>
@@ -233,23 +234,23 @@ footer .lk a{color:var(--cyan2)}footer .lk a:hover{text-decoration:underline}
 <section id="how" class="wrap">
   <div class="sec-h reveal">
     <div class="kicker">How it works</div>
-    <h2>From inbox attachment to decision-ready chart, with no manual steps.</h2>
-    <p>Every dashboard below follows the same four-stage pattern. Hover over a stage to see what happens inside.</p>
+    <h2>From raw files to a finished dashboard, automatically.</h2>
+    <p>Every dashboard runs through the same four steps.</p>
   </div>
   <div class="pipe reveal" id="pipe">
-    <div class="node"><div class="n">01 · CAPTURE</div><h3>Sources</h3><p>Scheduled SAP exports, 3PL emails and Drive files arrive automatically, so nobody has to forward anything.</p><ul><li>SAP GUI scripting</li><li>Gmail attachments</li><li>Drive sync</li></ul></div>
-    <div class="node"><div class="n">02 · TRANSFORM</div><h3>Python &amp; Apps Script</h3><p>Every row is parsed, reconciled, enriched and costed. Business rules live in code, not in someone's head.</p><ul><li>pandas</li><li>openpyxl</li><li>Apps Script</li></ul></div>
-    <div class="node"><div class="n">03 · SNAPSHOT</div><h3>Versioned history</h3><p>Each run is stored as a dated snapshot, so every KPI can show day-over-day, week-over-week and since-launch change.</p><ul><li>Sheets</li><li>Drive</li><li>JSON cubes</li></ul></div>
-    <div class="node"><div class="n">04 · SERVE</div><h3>Single-file dashboards</h3><p>One HTML file per dashboard, with charts, filters and animations included. It opens instantly and works on a phone.</p><ul><li>Chart.js</li><li>Plotly</li><li>Apps Script web app</li></ul></div>
+    <div class="node"><div class="n">01 · CAPTURE</div><h3>Sources</h3><p>SAP exports, 3PL emails and Drive files arrive on a schedule. Nobody forwards anything.</p><ul><li>SAP GUI scripting</li><li>Gmail attachments</li><li>Drive sync</li></ul></div>
+    <div class="node"><div class="n">02 · TRANSFORM</div><h3>Python &amp; Apps Script</h3><p>Every row is parsed, reconciled and costed. The business rules live in code.</p><ul><li>pandas</li><li>openpyxl</li><li>Apps Script</li></ul></div>
+    <div class="node"><div class="n">03 · SNAPSHOT</div><h3>Daily history</h3><p>Every run is saved as a dated snapshot, so each KPI shows its change vs. yesterday, last week and launch.</p><ul><li>Sheets</li><li>Drive</li><li>JSON cubes</li></ul></div>
+    <div class="node"><div class="n">04 · SERVE</div><h3>One-file dashboards</h3><p>A single HTML file per dashboard, with charts and filters built in. It opens instantly, even on a phone.</p><ul><li>Chart.js</li><li>Plotly</li><li>Apps Script web app</li></ul></div>
   </div>
-  <div class="promise reveal"><span>No servers</span><span>No licenses</span><span>No manual refresh</span><span>One URL per dashboard</span></div>
+  <div class="promise reveal"><span>No servers</span><span>No licenses</span><span>No manual refresh</span><span>One link per dashboard</span></div>
 </section>
 
 <section id="dash" class="wrap">
   <div class="sec-h reveal">
-    <div class="kicker">Dashboards &amp; tools</div>
-    <h2>Production dashboards, rebuilt with synthetic data.</h2>
-    <p>These are the real pages, with the same code, charts and interactions. Every name, SKU, quantity and cost has been replaced or masked. Hover over a card for a quick view, or open it full-screen.</p>
+    <div class="kicker">Dashboards</div>
+    <h2>Dashboards teams use every day.</h2>
+    <p>Demo versions with synthetic data. Hover over a card for a quick view, or open it full-screen.</p>
   </div>
   <div class="chips reveal" id="chips"></div>
   <div class="grid" id="grid"></div>
@@ -257,9 +258,9 @@ footer .lk a{color:var(--cyan2)}footer .lk a:hover{text-decoration:underline}
 
 <section id="auto" class="wrap">
   <div class="sec-h reveal">
-    <div class="kicker">Automation case studies</div>
-    <h2>Automated pipelines for work nobody wants to do twice.</h2>
-    <p>SAP GUI scripting, parallel processing and email-driven workflows that replace repetitive, error-prone manual steps.</p>
+    <div class="kicker">Automations</div>
+    <h2>Automations that replace manual work.</h2>
+    <p>SAP scripting, parallel processing and email-driven workflows that take over repetitive, error-prone steps.</p>
   </div>
   <div class="auto" id="auto-grid"></div>
 </section>
@@ -267,8 +268,8 @@ footer .lk a{color:var(--cyan2)}footer .lk a:hover{text-decoration:underline}
 <section id="stack" class="wrap">
   <div class="sec-h reveal">
     <div class="kicker">Toolbox</div>
-    <h2>Boring, durable technology — on purpose.</h2>
-    <p>Everything is built to keep running while its author is on vacation.</p>
+    <h2>Built with tools the team already has.</h2>
+    <p>Python, SAP scripting and Google Workspace. No new infrastructure to run or maintain.</p>
   </div>
   <div class="stack reveal">
     <div class="sk"><h4><i>🐍</i> Data &amp; automation</h4><div><span class="tag k">Python</span><span class="tag">pandas</span><span class="tag">openpyxl</span><span class="tag">pdfplumber</span><span class="tag">Windows Task Scheduler</span></div></div>
@@ -289,7 +290,7 @@ footer .lk a{color:var(--cyan2)}footer .lk a:hover{text-decoration:underline}
       <a href="https://www.linkedin.com/in/yong-tae-brian-shin-54790593/" target="_blank" rel="noopener">LinkedIn</a>
       <a href="https://github.com/Terabyte2561" target="_blank" rel="noopener">GitHub</a>
     </div>
-    <p class="note">Everything on this site is a personal demonstration, not an official Verizon site. Verizon and its logo are trademarks of their owner. Partner, product and SKU names, quantities, costs and valuations shown are fictional or randomly generated; no confidential or personal data is included. Scheduled jobs shown do not run in this environment.</p>
+    <p class="note">This is a personal portfolio, not an official Verizon site. Verizon and its logo belong to their owner. All partner, product and SKU names, quantities, costs and valuations are fictional or randomly generated. No confidential or personal data is included, and the scheduled jobs shown do not run here.</p>
   </div>
 </footer>
 
@@ -304,45 +305,45 @@ footer .lk a{color:var(--cyan2)}footer .lk a:hover{text-decoration:underline}
 /* ---------- data ---------- */
 const DASH = [
   {slug:'wh41-rtv', cat:'Inventory', t:'Accessory RTV & Bid Sale',
-   hook:'Daily health check on accessory inventory waiting to be returned to vendors or sold at auction, across two 3PLs.',
-   b:['Six-bucket aging and OEM stacks expose what has been stuck for 90+ days','Every KPI carries day-over-day, week-over-week and since-launch deltas','Cost back-filled per SKU × quantity, so aging has a dollar value'],
+   hook:'Daily view of accessory inventory waiting to return to vendors or go to auction, across two 3PLs.',
+   b:['Six aging buckets with an OEM breakdown show what has sat for 90+ days','Every KPI shows its change vs. yesterday, last week and launch','Cost estimated per SKU × quantity, so aging has a dollar value'],
    tags:[['Python',1],['Chart.js',1],['Apps Script',0],['Gmail pipeline',0]]},
   {slug:'wh99-storage', cat:'Inventory', t:'Manual Storage',
-   hook:'Capacity monitor for a manually stacked warehouse zone: are we about to run out of floor space?',
-   b:['Utilization against a 65% target with a 34-day trend and daily change','Top-15 SKUs × age band for every disposition category','365+ day items and weekly biggest gainers / reducers'],
+   hook:'Capacity tracking for a manually stacked storage zone: how close are we to full?',
+   b:['Utilization against a 65% target, with a 34-day trend','Top 15 SKUs by age band for each disposition','Items over 365 days and the biggest weekly movers'],
    tags:[['Python',1],['Plotly',1],['Email alerts',0]]},
   {slug:'sap-daily-inventory', cat:'Inventory', t:'Inventory & Valuation',
-   hook:'Daily SAP inventory, valued and compressed into a ~6,000-cell data cube that pivots instantly in the browser.',
-   b:['Stage → storage location → SKU-type drill-down with a Units ⇄ Value switch','5G include / exclude toggle and 30-day trend by SKU type','Top models by value; weekly cost blended by valuation type'],
+   hook:'Daily SAP inventory with value, pivoting instantly in the browser.',
+   b:['Drill down from stage to storage location to SKU type, in units or dollars','5G on/off toggle and a 30-day trend by SKU type','Top models by value, using weekly cost by valuation type'],
    tags:[['Python',1],['SAP',1],['Chart.js',0],['Apps Script',0]]},
+  {slug:'device-total', cat:'Inventory', t:'3PL Device Total',
+   hook:'Every device across both 3PLs: automated vs. manual storage, by age, disposition and location.',
+   b:['Automated storage utilization gauge and a 13-snapshot trend','Six aging buckets by disposition, location and OEM','Movement since the previous snapshot, location to location'],
+   tags:[['Python',1],['Chart.js',1],['Gmail pipeline',0],['Apps Script',0]]},
   {slug:'outbound', cat:'Outbound', t:'Outbound SLA & Aging',
-   hook:'Are we shipping on time? SLA, order aging and today\'s pick queue by channel, measured in business hours.',
-   b:['SLA clock skips weekends and US holidays','Daily / weekly / monthly heatmaps per channel','Open-order aging table plus a morning briefing for the shipping team'],
+   hook:'Are we shipping on time? SLA, order aging and the day\'s pick queue by channel, in business hours.',
+   b:['SLA clock skips weekends and US holidays','Daily, weekly and monthly heatmaps by channel','Open-order aging table and a morning briefing for the shipping team'],
    tags:[['Python',1],['Chart.js',1],['DataTables',0]]},
   {slug:'3pl-recon', cat:'Reconciliation', t:'3PL Recon',
-   hook:'IMEI-level reconciliation between our books and the 3PLs\' books, rebuilt automatically every morning.',
-   b:['Missing / Mismatch / Duplicate per site, each with a vs-yesterday delta','Since-launch scorecard that shows the backlog shrinking','Composition by site, mismatch type and material type'],
+   hook:'IMEI-level reconciliation between our records and the 3PLs\', rebuilt every morning.',
+   b:['Missing, mismatch and duplicate counts per site, each vs. yesterday','Since-launch scorecard showing the backlog shrinking','Breakdown by site, mismatch type and material type'],
    tags:[['Python',1],['Plotly',1],['Windows Scheduler',1]]},
   {slug:'forecast-accuracy', cat:'Inbound', t:'Inbound Forecast Accuracy',
-   hook:'Did the forecast match what actually hit the dock? Weekly and monthly accuracy against a 90–110% goal.',
-   b:['Three switchable views per site: accuracy, variance, heatmap','Monthly accuracy with a 4-month rolling average','Forecast revision tracker — week-over-week plan change'],
-   tags:[['Python',1],['Chart.js',1],['ApexCharts',0],['pdfplumber',0]]},
-  {slug:'device-total', cat:'Inventory', t:'3PL Device Total',
-   hook:'Every device across both 3PLs — automated storage vs manual, by age, disposition and location, with a bin-utilization gauge.',
-   b:['ASRS bin utilization gauge plus a 13-snapshot trend with change bars','Six aging buckets by disposition, storage location and OEM','Movement vs previous snapshot: location-to-location flow'],
-   tags:[['Python',1],['Chart.js',1],['Gmail pipeline',0],['Apps Script',0]]}
+   hook:'Did the forecast match what arrived at the dock? Weekly and monthly accuracy against a 90–110% goal.',
+   b:['Accuracy, variance and heatmap views for each site','Monthly accuracy with a 4-month rolling average','Week-over-week tracking of forecast revisions'],
+   tags:[['Python',1],['Chart.js',1],['ApexCharts',0],['pdfplumber',0]]}
 ];
 const AUTO = [
-  {href:'case-studies/lots-analysis/index.html', ico:'📊', t:'Bid Sale Lot Reconciliation', sub:'Consolidates lot files from several 3PLs into one reconciled view, replacing manual copy-and-paste in Excel.',
+  {href:'case-studies/lots-analysis/index.html', ico:'📊', t:'Bid Sale Lot Reconciliation', sub:'Combines lot files from several 3PLs into one reconciled view.',
    before:['2 hr',100],after:['30 min',25], big:['75%','less time per day'], steps:['Collect files','Consolidate','Reconcile','Tracker update']},
-  {href:'case-studies/sap-bid-fix/index.html', ico:'⚙️', t:'SAP Bid Sale Order Correction', sub:'An SAP GUI script finds and fixes bid-sale order discrepancies, running warehouse sites in parallel in the background.',
+  {href:'case-studies/sap-bid-fix/index.html', ico:'⚙️', t:'SAP Bid Sale Order Correction', sub:'An SAP GUI script that finds and fixes bid-sale order discrepancies, running warehouse sites in parallel.',
    before:['~2.3 hr',100],after:['~20 min',15], big:['85%','less time per day'], steps:['Detect','Fix in SAP','Parallel sites','Log result']},
-  {href:'case-studies/imei-search/index.html', ico:'🔎', t:'IMEI Search Tool', sub:'Paste a list of IMEIs, and get a spreadsheet back in about a minute, searched across a multi-gigabyte master file that no spreadsheet can open.',
-   big:['Self-service','no more one-off data pulls'], steps:['Paste IMEIs','Chunked read','Match','Sheet / Excel']},
-  {href:'case-studies/crossdock/index.html', ico:'🚦', t:'CrossDock Shipment Workflow', sub:'Fully automated: parses inbound shipment emails, creates the follow-up SAP orders, tracks freight and keeps a live tracker — no manual steps.',
+  {href:'case-studies/imei-search/index.html', ico:'🔎', t:'IMEI Search Tool', sub:'Paste a list of IMEIs and get a spreadsheet back in about a minute, searched across a master file too large for any spreadsheet.',
+   big:['Self-service','no more one-off data requests'], steps:['Paste IMEIs','Chunked read','Match','Sheet / Excel']},
+  {href:'case-studies/crossdock/index.html', ico:'🚦', t:'CrossDock Shipment Workflow', sub:'Reads inbound shipment emails, creates the follow-up SAP orders, tracks freight and updates the tracker. No manual steps.',
    big:['Fully automated','inbox → SAP → tracker'], steps:['Parse email','Create order','Track freight','Reply + Sheet']},
-  {href:'case-studies/acl-automation/index.html', ico:'✅', t:'Master-Data Entry Automation', sub:'An Apps Script validation chain that enforces business rules on every new SKU row before it reaches the 3PL.',
-   big:['100%','rows rule-checked'], steps:['Enter SKU','Validate rules','Reconcile matrix','Submit']}
+  {href:'case-studies/acl-automation/index.html', ico:'✅', t:'Master-Data Entry Automation', sub:'Validates every new SKU row against business rules before it reaches the 3PL.',
+   big:['100%','of rows rule-checked'], steps:['Enter SKU','Validate rules','Reconcile matrix','Submit']}
 ];
 const STACK = ['Python','SAP GUI Scripting','Google Apps Script','Chart.js','Plotly','ApexCharts','pandas','openpyxl','Gmail automation','Drive-served HTML','Windows Task Scheduler','Delta KPIs','Dark / light themes','Responsive layouts','Claude Code'];
 
@@ -413,7 +414,7 @@ function count(el) {
 setTimeout(() => document.querySelectorAll('.stat b').forEach(count), 500);
 
 /* ---------- typed word ---------- */
-const words = ['dashboards', 'automation', 'pipelines', 'decisions'], w = $('#word'); let wi = 0, ci = words[0].length, del = true;
+const words = ['dashboards', 'reports', 'workflows', 'tools'], w = $('#word'); let wi = 0, ci = words[0].length, del = true;
 (function tick() {
   const cur = words[wi];
   if (del) { ci--; if (ci <= 0) { del = false; wi = (wi + 1) % words.length; } }
