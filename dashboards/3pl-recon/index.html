@@ -1,681 +1,223 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1280">
-<title>3PL Recon Dashboard — Demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3PL Recon Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
 <style>
 :root {
-  --bg:        #07080f;
-  --card:      #0d0f1a;
-  --border:    rgba(255,255,255,.06);
-  --border-hi: rgba(6,182,212,.35);
-  --text:      #e2e8f0;
-  --muted:     #64748b;
-  --accent:    #06b6d4;
-  --cyan-d:    rgba(6,182,212,.12);
-  --red:       #ef4444;
-  --orange:    #f97316;
-  --green:     #10b981;
-  --blue:      #3b82f6;
-  --yellow:    #eab308;
-  --purple:    #a855f7;
+  color-scheme:dark;
+  --bg:#0a0d14; --bg3:#171c28; --text:#e6eaf2; --text2:#b4bfd0; --muted:#8e9ab0; --accent:#5cc8d7; --red:#f0706a; --orange:#e8864a; --yellow:#e5b04b; --purple:#a78bfa; --blue:#6ea8fe; --green:#3fb68b; --card:#11151f; 
+  --border:rgba(255,255,255,.08); --border-hi:rgba(92,200,215,.38); --hover:rgba(255,255,255,.04);
+  --accent-d:rgba(92,200,215,.12); --header-bg:rgba(10,13,20,.88); --shadow:0 8px 28px rgba(0,0,0,.35);
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body {
-  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  font-size: 13px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
+[data-theme="light"] {
+  color-scheme:light;
+  --bg:#f4f6fa; --bg3:#eef1f6; --text:#0f172a; --text2:#334155; --muted:#5b6678; --accent:#0e7490; --red:#c8312e; --orange:#d9691f; --yellow:#d19a14; --purple:#7c3aed; --blue:#2563eb; --green:#059669; --card:#ffffff; 
+  --border:rgba(15,23,42,.12); --border-hi:rgba(14,116,144,.45); --hover:rgba(15,23,42,.04);
+  --accent-d:rgba(14,116,144,.09); --header-bg:rgba(244,246,250,.92); --shadow:0 6px 22px rgba(15,23,42,.10);
 }
-@keyframes pulse {
-  0%,100% { opacity:1; box-shadow:0 0 8px var(--green),0 0 16px rgba(16,185,129,.4); }
-  50%      { opacity:.6; box-shadow:0 0 4px var(--green); }
-}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0 }
+html { scroll-behavior:smooth }
+body { background:var(--bg); color:var(--text); font-family:'Inter','Segoe UI',system-ui,sans-serif; font-size:15px; line-height:1.5; min-height:100vh; -webkit-font-smoothing:antialiased }
 
-/* -- Demo Banner -- */
-.demo-banner {
-  background: linear-gradient(90deg, rgba(139,92,246,0.18) 0%, rgba(109,40,217,0.22) 100%);
-  border-bottom: 1px solid rgba(139,92,246,0.35);
-  padding: 9px 32px;
-  display: flex; align-items: center; justify-content: space-between;
-  font-size: 12px; font-weight: 500; color: #c4b5fd;
-  letter-spacing: .2px;
-}
-.demo-banner a {
-  color: #a78bfa; text-decoration: none; font-weight: 600;
-  border-bottom: 1px solid rgba(167,139,250,.4);
-  transition: color .15s, border-color .15s;
-}
-.demo-banner a:hover { color: #c4b5fd; border-color: #c4b5fd; }
+.hdr { position:sticky; top:0; z-index:100; display:flex; align-items:center; gap:16px; padding:0 28px; height:62px; background:var(--header-bg); backdrop-filter:blur(12px); border-bottom:1px solid var(--border) }
+.hdr-left { flex:1; min-width:0 }
+.hdr-left h1 { font-family:'Space Grotesk',sans-serif; font-size:1.15rem; font-weight:700; letter-spacing:-.3px; background:linear-gradient(135deg,var(--text) 0%,var(--accent) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; width:fit-content }
+.hdr-meta { font-size:.76rem; color:var(--muted); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.hdr-right { display:flex; align-items:center; gap:10px; flex-shrink:0 }
+.hdr-badge { font-size:.7rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); border:1px solid color-mix(in srgb,var(--accent) 35%,transparent); padding:3px 10px; border-radius:20px; background:var(--accent-d); white-space:nowrap }
+.date-badge { font-size:.74rem; font-weight:600; color:var(--muted); padding:3px 10px; border-radius:20px; border:1px solid var(--border); background:var(--card); white-space:nowrap }
+.live { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 6px var(--green); animation:pulse 2s ease-in-out infinite; flex-shrink:0 }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+.theme-toggle { width:32px; height:32px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--muted); cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center; transition:border-color .2s,background .2s; flex-shrink:0 }
+.theme-toggle:hover { border-color:var(--accent); background:var(--accent-d) }
 
-/* -- Header -- */
-.hdr {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 32px;
-  background: var(--card);
-  border-bottom: 1px solid var(--border);
-  position: sticky; top: 0; z-index: 100;
-}
-.hdr-left h1 {
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: -.01em;
-  background: linear-gradient(135deg, #e2e8f0 0%, var(--accent) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.hdr-meta { font-size: .7rem; color: var(--muted); margin-top: 3px; }
-.hdr-right { display: flex; align-items: center; gap: 12px; }
-.live {
-  width: 7px; height: 7px; border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 8px var(--green), 0 0 16px rgba(16,185,129,.4);
-  animation: pulse 2s ease-in-out infinite;
-  flex-shrink: 0;
-}
-.hdr-badge {
-  font-size: .68rem; font-weight: 600; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--accent);
-  border: 1px solid rgba(6,182,212,.27); padding: 4px 12px;
-  border-radius: 20px; background: var(--cyan-d);
-}
-.hdr-badge.sched {
-  color: #a855f7;
-  border-color: rgba(168,85,247,.3);
-  background: rgba(168,85,247,.1);
-}
-.date-badge {
-  font-size: .68rem; font-weight: 600; color: var(--muted);
-  padding: 4px 12px; border-radius: 20px;
-  border: 1px solid var(--border); background: var(--card);
-}
+.main { max-width:1600px; margin:0 auto; padding:22px 24px 40px }
+.divider { display:flex; align-items:center; gap:10px; margin:30px 0 14px; font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--muted) }
+.divider:first-child { margin-top:0 }
+.divider::before { content:''; width:18px; height:1px; background:var(--accent); opacity:.6 }
+.divider::after { content:''; flex:1; height:1px; background:var(--border) }
+.divider em { font-style:normal; font-weight:500; letter-spacing:.02em; text-transform:none; color:var(--muted); opacity:.8 }
 
-/* -- Layout -- */
-.main { padding: 24px 32px; max-width: 1440px; margin: 0 auto; }
-.section-label {
-  font-size: .65rem; font-weight: 600; letter-spacing: .12em;
-  text-transform: uppercase; color: var(--muted);
-  margin-bottom: 12px; margin-top: 28px;
-  display: flex; align-items: center; gap: 8px;
-}
-.section-label::before {
-  content: ''; width: 18px; height: 1px;
-  background: var(--accent); opacity: .5;
-}
+.kpi-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-bottom:16px }
+.kpi-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 18px; position:relative; overflow:hidden; transition:border-color .2s,transform .2s,box-shadow .2s }
+.kpi-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:currentColor; opacity:.5 }
+.kpi-card:hover { border-color:var(--border-hi); transform:translateY(-2px); box-shadow:var(--shadow) }
+.kpi-card.total{color:var(--accent)} .kpi-card.red{color:var(--red)} .kpi-card.orange{color:var(--orange)} .kpi-card.yellow{color:var(--yellow)} .kpi-card.purple{color:var(--purple)}
+.kpi-label { font-size:.74rem; color:var(--muted); font-weight:500; letter-spacing:.08em; text-transform:uppercase }
+.kpi-value { font-family:'Space Grotesk',sans-serif; font-size:2.1rem; font-weight:700; line-height:1.1; letter-spacing:-.5px; margin:4px 0 6px; color:currentColor; font-variant-numeric:tabular-nums }
+.kpi-pct { font-size:.74rem; font-weight:600; padding:1px 8px; border-radius:10px; display:inline-block; margin-right:6px; background:color-mix(in srgb,currentColor 14%,transparent); color:currentColor }
+.kpi-sub { font-size:.78rem; color:var(--muted) }
+.dod { font-size:.76rem; font-weight:600; margin-top:2px }
 
-/* -- KPI Cards -- */
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 12px;
-  margin-bottom: 4px;
-}
-.kpi-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px 22px 18px;
-  position: relative;
-  overflow: hidden;
-  transition: border-color .2s, transform .2s, box-shadow .2s;
-  cursor: default;
-}
-.kpi-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-hi);
-  box-shadow: 0 8px 32px rgba(6,182,212,.07);
-}
-.kpi-card::before {
-  content: '';
-  position: absolute; top: 0; left: 0; right: 0; height: 2px;
-}
-.kpi-card.total::before  { background: var(--accent); }
-.kpi-card.red::before    { background: var(--red); }
-.kpi-card.orange::before { background: var(--orange); }
-.kpi-card.yellow::before { background: var(--yellow); }
-.kpi-card.purple::before { background: var(--purple); }
-.kpi-label { font-size: 10.5px; color: var(--muted); font-weight: 500; letter-spacing: .8px; text-transform: uppercase; }
-.kpi-value {
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
-  font-size: 2rem; font-weight: 700; line-height: 1.1;
-  margin: 6px 0 4px; letter-spacing: -1px;
-}
-.kpi-card.total  .kpi-value { color: var(--accent);  text-shadow: 0 0 20px rgba(6,182,212,.5); }
-.kpi-card.red    .kpi-value { color: var(--red);     text-shadow: 0 0 20px rgba(239,68,68,.5); }
-.kpi-card.orange .kpi-value { color: var(--orange);  text-shadow: 0 0 20px rgba(249,115,22,.5); }
-.kpi-card.yellow .kpi-value { color: var(--yellow);  text-shadow: 0 0 20px rgba(234,179,8,.5); }
-.kpi-card.purple .kpi-value { color: var(--purple);  text-shadow: 0 0 20px rgba(168,85,247,.5); }
-.kpi-sub { font-size: .72rem; color: var(--muted); }
-.kpi-pct {
-  font-size: .65rem; font-weight: 600; padding: 2px 7px;
-  border-radius: 10px; display: inline-block; margin-top: 4px;
-}
-.kpi-card.red    .kpi-pct { background: rgba(239,68,68,.12);  color: var(--red); }
-.kpi-card.orange .kpi-pct { background: rgba(249,115,22,.12); color: var(--orange); }
-.kpi-card.yellow .kpi-pct { background: rgba(234,179,8,.12);  color: var(--yellow); }
+.insight { padding:12px 18px 14px; border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:12px; background:var(--card) }
+.insight-h { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-bottom:8px }
+.ins-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px 18px }
+.ins-l { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em }
+.ins-v { font-size:.92rem; color:var(--text2); font-variant-numeric:tabular-nums; white-space:nowrap }
+.ins-v b { font-family:'Space Grotesk',sans-serif }
 
-/* -- Chart grid -- */
-.chart-row {
-  display: grid;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-.col-2 { grid-template-columns: 1fr 1fr; }
-.col-3 { grid-template-columns: 1fr 1fr 1fr; }
-.chart-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px 18px;
-  min-width: 0;
-  transition: border-color .2s, box-shadow .2s;
-}
-.chart-card:hover {
-  border-color: var(--border-hi);
-  box-shadow: 0 0 28px rgba(6,182,212,.05);
-}
-.chart-title {
-  font-size: .7rem; font-weight: 600; color: var(--muted);
-  letter-spacing: .06em; text-transform: uppercase;
-  margin-bottom: 12px;
-}
-.chart-wrap { position: relative; }
+.grid { display:grid; gap:14px; margin-bottom:14px }
+.g2 { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.g4 { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.g21 { grid-template-columns:minmax(0,2fr) minmax(0,1fr) }
+.card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 18px 10px; min-width:0; transition:border-color .2s; animation:fadeUp .4s ease both }
+.card:hover { border-color:var(--border-hi) }
+.chead { display:flex; align-items:center; gap:8px; margin-bottom:8px; min-height:24px }
+.chead-sp { flex:1 }
+.ctitle { font-family:'Space Grotesk',sans-serif; font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent) }
+.ctag { font-size:.68rem; font-weight:600; padding:2px 8px; border-radius:4px; text-transform:uppercase; letter-spacing:.04em; background:var(--accent-d); color:var(--accent); border:1px solid color-mix(in srgb,var(--accent) 30%,transparent); white-space:nowrap }
+.csub { font-size:.72rem; color:var(--muted); text-align:right }
+.card .js-plotly-plot { width:100% !important }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
 
-/* -- Responsive -- */
-@media (max-width: 960px) {
-  .main { padding: 16px; }
-  .hdr { padding: 14px 16px; flex-wrap: wrap; gap: 8px; }
-  .kpi-grid { grid-template-columns: repeat(3, 1fr); }
-  .chart-row.col-2,
-  .chart-row.col-3 { grid-template-columns: 1fr; }
-  .demo-banner { padding: 9px 14px; font-size: 11px; flex-direction: column; gap: 6px; align-items: flex-start; }
+.footer { text-align:center; padding:20px 32px; color:var(--muted); font-size:.76rem; border-top:1px solid var(--border); margin-top:32px }
+.theme-toggle:focus-visible,a:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+@media (prefers-reduced-motion:reduce){ .live{animation:none} .card,.kpi-card{animation:none;transition:none} }
+@media (max-width:1560px){ .g4{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:960px){
+  .main{padding:16px 14px 32px}
+  .hdr{padding:0 14px; height:56px}
+  .hdr-badge,.date-badge{display:none}
+  .kpi-grid,.ins-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g2,.g21,.g4{grid-template-columns:1fr}
 }
-@media (max-width: 540px) {
-  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-  .kpi-value { font-size: 1.5rem; }
-  .hdr-left h1 { font-size: .95rem; }
-  .hdr-badge { display: none; }
+@media (max-width:540px){
+  .kpi-grid,.ins-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi-value{font-size:1.6rem}
+  .kpi-grid>*,.ins-grid>*{min-width:0}
+  .kpi-grid>:last-child:nth-child(odd),.ins-grid>:last-child:nth-child(odd){grid-column:1/-1}
+  .ins-v{display:flex;flex-wrap:wrap;gap:0 6px;white-space:normal;min-width:0;overflow-wrap:anywhere}
+  .insight{min-width:0;overflow-wrap:anywhere}
+  .theme-toggle{min-width:36px;min-height:36px}
 }
-
-/* -- Footer -- */
-.footer {
-  text-align: center;
-  padding: 20px 32px;
-  color: var(--muted);
-  font-size: .7rem;
-  border-top: 1px solid var(--border);
-  margin-top: 32px;
-}
-.footer a { color: var(--accent); text-decoration: none; }
-.footer a:hover { text-decoration: underline; }
-
-@keyframes _fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-.kpi-card,.chart-card{animation:_fadeUp .4s ease both}
-</style>
+.demo-banner-x{background:linear-gradient(90deg,rgba(139,92,246,.18),rgba(109,40,217,.22));border-bottom:1px solid rgba(139,92,246,.35);padding:8px 24px;font:500 12px/1.4 Inter,system-ui,sans-serif;color:#c4b5fd;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;position:relative;z-index:300}.demo-banner-x a{color:#a78bfa;text-decoration:none;font-weight:600;border-bottom:1px solid rgba(167,139,250,.4)}</style>
 </head>
 <body>
+<div class="demo-banner-x"><span>Demo build - all names, SKUs, quantities and costs are synthetic.</span><a href="../../index.html" target="_top">&larr; Portfolio</a></div>
 
-<!-- Demo Banner -->
-<div class="demo-banner">
-  <span>&#11042; Demo Mode &mdash; All data is fictional &nbsp;&middot;&nbsp; No real IMEI numbers, company names, or warehouse data is shown</span>
-  <a href="../../index.html">&#8592; Back to Hub</a>
-</div>
-
-<!-- Header -->
 <header class="hdr">
+  <a href="../../index.html" target="_top" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.5;color:inherit;text-decoration:none;padding:4px 10px;border:1px solid currentColor;border-radius:6px;transition:opacity .15s;flex-shrink:0;white-space:nowrap" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.5'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Hub</a>
   <div class="hdr-left">
     <h1>3PL Recon Dashboard</h1>
-    <div class="hdr-meta">Data: July 10, 2026 &nbsp;&middot;&nbsp; Generated: 2026-07-10 08:15 &nbsp;&middot;&nbsp; 412,340 records &nbsp;&middot;&nbsp; Verizon Ops</div>
+    <div class="hdr-meta">Data: December 15, 2026 &nbsp;·&nbsp; Generated: 2026-12-15 10:00 &nbsp;·&nbsp; 73,978 records</div>
   </div>
   <div class="hdr-right">
-    <span class="hdr-badge sched">&#9881; Windows Task Scheduler</span>
     <span class="hdr-badge">Daily Recon</span>
+    <span class="date-badge">December 15, 2026</span>
     <div class="live"></div>
-    <span class="date-badge">July 10, 2026</span>
+    <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()" title="Toggle light / dark theme" aria-label="Toggle light or dark theme">🌙</button>
   </div>
 </header>
 
 <main class="main">
 
-  <!-- KPI Row -->
-  <div class="section-label">Key Metrics</div>
+  <div class="divider">Key Metrics</div>
   <div class="kpi-grid">
-
     <div class="kpi-card total">
       <div class="kpi-label">Total IMEIs</div>
-      <div class="kpi-value">412,340</div>
-      <span style="color:var(--green);font-size:.65rem">&#9660; 2,810 vs yesterday</span>
+      <div class="kpi-value">73,978</div>
+      <div class="dod" style="color:var(--orange)">▲ 3,943 vs yesterday</div>
     </div>
-
     <div class="kpi-card red">
       <div class="kpi-label">Missing 3PL Data</div>
-      <div class="kpi-value">191,240</div>
-      <div class="kpi-pct">46.4%</div>
-      <span style="color:var(--green);font-size:.65rem">&#9660; 2,970 vs yesterday</span>
+      <div class="kpi-value">26,924</div>
+      <span class="kpi-pct">30.1%</span>
+      <div class="dod" style="color:var(--red)">▲ 1,714 vs yesterday</div>
     </div>
-
     <div class="kpi-card orange">
       <div class="kpi-label">Missing SAP</div>
-      <div class="kpi-value">98,650</div>
-      <div class="kpi-pct">23.9%</div>
-      <span style="color:var(--green);font-size:.65rem">&#9660; 1,210 vs yesterday</span>
+      <div class="kpi-value">25,177</div>
+      <span class="kpi-pct">37.0%</span>
+      <div class="dod" style="color:var(--green)">▼ 83 vs yesterday</div>
     </div>
-
     <div class="kpi-card yellow">
       <div class="kpi-label">Recon Mismatch</div>
-      <div class="kpi-value">121,430</div>
-      <div class="kpi-pct">29.5%</div>
-      <span style="color:var(--red);font-size:.65rem">&#9650; 890 vs yesterday</span>
+      <div class="kpi-value">30,183</div>
+      <span class="kpi-pct">32.5%</span>
+      <div class="dod" style="color:var(--red)">▲ 2,345 vs yesterday</div>
     </div>
-
     <div class="kpi-card purple">
       <div class="kpi-label">Duplicates</div>
-      <div class="kpi-value">1,020</div>
-      <div class="kpi-sub">Vz: 155 &nbsp;|&nbsp; 3PL: 865</div>
+      <div class="kpi-value">343</div>
+      <div class="kpi-sub">Vz: 9 &nbsp;|&nbsp; 3PL: 307</div>
+      <div class="dod" style="color:var(--green)">▼ 2 vs yesterday</div>
     </div>
+  </div>
+  <div class="insight"><div class="insight-h">Since launch · 2026-06-05</div><div class="ins-grid"><div class="ins"><div class="ins-l" style="color:var(--accent)">Total</div><div class="ins-v">126,595 → 73,978 <b style="color:var(--green)">▼ 35,113</b></div></div><div class="ins"><div class="ins-l" style="color:var(--red)">Missing 3PL Data</div><div class="ins-v">52,567 → 26,924 <b style="color:var(--green)">▼ 27,462</b></div></div><div class="ins"><div class="ins-l" style="color:var(--orange)">Missing SAP</div><div class="ins-v">30,553 → 25,177 <b style="color:var(--green)">▼ 3,098</b></div></div><div class="ins"><div class="ins-l" style="color:var(--yellow)">Recon Mismatch</div><div class="ins-v">32,481 → 30,183 <b style="color:var(--green)">▼ 661</b></div></div><div class="ins"><div class="ins-l" style="color:var(--purple)">Duplicates</div><div class="ins-v">340 → 343 <b style="color:var(--red)">▲ 50</b></div></div></div></div>
 
+  <div class="divider">Overall Trend <em>· 62 days</em></div>
+  <div class="grid">
+    <div class="card"><div class="chead"><span class="ctitle">Total IMEI count</span><span class="ctag">62 days</span><span class="chead-sp"></span><span class="csub">line = total IMEIs (left) · bars = daily change (right; red up, green down)</span></div><div style="height:400px; width:100%;">                            <div id="95875e54-7022-4766-a275-147765b1399b" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("95875e54-7022-4766-a275-147765b1399b")) {                    Plotly.newPlot(                        "95875e54-7022-4766-a275-147765b1399b",                        [{"hovertemplate":"Daily change: %{y:+,}<extra></extra>","marker":{"color":["#f0706a","#3fb68b","#3fb68b","#3fb68b","#3fb68b","#3fb68b","#f0706a","#3fb68b","#3fb68b","#f0706a","#f0706a","#3fb68b","#3fb68b","#3fb68b","#3fb68b","#3fb68b","#f0706a","#3fb68b","#f0706a","#3fb68b","#f0706a","#3fb68b","#3fb68b","#f0706a","#f0706a","#f0706a","#3fb68b","#f0706a","#3fb68b","#3fb68b","#f0706a","#3fb68b","#3fb68b","#f0706a","#3fb68b","#3fb68b","#f0706a","#3fb68b","#f0706a","#f0706a","#f0706a","#f0706a","#3fb68b","#3fb68b","#f0706a","#3fb68b","#f0706a","#3fb68b","#f0706a","#f0706a","#3fb68b","#f0706a","#3fb68b","#3fb68b","#f0706a","#3fb68b","#f0706a","#f0706a","#3fb68b","#3fb68b","#3fb68b","#f0706a"],"opacity":0.6},"name":"Daily change","x":["2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"y":[0,-4219,-4587,-806,-1165,-776,2617,-245,-133,850,2046,-832,-1553,-805,-1568,-581,1591,-2166,2356,-468,5530,-3269,-2304,2481,1947,334,-798,1611,-3051,-1205,1178,-2265,-275,1129,-3353,-1006,361,-3339,1683,2542,3034,1850,-4314,-1325,3815,-1704,794,-4046,3014,1153,-488,3200,-5547,-182,112,-2917,3600,2227,-1331,-922,-5825,3943],"type":"bar","xaxis":"x","yaxis":"y2"},{"hovertemplate":"Total IMEIs: %{y:,}<extra></extra>","line":{"color":"#5cc8d7","width":2.5},"marker":{"color":"#5cc8d7","size":4},"mode":"lines+markers","name":"Total IMEIs","x":["2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"y":[93046,93309,101354,87108,85022,87778,81008,77155,92383,79230,106780,91772,85064,85074,77106,74833,81681,98759,90884,95306,97914,86249,100381,89217,87378,96868,99718,100615,105024,101506,105586,95444,82175,89182,88859,79148,80182,89024,91829,90472,89308,96736,90598,87900,82582,76282,81721,77267,100173,85544,77779,103237,80882,79070,84160,79695,84569,93248,87993,89114,90658,73978],"type":"scatter","xaxis":"x","yaxis":"y"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"xaxis":{"anchor":"y","domain":[0.0,0.94],"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"type":"date","tickformat":"%b %d","nticks":7,"tickangle":0,"showgrid":false},"yaxis":{"anchor":"x","domain":[0.0,1.0],"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"tickformat":"~s","rangemode":"normal","range":[77518.12,103102.28]},"yaxis2":{"anchor":"x","overlaying":"y","side":"right","tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(0,0,0,0)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"tickformat":"~s","rangemode":"normal","range":[-9222.43,9222.43],"zeroline":true},"font":{"family":"Inter, Segoe UI, Arial, sans-serif","color":"#b4bfd0","size":12},"margin":{"l":8,"r":8,"t":12,"b":56},"hoverlabel":{"font":{"color":"#e6eaf2","size":12,"family":"Inter, Segoe UI, Arial, sans-serif"},"bgcolor":"#11151f","bordercolor":"rgba(255,255,255,0.12)"},"legend":{"font":{"size":12,"color":"#b4bfd0"},"orientation":"h","x":0,"y":-0.1,"xanchor":"left","yanchor":"top","bgcolor":"rgba(0,0,0,0)","borderwidth":0,"tracegroupgap":4,"entrywidth":130,"entrywidthmode":"pixels"},"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","height":400,"hovermode":"x unified","barmode":"relative"},                        {"responsive": true, "displayModeBar": false}                    )                };            </script>        </div></div>
   </div>
 
-  <!-- Row 1: Donut + Stacked Bar by Site -->
-  <div class="section-label" style="margin-top:28px">Issue Overview</div>
-  <div class="chart-row col-2">
-
-    <div class="chart-card">
-      <div class="chart-title">Issue Breakdown</div>
-      <div class="chart-wrap" style="height:280px">
-        <canvas id="chartDonut"></canvas>
-      </div>
-    </div>
-
-    <div class="chart-card">
-      <div class="chart-title">Issue Count by Verizon Site</div>
-      <div class="chart-wrap" style="height:280px">
-        <canvas id="chartSiteBar"></canvas>
-      </div>
-    </div>
-
+  <div class="divider">Where It Moves <em>· issue type by Verizon site</em></div>
+  <div class="grid g2">
+    <div class="card"><div class="chead"><span class="ctitle">Site A · issue type</span><span class="chead-sp"></span><span class="csub">records per day</span></div><div style="height:340px; width:100%;">                            <div id="8b2c0c9f-bf22-4321-b3ff-f6bd1d4ab9ad" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("8b2c0c9f-bf22-4321-b3ff-f6bd1d4ab9ad")) {                    Plotly.newPlot(                        "8b2c0c9f-bf22-4321-b3ff-f6bd1d4ab9ad",                        [{"hovertemplate":"Missing 3PL Data: %{y:,}<extra></extra>","line":{"color":"#f0706a","width":2},"marker":{"size":4},"mode":"lines+markers","name":"Missing 3PL Data","x":["2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"y":[21790,15603,16997,18893,21574,20837,20561,19222,22217,19483,20730,20873,23640,21632,20250,18446,22451,23195,22385,21993,21344,18475,22591,18419,20536,19111,17589,19663,17504,18966,18921,16918,19067,19379,16835,17239,17798,19660,16374,20151,19492,16358,18588,14639,21449,19919,18646,16287,17833,15717,14572,19366,15761,17073,14143,15573,19504,16375,18541,15619,19026,20263],"type":"scatter"},{"hovertemplate":"Recon Mismatch: %{y:,}<extra></extra>","line":{"color":"#e5b04b","width":2},"marker":{"size":4},"mode":"lines+markers","name":"Recon Mismatch","x":["2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"y":[23108,18292,17998,20300,18741,20248,20193,18385,17352,19363,23656,19504,21354,22042,17678,20828,16717,18553,21198,21024,19933,20881,23983,22992,24888,20855,23556,25075,21802,19956,25423,20803,24737,19666,22341,20001,17752,13666,15417,19214,18924,21218,19188,22705,17873,21085,17365,17073,17240,15819,21735,26210,18078,19289,17118,17805,20279,20969,20693,16790,13766,16791],"type":"scatter"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"family":"Inter, Segoe UI, Arial, sans-serif","color":"#b4bfd0","size":12},"margin":{"l":8,"r":8,"t":12,"b":56},"hoverlabel":{"font":{"color":"#e6eaf2","size":12,"family":"Inter, Segoe UI, Arial, sans-serif"},"bgcolor":"#11151f","bordercolor":"rgba(255,255,255,0.12)"},"xaxis":{"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"type":"date","tickformat":"%b %d","nticks":7,"tickangle":0,"showgrid":false},"yaxis":{"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"tickformat":"~s","rangemode":"normal"},"legend":{"font":{"size":12,"color":"#b4bfd0"},"orientation":"h","x":0,"y":-0.16,"xanchor":"left","yanchor":"top","bgcolor":"rgba(0,0,0,0)","borderwidth":0,"tracegroupgap":4,"entrywidth":150,"entrywidthmode":"pixels"},"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","height":340,"hovermode":"x unified"},                        {"responsive": true, "displayModeBar": false}                    )                };            </script>        </div></div>
+    <div class="card"><div class="chead"><span class="ctitle">Site B · issue type</span><span class="chead-sp"></span><span class="csub">records per day</span></div><div style="height:340px; width:100%;">                            <div id="c31e7649-54ff-4ca7-905a-91a8fbcd42e4" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("c31e7649-54ff-4ca7-905a-91a8fbcd42e4")) {                    Plotly.newPlot(                        "c31e7649-54ff-4ca7-905a-91a8fbcd42e4",                        [{"hovertemplate":"Missing 3PL Data: %{y:,}<extra></extra>","line":{"color":"#f0706a","width":2},"marker":{"size":4},"mode":"lines+markers","name":"Missing 3PL Data","x":["2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"y":[10789,10170,10872,8957,9524,9811,11505,15387,13015,13093,17160,14988,13547,13366,11434,12511,14421,10994,12159,11221,13616,12944,10025,10166,11444,12559,10948,12556,10755,14400,15057,14260,12008,10700,11733,10956,12736,10491,9460,8548,10840,12080,11362,10763,9427,14260,10762,10252,10813,12093,9379,9603,8939,8658,7562,7547,8734,8496,6065,6058,6656,6784],"type":"scatter"},{"hovertemplate":"Recon Mismatch: %{y:,}<extra></extra>","line":{"color":"#e5b04b","width":2},"marker":{"size":4},"mode":"lines+markers","name":"Recon Mismatch","x":["2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"y":[9707,9601,10023,9731,8928,10085,9561,9168,8343,8316,10171,9476,9578,10842,9792,8034,9651,9371,11960,9146,12577,10075,11799,12147,11405,12961,9203,10929,11367,8345,8120,8506,9024,10605,10791,10723,12202,9876,13066,10976,13234,12933,12671,9096,8981,9252,10237,11088,9783,11644,9917,10004,9992,12472,10314,10254,9946,13978,12671,11509,11272,12049],"type":"scatter"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"family":"Inter, Segoe UI, Arial, sans-serif","color":"#b4bfd0","size":12},"margin":{"l":8,"r":8,"t":12,"b":56},"hoverlabel":{"font":{"color":"#e6eaf2","size":12,"family":"Inter, Segoe UI, Arial, sans-serif"},"bgcolor":"#11151f","bordercolor":"rgba(255,255,255,0.12)"},"xaxis":{"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"type":"date","tickformat":"%b %d","nticks":7,"tickangle":0,"showgrid":false},"yaxis":{"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"tickformat":"~s","rangemode":"normal"},"legend":{"font":{"size":12,"color":"#b4bfd0"},"orientation":"h","x":0,"y":-0.16,"xanchor":"left","yanchor":"top","bgcolor":"rgba(0,0,0,0)","borderwidth":0,"tracegroupgap":4,"entrywidth":150,"entrywidthmode":"pixels"},"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","height":340,"hovermode":"x unified"},                        {"responsive": true, "displayModeBar": false}                    )                };            </script>        </div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="chead"><span class="ctitle">Unknown site · mismatch & missing 3PL</span><span class="chead-sp"></span><span class="csub">records per day</span></div><div style="height:300px; width:100%;">                            <div id="16daccca-69b6-4c3e-a256-2ec8adcbe43b" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("16daccca-69b6-4c3e-a256-2ec8adcbe43b")) {                    Plotly.newPlot(                        "16daccca-69b6-4c3e-a256-2ec8adcbe43b",                        [{"hovertemplate":"Missing 3PL Data: %{y:,}<extra></extra>","line":{"color":"#f0706a","width":2},"marker":{"size":4},"mode":"lines+markers","name":"Missing 3PL Data","x":["2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"y":[77,60,50,67,67,72,46,53,67,70,70,47,50,69,34,66,60,49,53,68,116,120,151,69,145,50,41,53,69,84,60,93,70,118,62,53,72,66,77,47,37,43,62,70,54,37,67,52,64,50,82,64,45,63,70,66,45,59,59,53,84,85],"type":"scatter"},{"hovertemplate":"Recon Mismatch: %{y:,}<extra></extra>","line":{"color":"#e5b04b","width":2},"marker":{"size":4},"mode":"lines+markers","name":"Recon Mismatch","x":["2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"y":[2028,550,66,486,461,413,576,82,144,163,210,93,188,259,242,292,162,93,79,176,109,92,74,278,113,232,184,227,274,135,142,238,136,321,119,145,120,184,127,339,2741,465,119,152,135,61,25,86,106,380,344,284,237,283,280,294,352,301,305,201,309,266],"type":"scatter"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"family":"Inter, Segoe UI, Arial, sans-serif","color":"#b4bfd0","size":12},"margin":{"l":8,"r":8,"t":12,"b":56},"hoverlabel":{"font":{"color":"#e6eaf2","size":12,"family":"Inter, Segoe UI, Arial, sans-serif"},"bgcolor":"#11151f","bordercolor":"rgba(255,255,255,0.12)"},"xaxis":{"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"type":"date","tickformat":"%b %d","nticks":7,"tickangle":0,"showgrid":false},"yaxis":{"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"tickformat":"~s","rangemode":"normal"},"legend":{"font":{"size":12,"color":"#b4bfd0"},"orientation":"h","x":0,"y":-0.16,"xanchor":"left","yanchor":"top","bgcolor":"rgba(0,0,0,0)","borderwidth":0,"tracegroupgap":4,"entrywidth":150,"entrywidthmode":"pixels"},"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","height":300,"hovermode":"x unified"},                        {"responsive": true, "displayModeBar": false}                    )                };            </script>        </div></div>
+    <div class="card"><div class="chead"><span class="ctitle">Unknown site · missing SAP</span><span class="chead-sp"></span><span class="csub">scale differs from left</span></div><div style="height:300px; width:100%;">                            <div id="a6a275db-696a-47c5-ab2e-4bbfcb7ca338" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("a6a275db-696a-47c5-ab2e-4bbfcb7ca338")) {                    Plotly.newPlot(                        "a6a275db-696a-47c5-ab2e-4bbfcb7ca338",                        [{"hovertemplate":"Missing SAP: %{y:,}<extra></extra>","line":{"color":"#e8864a","width":2},"marker":{"size":4},"mode":"lines+markers","name":"Missing SAP","x":["2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"y":[37350,31520,30678,33345,27555,28938,25709,26997,22751,27476,24189,28338,28115,22479,22523,23412,24572,26165,28510,25239,26069,26152,29767,23667,27590,23968,24831,28789,22732,27097,24785,24289,24135,30742,30799,30887,25896,31545,28545,25956,25640,26576,28527,29825,28648,27921,30836,27721,32520,31022,29258,25557,31146,30814,25531,30446,31986,26051,24447,31033,24317,25177],"type":"scatter"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"family":"Inter, Segoe UI, Arial, sans-serif","color":"#b4bfd0","size":12},"margin":{"l":8,"r":8,"t":12,"b":56},"hoverlabel":{"font":{"color":"#e6eaf2","size":12,"family":"Inter, Segoe UI, Arial, sans-serif"},"bgcolor":"#11151f","bordercolor":"rgba(255,255,255,0.12)"},"xaxis":{"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"type":"date","tickformat":"%b %d","nticks":7,"tickangle":0,"showgrid":false},"yaxis":{"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"tickformat":"~s","rangemode":"normal"},"legend":{"font":{"size":12,"color":"#b4bfd0"},"orientation":"h","x":0,"y":-0.16,"xanchor":"left","yanchor":"top","bgcolor":"rgba(0,0,0,0)","borderwidth":0,"tracegroupgap":4,"entrywidth":150,"entrywidthmode":"pixels"},"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","height":300,"hovermode":"x unified"},                        {"responsive": true, "displayModeBar": false}                    )                };            </script>        </div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="chead"><span class="ctitle">Daily total by Verizon site</span><span class="chead-sp"></span><span class="csub">records per day</span></div><div style="height:300px; width:100%;">                            <div id="e8f1cf6a-2bc4-401e-9345-fe1fc6e1121e" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("e8f1cf6a-2bc4-401e-9345-fe1fc6e1121e")) {                    Plotly.newPlot(                        "e8f1cf6a-2bc4-401e-9345-fe1fc6e1121e",                        [{"hovertemplate":"Site B: %{y:,}<extra></extra>","line":{"color":"#5cc8d7","width":2},"marker":{"size":4},"mode":"lines+markers","name":"Site B","x":["2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"y":[18192,22845,21456,17948,19016,17937,25792,20840,20791,20400,23793,24202,18972,19644,22260,21053,22308,23144,26420,22876,28333,24654,23814,25539,23525,20897,26402,28540,23563,19991,23795,23445,19232,23456,23981,22188,21900,24380,22346,24005,25902,24085,18792,18196,17837,21032,24476,19588,20779,24077,22445,19457,19888,18255,22518,17669,21634,17434,22377,22397,16552,20279],"type":"scatter"},{"hovertemplate":"Site A: %{y:,}<extra></extra>","line":{"color":"#6ea8fe","width":2},"marker":{"size":4},"mode":"lines+markers","name":"Site A","x":["2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"y":[40141,43426,34027,35789,39829,32373,33839,40805,39316,35208,38233,42990,43280,41917,38365,36314,41867,35261,46070,37066,41227,39202,36753,46830,44502,37266,42384,43312,40838,47468,40467,40190,46150,44893,34026,42017,33418,28178,32980,36009,35008,48190,40999,38647,43371,41598,38185,28350,30110,29757,45232,47227,37125,39329,31737,33382,34654,42923,39888,40906,30405,39904],"type":"scatter"},{"hovertemplate":"Site Unknown: %{y:,}<extra></extra>","line":{"color":"#94a3b8","width":2},"marker":{"size":4},"mode":"lines+markers","name":"Site Unknown","x":["2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"y":[33469,36159,31316,29299,35653,28306,24837,29198,25826,27429,28706,25459,29103,29955,26124,25877,24145,25065,25312,26508,25896,28669,29935,30719,25910,23409,24537,25563,30742,25852,24924,30872,30799,30997,31162,29742,30794,30754,24986,26426,32326,30144,32101,26113,25177,28063,29104,26374,31085,31400,27616,29532,32421,29609,33552,29785,32157,32164,24771,31280,25776,31280],"type":"scatter"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"family":"Inter, Segoe UI, Arial, sans-serif","color":"#b4bfd0","size":12},"margin":{"l":8,"r":8,"t":12,"b":56},"hoverlabel":{"font":{"color":"#e6eaf2","size":12,"family":"Inter, Segoe UI, Arial, sans-serif"},"bgcolor":"#11151f","bordercolor":"rgba(255,255,255,0.12)"},"xaxis":{"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"type":"date","tickformat":"%b %d","nticks":7,"tickangle":0,"showgrid":false},"yaxis":{"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"tickformat":"~s","rangemode":"normal"},"legend":{"font":{"size":12,"color":"#b4bfd0"},"orientation":"h","x":0,"y":-0.16,"xanchor":"left","yanchor":"top","bgcolor":"rgba(0,0,0,0)","borderwidth":0,"tracegroupgap":4,"entrywidth":150,"entrywidthmode":"pixels"},"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","height":300,"hovermode":"x unified"},                        {"responsive": true, "displayModeBar": false}                    )                };            </script>        </div></div>
+    <div class="card"><div class="chead"><span class="ctitle">Duplicates</span><span class="chead-sp"></span><span class="csub">IMEIs per day</span></div><div style="height:300px; width:100%;">                            <div id="a22a492c-2ebd-4975-a892-a97997c6ee3b" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("a22a492c-2ebd-4975-a892-a97997c6ee3b")) {                    Plotly.newPlot(                        "a22a492c-2ebd-4975-a892-a97997c6ee3b",                        [{"hovertemplate":"Vz Duplicate: %{y:,}<extra></extra>","line":{"color":"#6ea8fe","width":2},"marker":{"size":4},"mode":"lines+markers","name":"Vz Duplicate","x":["2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"y":[157,163,145,145,14,14,14,22,16,19,8,9,12,47,60,21,18,20,27,34,30,36,36,36,34,41,41,42,39,39,38,34,43,46,46,8,6,10,6,8,14,12,14,14,14,15,18,19,22,27,64,67,75,77,82,74,76,79,68,8,12,9],"type":"scatter"},{"hovertemplate":"3PL Duplicate: %{y:,}<extra></extra>","line":{"color":"#a78bfa","width":2},"marker":{"size":4},"mode":"lines+markers","name":"3PL Duplicate","x":["2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14","2026-12-15"],"y":[307,287,297,302,339,321,315,259,259,315,297,238,292,283,282,267,252,259,209,252,242,255,282,292,296,277,260,307,253,261,251,241,241,318,264,259,259,305,332,260,309,259,301,323,276,315,315,260,277,253,307,299,309,307,274,315,277,354,373,301,307,307],"type":"scatter"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"family":"Inter, Segoe UI, Arial, sans-serif","color":"#b4bfd0","size":12},"margin":{"l":8,"r":8,"t":12,"b":56},"hoverlabel":{"font":{"color":"#e6eaf2","size":12,"family":"Inter, Segoe UI, Arial, sans-serif"},"bgcolor":"#11151f","bordercolor":"rgba(255,255,255,0.12)"},"xaxis":{"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"type":"date","tickformat":"%b %d","nticks":7,"tickangle":0,"showgrid":false},"yaxis":{"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"tickformat":"~s","rangemode":"normal"},"legend":{"font":{"size":12,"color":"#b4bfd0"},"orientation":"h","x":0,"y":-0.16,"xanchor":"left","yanchor":"top","bgcolor":"rgba(0,0,0,0)","borderwidth":0,"tracegroupgap":4,"entrywidth":150,"entrywidthmode":"pixels"},"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","height":300,"hovermode":"x unified"},                        {"responsive": true, "displayModeBar": false}                    )                };            </script>        </div></div>
   </div>
 
-  <!-- Row 2: Mismatch breakdown + Material Type -->
-  <div class="chart-row col-2">
-
-    <div class="chart-card">
-      <div class="chart-title">Recon Mismatch Categories</div>
-      <div class="chart-wrap" style="height:360px">
-        <canvas id="chartMismatch"></canvas>
-      </div>
-    </div>
-
-    <div class="chart-card">
-      <div class="chart-title">Record Count by Material Type</div>
-      <div class="chart-wrap" style="height:360px">
-        <canvas id="chartMaterial"></canvas>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- Row 3: Trend Charts -->
-  <div class="section-label" style="margin-top:28px">Monthly Trends (27 days)</div>
-  <div class="chart-row col-3">
-
-    <div class="chart-card">
-      <div class="chart-title">Missing 3PL Data &mdash; Daily Trend</div>
-      <div class="chart-wrap" style="height:260px">
-        <canvas id="chartTrend3PL"></canvas>
-      </div>
-    </div>
-
-    <div class="chart-card">
-      <div class="chart-title">Missing SAP &mdash; Daily Trend</div>
-      <div class="chart-wrap" style="height:260px">
-        <canvas id="chartTrendSAP"></canvas>
-      </div>
-    </div>
-
-    <div class="chart-card">
-      <div class="chart-title">Recon Mismatch &mdash; Daily Trend</div>
-      <div class="chart-wrap" style="height:260px">
-        <canvas id="chartTrendMismatch"></canvas>
-      </div>
-    </div>
-
-  </div>
-
-  <div class="chart-row col-2">
-
-    <div class="chart-card">
-      <div class="chart-title">Total IMEI Count &mdash; Daily Trend</div>
-      <div class="chart-wrap" style="height:260px">
-        <canvas id="chartTrendTotal"></canvas>
-      </div>
-    </div>
-
-    <div class="chart-card">
-      <div class="chart-title">Duplicates &mdash; Daily Trend</div>
-      <div class="chart-wrap" style="height:240px">
-        <canvas id="chartTrendDup"></canvas>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- Sample IMEI Table -->
-  <div class="section-label" style="margin-top:28px">Sample Reconciliation Records</div>
-  <div class="chart-card" style="overflow-x:auto">
-    <table id="reconTable" style="width:100%;border-collapse:collapse;font-size:12px">
-      <thead>
-        <tr style="border-bottom:1px solid rgba(255,255,255,.1)">
-          <th style="text-align:left;padding:8px 10px;color:var(--muted);font-weight:600;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase">IMEI (Masked)</th>
-          <th style="text-align:left;padding:8px 10px;color:var(--muted);font-weight:600;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase">3PL Partner</th>
-          <th style="text-align:left;padding:8px 10px;color:var(--muted);font-weight:600;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase">Vz Site</th>
-          <th style="text-align:left;padding:8px 10px;color:var(--muted);font-weight:600;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase">SAP Status</th>
-          <th style="text-align:left;padding:8px 10px;color:var(--muted);font-weight:600;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase">3PL Status</th>
-          <th style="text-align:left;padding:8px 10px;color:var(--muted);font-weight:600;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase">Recon Flag</th>
-          <th style="text-align:left;padding:8px 10px;color:var(--muted);font-weight:600;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase">Date</th>
-        </tr>
-      </thead>
-      <tbody id="reconTbody"></tbody>
-    </table>
+  <div class="divider">Today's Composition <em>· December 15, 2026</em></div>
+  <div class="grid g4">
+    <div class="card"><div class="chead"><span class="ctitle">Comments</span><span class="chead-sp"></span><span class="csub">share of IMEIs</span></div><div style="height:300px; width:100%;">                            <div id="8106e564-dec0-4ff6-ab25-083154344d8a" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("8106e564-dec0-4ff6-ab25-083154344d8a")) {                    Plotly.newPlot(                        "8106e564-dec0-4ff6-ab25-083154344d8a",                        [{"direction":"clockwise","hole":0.62,"hovertemplate":"<b>%{label}</b><br>%{value:,} records<br>%{percent}<extra></extra>","insidetextfont":{"color":"#0b0f17","size":11},"labels":["Missing 3PL Data","Missing SAP","Recon Mismatch"],"marker":{"colors":["#f0706a","#e8864a","#e5b04b"],"line":{"color":"#11151f","width":2}},"outsidetextfont":{"color":"#b4bfd0","size":11},"sort":false,"textposition":"inside","texttemplate":"%{percent:.1%}","values":[26924,25177,30183],"type":"pie"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"annotations":[{"align":"center","font":{"color":"#e6eaf2","size":16},"showarrow":false,"text":"<b>73,978</b><br><span style='font-size:11px'>Total IMEIs</span>","x":0.5,"xref":"paper","y":0.58,"yref":"paper"}],"font":{"family":"Inter, Segoe UI, Arial, sans-serif","color":"#b4bfd0","size":12},"margin":{"l":16,"r":16,"t":12,"b":64},"hoverlabel":{"font":{"color":"#e6eaf2","size":12,"family":"Inter, Segoe UI, Arial, sans-serif"},"bgcolor":"#11151f","bordercolor":"rgba(255,255,255,0.12)"},"legend":{"font":{"size":12,"color":"#b4bfd0"},"orientation":"h","x":0,"y":0.0,"xanchor":"left","yanchor":"top","bgcolor":"rgba(0,0,0,0)","borderwidth":0,"tracegroupgap":4},"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","showlegend":true,"height":300},                        {"responsive": true, "displayModeBar": false}                    )                };            </script>        </div></div>
+    <div class="card"><div class="chead"><span class="ctitle">Issues by site</span><span class="chead-sp"></span><span class="csub">records</span></div><div style="height:300px; width:100%;">                            <div id="2e0ff0b4-dbd7-4e84-8c60-44a7c4608eb4" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("2e0ff0b4-dbd7-4e84-8c60-44a7c4608eb4")) {                    Plotly.newPlot(                        "2e0ff0b4-dbd7-4e84-8c60-44a7c4608eb4",                        [{"hovertemplate":"<b>Missing 3PL Data</b><br>%{x}: %{y:,}<extra></extra>","marker":{"color":"#f0706a","line":{"width":0}},"name":"Missing 3PL Data","x":["Site A","Site B","Unknown"],"y":[20263,6784,0],"type":"bar"},{"hovertemplate":"<b>Missing SAP</b><br>%{x}: %{y:,}<extra></extra>","marker":{"color":"#e8864a","line":{"width":0}},"name":"Missing SAP","x":["Site A","Site B","Unknown"],"y":[0,0,25177],"type":"bar"},{"hovertemplate":"<b>Recon Mismatch</b><br>%{x}: %{y:,}<extra></extra>","marker":{"color":"#e5b04b","line":{"width":0}},"name":"Recon Mismatch","x":["Site A","Site B","Unknown"],"y":[16791,12049,0],"type":"bar"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"family":"Inter, Segoe UI, Arial, sans-serif","color":"#b4bfd0","size":12},"margin":{"l":8,"r":8,"t":12,"b":72},"hoverlabel":{"font":{"color":"#e6eaf2","size":12,"family":"Inter, Segoe UI, Arial, sans-serif"},"bgcolor":"#11151f","bordercolor":"rgba(255,255,255,0.12)"},"xaxis":{"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"showgrid":false},"yaxis":{"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"tickformat":"~s","rangemode":"normal"},"legend":{"font":{"size":12,"color":"#b4bfd0"},"orientation":"h","x":0,"y":-0.12,"xanchor":"left","yanchor":"top","bgcolor":"rgba(0,0,0,0)","borderwidth":0,"tracegroupgap":4,"entrywidth":140,"entrywidthmode":"pixels"},"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","barmode":"stack","height":300},                        {"responsive": true, "displayModeBar": false}                    )                };            </script>        </div></div>
+    <div class="card"><div class="chead"><span class="ctitle">Mismatch types</span><span class="chead-sp"></span><span class="csub">Recon Mismatch only</span></div><div style="height:300px; width:100%;">                            <div id="2e6a2d0f-1078-44c0-b80c-d3fc794b600d" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("2e6a2d0f-1078-44c0-b80c-d3fc794b600d")) {                    Plotly.newPlot(                        "2e6a2d0f-1078-44c0-b80c-d3fc794b600d",                        [{"cliponaxis":false,"hovertemplate":"<b>%{x} mismatch</b><br>%{y:,} records<extra></extra>","marker":{"color":"#e5b04b","opacity":0.85},"textfont":{"color":"#b4bfd0","size":11},"textposition":"outside","texttemplate":"%{y:,}","x":["Site","Sloc","Disp","Article","Batch"],"y":[125,8829,22572,3444,2992],"type":"bar"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"family":"Inter, Segoe UI, Arial, sans-serif","color":"#b4bfd0","size":12},"margin":{"l":8,"r":8,"t":24,"b":8},"hoverlabel":{"font":{"color":"#e6eaf2","size":12,"family":"Inter, Segoe UI, Arial, sans-serif"},"bgcolor":"#11151f","bordercolor":"rgba(255,255,255,0.12)"},"xaxis":{"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"showgrid":false},"yaxis":{"tickfont":{"size":11,"color":"#8e9ab0"},"title":{"text":""},"gridcolor":"rgba(255,255,255,0.06)","zerolinecolor":"rgba(255,255,255,0.06)","linecolor":"rgba(255,255,255,0.12)","automargin":true,"tickformat":"~s","rangemode":"normal","range":[0.0,24218.18]},"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","height":300},                        {"responsive": true, "displayModeBar": false}                    )                };            </script>        </div></div>
+    <div class="card"><div class="chead"><span class="ctitle">Material type</span><span class="chead-sp"></span><span class="csub">share of IMEIs</span></div><div style="height:300px; width:100%;">                            <div id="0f1f6c96-b382-4a90-a984-47835834be75" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("0f1f6c96-b382-4a90-a984-47835834be75")) {                    Plotly.newPlot(                        "0f1f6c96-b382-4a90-a984-47835834be75",                        [{"hole":0.55,"hovertemplate":"<b>%{label}</b><br>%{value:,}<br>%{percent}<extra></extra>","insidetextfont":{"color":"#0b0f17","size":11},"labels":["Device","Asset","COGS"],"marker":{"colors":["#6ea8fe","#e8864a","#3fb68b"],"line":{"color":"#11151f","width":2}},"outsidetextfont":{"color":"#b4bfd0","size":11},"sort":false,"textposition":"auto","texttemplate":"%{percent:.1%}","values":[68002,7526,1876],"type":"pie"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"family":"Inter, Segoe UI, Arial, sans-serif","color":"#b4bfd0","size":12},"margin":{"l":24,"r":24,"t":16,"b":64},"hoverlabel":{"font":{"color":"#e6eaf2","size":12,"family":"Inter, Segoe UI, Arial, sans-serif"},"bgcolor":"#11151f","bordercolor":"rgba(255,255,255,0.12)"},"legend":{"font":{"size":12,"color":"#b4bfd0"},"orientation":"h","x":0,"y":0.0,"xanchor":"left","yanchor":"top","bgcolor":"rgba(0,0,0,0)","borderwidth":0,"tracegroupgap":4},"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","height":300,"showlegend":true},                        {"responsive": true, "displayModeBar": false}                    )                };            </script>        </div></div>
   </div>
 
 </main>
 
 <footer class="footer">
-  <a href="../../index.html">&#8592; Portfolio Hub</a>
-  &nbsp;&middot;&nbsp; Brian YT SHIN &nbsp;&middot;&nbsp; Demo Data Only
+  3PL Recon Dashboard · Auto-generated 2026-12-15 10:00
 </footer>
 
 <script>
-/* -- Chart.js global defaults -- */
-Chart.defaults.color = '#64748b';
-Chart.defaults.borderColor = 'rgba(255,255,255,.06)';
-Chart.defaults.font.family = "'Inter','Segoe UI',sans-serif";
-Chart.defaults.font.size = 11;
-
-const C = {
-  red:    '#ef4444',
-  orange: '#f97316',
-  yellow: '#eab308',
-  cyan:   '#06b6d4',
-  green:  '#10b981',
-  blue:   '#3b82f6',
-  purple: '#a855f7',
-};
-
-/* -- Seeded PRNG for reproducible dummy data -- */
-function mulberry32(a) {
-  return function() {
-    a |= 0; a = a + 0x6D2B79F5 | 0;
-    let t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
+const MAP = {"#e6eaf2": "#0f172a", "#b4bfd0": "#334155", "#8e9ab0": "#5b6678", "#11151f": "#ffffff", "rgba(255,255,255,0.06)": "rgba(15,23,42,0.08)", "rgba(255,255,255,0.12)": "rgba(15,23,42,0.16)", "#5cc8d7": "#0e7490", "#f0706a": "#c8312e", "#e8864a": "#d9691f", "#e5b04b": "#d19a14", "#a78bfa": "#7c3aed", "#6ea8fe": "#2563eb", "#3fb68b": "#059669", "#94a3b8": "#64748b", "#0b0f17": "#ffffff"};                 // dark colour string -> light colour string
+const REV = Object.fromEntries(Object.entries(MAP).map(([k, v]) => [v, k]));
+const ORIG = new Map();              // graph div -> pristine (dark) {data, layout}
+function recolor(obj, map) {
+  let s = JSON.stringify(obj);
+  for (const [from, to] of Object.entries(map)) s = s.split('"' + from + '"').join('"' + to + '"');
+  return JSON.parse(s);
 }
-const rng = mulberry32(0xDEADBEEF);
-function rnd(lo, hi) { return Math.round(lo + rng() * (hi - lo)); }
-
-/* -- Trend date labels (27 days ending Jul 10 2026) -- */
-const trendDates = [];
-for (let i = 26; i >= 0; i--) {
-  const d = new Date(2026, 6, 10); // month 6 = July (0-indexed)
-  d.setDate(d.getDate() - i);
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  trendDates.push(d.getFullYear() + '-' + mm + '-' + dd);
+function graphs() { return document.querySelectorAll('.js-plotly-plot'); }
+function snapshot() {
+  graphs().forEach(div => {
+    if (ORIG.has(div)) return;
+    const layout = JSON.parse(JSON.stringify(div.layout)); delete layout.width; delete layout.height;
+    ORIG.set(div, { data: JSON.parse(JSON.stringify(div.data)), layout });
+  });
 }
-
-/* -- Build trend arrays -- */
-const trend3PL      = trendDates.map(() => rnd(62000,  70000));
-const trendSAP      = trendDates.map(() => rnd(89000,  102000));
-const trendMismatch = trendDates.map(() => rnd(108000, 135000));
-const trendTotal    = trendDates.map(() => rnd(395000, 425000));
-const trendDupVz    = trendDates.map(() => rnd(40,     90));
-const trendDup3PL   = trendDates.map(() => rnd(120,    450));
-
-/* Pin last data point to match KPI values */
-trend3PL[26]      = 191240;
-trendSAP[26]      = 98650;
-trendMismatch[26] = 121430;
-trendTotal[26]    = 412340;
-trendDupVz[26]    = 155;
-trendDup3PL[26]   = 865;
-
-/* -- Shared scale options -- */
-const gridLine = { color: 'rgba(255,255,255,.05)' };
-const xTicks   = { color: '#475569', font: { size: 9 }, maxTicksLimit: 7, maxRotation: 45, autoSkip: true };
-const yTick    = (cb) => ({ color: '#475569', font: { size: 9 }, maxTicksLimit: 6, maxRotation: 0, callback: cb || (v => v) });
-
-function lineDs(label, color, data) {
-  return {
-    label, data,
-    borderColor: color,
-    backgroundColor: color + '22',
-    borderWidth: 2,
-    pointRadius: 2,
-    pointHoverRadius: 5,
-    fill: true,
-    tension: 0.3,
-  };
+function refreshPlotly(t) {
+  graphs().forEach(div => {
+    const o = ORIG.get(div); if (!o) return;
+    const d = t === 'light' ? recolor(o.data, MAP) : o.data;
+    const l = t === 'light' ? recolor(o.layout, MAP) : o.layout;
+    l.height = div.layout.height;
+    Plotly.react(div, d, l);
+  });
 }
-
-/* -- 1. Donut: issue breakdown -- */
-new Chart(document.getElementById('chartDonut'), {
-  type: 'doughnut',
-  data: {
-    labels: ['Missing 3PL Data', 'Missing SAP', 'Recon Mismatch'],
-    datasets: [{
-      data: [191240, 98650, 121430],
-      backgroundColor: [C.red, C.orange, C.yellow],
-      borderColor: '#080c14',
-      borderWidth: 2,
-    }],
-  },
-  options: {
-    cutout: '62%',
-    plugins: {
-      legend: {
-        position: 'bottom',
-        labels: { color: '#e2e8f0', font: { size: 11 }, padding: 14, boxWidth: 12 },
-      },
-      tooltip: {
-        callbacks: {
-          label: ctx => ' ' + ctx.label + ': ' + ctx.parsed.toLocaleString() + ' records',
-        },
-      },
-    },
-  },
-});
-
-/* -- 2. Stacked bar: issues by Verizon site -- */
-new Chart(document.getElementById('chartSiteBar'), {
-  type: 'bar',
-  data: {
-    labels: ['Site A', 'Site B', 'Unknown'],
-    datasets: [
-      { label: 'Missing 3PL Data', data: [82400, 107200, 1640],  backgroundColor: C.red,    stack: 's' },
-      { label: 'Missing SAP',      data: [0,     0,      98650], backgroundColor: C.orange,  stack: 's' },
-      { label: 'Recon Mismatch',   data: [67500, 53300,  630],   backgroundColor: C.yellow, stack: 's' },
-    ],
-  },
-  options: {
-    plugins: { legend: { labels: { color: '#e2e8f0', font: { size: 10 }, boxWidth: 10 } } },
-    scales: {
-      x: { stacked: true, grid: gridLine, ticks: { ...xTicks, maxRotation: 0 } },
-      y: {
-        stacked: true, grid: gridLine,
-        ticks: yTick(v => v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v),
-        title: { display: true, text: 'Record Count', color: '#475569', font: { size: 10 } },
-      },
-    },
-  },
-});
-
-/* -- 3. Horizontal bar: mismatch categories -- */
-new Chart(document.getElementById('chartMismatch'), {
-  type: 'bar',
-  data: {
-    labels: ['Vz Site', 'Sloc', 'Disposition', 'Article', 'Batch'],
-    datasets: [
-      { label: 'Missing 3PL Data', data: [74300, 42900, 93800, 12800, 26000], backgroundColor: C.red,    borderRadius: 3 },
-      { label: 'Recon Mismatch',   data: [67500, 53300, 0,     0,     0],     backgroundColor: C.yellow, borderRadius: 3 },
-    ],
-  },
-  options: {
-    indexAxis: 'y',
-    plugins: { legend: { labels: { color: '#e2e8f0', font: { size: 10 }, boxWidth: 10 } } },
-    scales: {
-      x: {
-        grid: gridLine,
-        ticks: yTick(v => v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v),
-        title: { display: true, text: 'Record Count', color: '#475569', font: { size: 10 } },
-      },
-      y: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } } },
-    },
-  },
-});
-
-/* -- 4. Bar: record count by material type -- */
-new Chart(document.getElementById('chartMaterial'), {
-  type: 'bar',
-  data: {
-    labels: ['Device', 'Asset', 'COGS'],
-    datasets: [
-      { label: 'Missing 3PL Data', data: [191240, 0,     0],     backgroundColor: C.red,    borderRadius: 4 },
-      { label: 'Missing SAP',      data: [0,      0,    98650],  backgroundColor: C.orange,  borderRadius: 4 },
-      { label: 'Recon Mismatch',   data: [0,      56800, 64630], backgroundColor: C.yellow, borderRadius: 4 },
-    ],
-  },
-  options: {
-    plugins: { legend: { labels: { color: '#e2e8f0', font: { size: 10 }, boxWidth: 10 } } },
-    scales: {
-      x: { grid: gridLine, ticks: { color: '#94a3b8', font: { size: 11 } } },
-      y: {
-        grid: gridLine,
-        ticks: yTick(v => v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v),
-        title: { display: true, text: 'Count', color: '#475569', font: { size: 10 } },
-      },
-    },
-  },
-});
-
-/* -- 5. Line: missing 3PL trend -- */
-new Chart(document.getElementById('chartTrend3PL'), {
-  type: 'line',
-  data: { labels: trendDates, datasets: [lineDs('Missing 3PL Data', C.red, trend3PL)] },
-  options: {
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { grid: gridLine, ticks: xTicks },
-      y: { grid: gridLine, ticks: yTick(v => (v / 1000).toFixed(0) + 'k'), title: { display: true, text: 'Record Count', color: '#475569', font: { size: 9 } } },
-    },
-  },
-});
-
-/* -- 6. Line: missing SAP trend -- */
-new Chart(document.getElementById('chartTrendSAP'), {
-  type: 'line',
-  data: { labels: trendDates, datasets: [lineDs('Missing SAP', C.orange, trendSAP)] },
-  options: {
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { grid: gridLine, ticks: xTicks },
-      y: { grid: gridLine, ticks: yTick(v => (v / 1000).toFixed(0) + 'k'), title: { display: true, text: 'Record Count', color: '#475569', font: { size: 9 } } },
-    },
-  },
-});
-
-/* -- 7. Line: recon mismatch trend -- */
-new Chart(document.getElementById('chartTrendMismatch'), {
-  type: 'line',
-  data: { labels: trendDates, datasets: [lineDs('Recon Mismatch', C.yellow, trendMismatch)] },
-  options: {
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { grid: gridLine, ticks: xTicks },
-      y: { grid: gridLine, ticks: yTick(v => (v / 1000).toFixed(0) + 'k'), title: { display: true, text: 'Record Count', color: '#475569', font: { size: 9 } } },
-    },
-  },
-});
-
-/* -- 8. Line: total IMEI trend -- */
-new Chart(document.getElementById('chartTrendTotal'), {
-  type: 'line',
-  data: { labels: trendDates, datasets: [lineDs('Total IMEIs', C.cyan, trendTotal)] },
-  options: {
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { grid: gridLine, ticks: xTicks },
-      y: { grid: gridLine, ticks: yTick(v => (v / 1000).toFixed(0) + 'k'), title: { display: true, text: 'Record Count', color: '#475569', font: { size: 9 } } },
-    },
-  },
-});
-
-/* -- 9. Stacked bar: duplicates trend -- */
-new Chart(document.getElementById('chartTrendDup'), {
-  type: 'bar',
-  data: {
-    labels: trendDates,
-    datasets: [
-      { label: 'Vz Duplicate',  data: trendDupVz,  backgroundColor: C.blue,   borderRadius: 2, stack: 'd' },
-      { label: '3PL Duplicate', data: trendDup3PL, backgroundColor: C.purple, borderRadius: 2, stack: 'd' },
-    ],
-  },
-  options: {
-    plugins: { legend: { labels: { color: '#e2e8f0', font: { size: 10 }, boxWidth: 10 } } },
-    scales: {
-      x: { stacked: true, grid: gridLine, ticks: xTicks },
-      y: { stacked: true, grid: gridLine, ticks: yTick(), title: { display: true, text: 'Count', color: '#475569', font: { size: 9 } } },
-    },
-  },
-});
-
-/* -- Sample IMEI Table -- */
-const tableRows = [
-  ['3524-XX-XXXXXX-1',  '3PL #1', 'Site A',   'In Stock',    'Received',    'OK',          '2026-07-08'],
-  ['3524-XX-XXXXXX-2',  '3PL #2', 'Site B',   'In Transit',  'Not Found',   'MISMATCH',    '2026-07-09'],
-  ['3524-XX-XXXXXX-3',  '3PL #1', 'Site A',   'Not Found',   'Received',    'MISSING SAP', '2026-07-07'],
-  ['3524-XX-XXXXXX-4',  '3PL #2', 'Site B',   'In Stock',    'Not Found',   'MISSING 3PL', '2026-07-10'],
-  ['3524-XX-XXXXXX-5',  '3PL #1', 'Site A',   'In Stock',    'Received',    'OK',          '2026-07-10'],
-  ['3524-XX-XXXXXX-6',  '3PL #2', 'Unknown',  'In Stock',    'Received',    'OK',          '2026-07-06'],
-  ['3524-XX-XXXXXX-7',  '3PL #1', 'Site B',   'In Stock',    'Received',    'OK',          '2026-07-09'],
-  ['3524-XX-XXXXXX-8',  '3PL #2', 'Site A',   'Returned',    'Not Found',   'MISMATCH',    '2026-07-05'],
-  ['3524-XX-XXXXXX-9',  '3PL #1', 'Site B',   'In Transit',  'In Transit',  'OK',          '2026-07-10'],
-  ['3524-XX-XXXXXX-10', '3PL #2', 'Site A',   'In Stock',    'Not Found',   'MISSING 3PL', '2026-07-08'],
-];
-
-const flagColors = {
-  'OK':          '#10b981',
-  'MISMATCH':    '#eab308',
-  'MISSING SAP': '#f97316',
-  'MISSING 3PL': '#ef4444',
-};
-
-const tbody = document.getElementById('reconTbody');
-tableRows.forEach(([imei, partner, site, sap, tpl, flag, date]) => {
-  const fc  = flagColors[flag] || '#64748b';
-  const tr  = document.createElement('tr');
-  tr.style.borderBottom = '1px solid rgba(255,255,255,.04)';
-  tr.innerHTML =
-    '<td style="padding:8px 10px;font-family:\'Space Grotesk\',monospace;color:#06b6d4;font-size:11.5px">' + imei + '</td>' +
-    '<td style="padding:8px 10px;color:#e2e8f0">' + partner + '</td>' +
-    '<td style="padding:8px 10px;color:#e2e8f0">' + site + '</td>' +
-    '<td style="padding:8px 10px;color:#94a3b8">' + sap + '</td>' +
-    '<td style="padding:8px 10px;color:#94a3b8">' + tpl + '</td>' +
-    '<td style="padding:8px 10px"><span style="background:' + fc + '22;color:' + fc + ';padding:2px 8px;border-radius:8px;font-size:10.5px;font-weight:600">' + flag + '</span></td>' +
-    '<td style="padding:8px 10px;color:#64748b">' + date + '</td>';
-  tbody.appendChild(tr);
-});
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  const btn = document.getElementById('theme-btn');
+  if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
+  refreshPlotly(t);
+  localStorage.setItem('recon-theme', t);
+}
+function toggleTheme() { applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }
+window.addEventListener('load', () => { snapshot(); applyTheme(localStorage.getItem('recon-theme') || 'dark'); });
 </script>
 </body>
 </html>

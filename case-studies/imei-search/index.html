@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280">
+  <title>IMEI Search Tool — Brian YT SHIN</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#07080f; --card:#0d0f1a;
+      --border:rgba(255,255,255,.06);
+      --accent:#06b6d4; --cyan-d:rgba(6,182,212,.12);
+      --text:#e2e8f0; --muted:#64748b;
+      --green:#22c55e; --amber:#f59e0b; --purple:#8b5cf6;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden}
+
+    nav{position:sticky;top:0;z-index:100;background:#07080f;
+      border-bottom:1px solid var(--border);padding:0 2rem;height:54px;
+      display:flex;align-items:center;justify-content:space-between}
+    .nav-back{display:flex;align-items:center;gap:.5rem;font-size:.8rem;font-weight:600;
+      color:var(--muted);text-decoration:none;transition:color .2s}
+    .nav-back:hover{color:var(--accent)}
+    .nav-back svg{width:15px;height:15px;stroke:currentColor}
+    .nav-title{font-family:'Space Grotesk',sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);opacity:.6}
+
+    /* WIP BANNER */
+    .wip-banner{background:rgba(245,158,11,.08);border-bottom:1px solid rgba(245,158,11,.2);
+      padding:.6rem 2rem;text-align:center;font-size:.78rem;color:var(--amber)}
+    .wip-banner strong{font-weight:700}
+
+    .hero{padding:5rem 2rem 3.5rem;max-width:860px;margin:0 auto;text-align:center}
+    .hero-tag{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;
+      letter-spacing:.14em;text-transform:uppercase;color:var(--amber);
+      background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);
+      border-radius:20px;padding:.35rem 1rem;margin-bottom:1.5rem}
+    .hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.8rem,4vw,2.8rem);
+      font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-bottom:1rem;
+      background:linear-gradient(135deg,#e2e8f0 30%,var(--amber));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .hero p{font-size:.95rem;color:var(--muted);line-height:1.75;max-width:600px;margin:0 auto 2.5rem}
+
+    .status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;
+      max-width:860px;margin:0 auto 4rem;padding:0 2rem}
+    .status-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.5rem;
+      display:flex;align-items:center;gap:1rem}
+    .status-card.done{border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.05)}
+    .status-card.done .status-title{color:var(--green)}
+    .status-icon{font-size:1.5rem;flex-shrink:0}
+    .status-body{}
+    .status-title{font-size:.8rem;font-weight:700;margin-bottom:.2rem}
+    .status-sub{font-size:.7rem;color:var(--muted)}
+    .dot-done{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+    .dot-wip{width:8px;height:8px;border-radius:50%;background:var(--amber);flex-shrink:0}
+
+    .content{max-width:860px;margin:0 auto;padding:0 2rem 6rem}
+    .block{margin-bottom:3rem}
+    .block-label{font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+      color:var(--accent);margin-bottom:.75rem}
+    .block h2{font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;
+      margin-bottom:1rem;color:var(--text)}
+
+    /* PIPELINE FLOW */
+    .pipeline{display:flex;align-items:stretch;gap:0;margin-top:.75rem;overflow-x:auto;padding-bottom:.5rem}
+    .pipe-step{background:var(--card);border:1px solid var(--border);border-radius:12px;
+      padding:1.25rem;min-width:160px;flex:1;position:relative}
+    .pipe-step.done{border-color:rgba(34,197,94,.25);background:rgba(34,197,94,.04)}
+    .pipe-step.active{border-color:rgba(245,158,11,.25);background:rgba(245,158,11,.04)}
+    .pipe-arrow{display:flex;align-items:center;padding:0 .5rem;color:var(--muted);font-size:1.2rem;flex-shrink:0}
+    .pipe-badge{font-size:.58rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+      padding:.15rem .5rem;border-radius:8px;margin-bottom:.6rem;display:inline-block}
+    .pipe-badge.done{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+    .pipe-badge.wip{background:rgba(245,158,11,.1);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+    .pipe-title{font-size:.82rem;font-weight:700;margin-bottom:.35rem}
+    .pipe-desc{font-size:.72rem;color:var(--muted);line-height:1.55}
+
+    .flow{display:flex;flex-direction:column;gap:0}
+    .flow-step{display:flex;gap:1.25rem;align-items:flex-start;padding:.75rem 0;position:relative}
+    .flow-step:not(:last-child)::after{content:'';position:absolute;left:17px;top:50px;
+      width:2px;height:calc(100% - 16px);background:var(--border)}
+    .flow-num{width:36px;height:36px;border-radius:50%;background:var(--cyan-d);
+      border:1px solid rgba(6,182,212,.3);display:flex;align-items:center;justify-content:center;
+      font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:700;
+      color:var(--accent);flex-shrink:0;position:relative;z-index:1}
+    .flow-num.done{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3);color:var(--green)}
+    .flow-body{padding-top:.4rem}
+    .flow-title{font-weight:600;font-size:.88rem;margin-bottom:.2rem}
+    .flow-desc{font-size:.78rem;color:var(--muted);line-height:1.6}
+    .flow-chip{display:inline-block;font-size:.62rem;font-weight:700;padding:.15rem .5rem;border-radius:8px;margin-top:.4rem}
+    .flow-chip.done{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+    .flow-chip.wip{background:rgba(245,158,11,.1);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+
+    .code-block{background:#0a0b14;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-top:.75rem}
+    .code-header{display:flex;align-items:center;justify-content:space-between;
+      padding:.6rem 1rem;background:rgba(255,255,255,.03);border-bottom:1px solid var(--border)}
+    .code-lang{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+    .code-dots{display:flex;gap:.4rem}
+    .code-dots span{width:10px;height:10px;border-radius:50%}
+    pre{padding:1.25rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.7;color:#cdd6f4}
+    .kw{color:#cba6f7} .fn{color:#89b4fa} .st{color:#a6e3a1}
+    .cm{color:#6c7086;font-style:italic} .nb{color:#fab387} .op{color:#89dceb}
+
+    .tech-grid{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.5rem}
+    .tech-chip{font-size:.75rem;font-weight:600;padding:.4rem 1rem;border-radius:20px;
+      border:1px solid var(--border);color:var(--muted);background:var(--card)}
+    .tech-chip.hi{border-color:rgba(6,182,212,.3);color:var(--accent);background:var(--cyan-d)}
+
+    footer{text-align:center;padding:2rem;font-size:.75rem;color:var(--muted);border-top:1px solid var(--border)}
+    footer a{color:var(--accent);text-decoration:none}
+  </style>
+<style>.pipeline{flex-wrap:wrap;justify-content:center;overflow:visible}.pipe-step{flex:1 1 150px;min-width:150px}.pipe-arrow{align-self:center}</style></head>
+<body>
+<nav><a class="nav-back" href="../../index.html"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>Back to Portfolio</a><span class="nav-title">Case Study</span></nav>
+<div class="hero"><div class="hero-tag">🔎 Fully Automated</div><h1>IMEI Search Tool</h1><p>Paste a list of IMEIs and get a spreadsheet back in about a minute, searched across a multi-gigabyte reconciliation master that no spreadsheet can open. Built so analysts stop asking for one-off data pulls.</p><p style="margin-top:1.2rem"><a href="../../dashboards/imei-search/index.html" style="color:var(--accent);font-weight:600;text-decoration:none">▶ Try the interactive demo (runs offline) →</a></p></div>
+<div class="status-grid"><div class="status-card done"><div class="dot-done"></div><div class="status-body"><div class="status-title">Chunked Reads</div><div class="status-sub">Large master read in slices</div></div></div><div class="status-card done"><div class="dot-done"></div><div class="status-body"><div class="status-title">Disposition Filter</div><div class="status-sub">Filter by 3PL disposition code</div></div></div><div class="status-card done"><div class="dot-done"></div><div class="status-body"><div class="status-title">Result Sheet</div><div class="status-sub">Delivered as Sheet / Excel</div></div></div><div class="status-card done"><div class="dot-done"></div><div class="status-body"><div class="status-title">Auto Expiry</div><div class="status-sub">Result files removed after 24 hours</div></div></div></div>
+<div class="content">
+  <div class="block"><div class="block-label">Pipeline Overview</div><h2>End-to-End Flow</h2><div class="pipeline"><div class="pipe-step done"><div class="pipe-badge done">Live</div><div class="pipe-title">📋 Paste IMEIs</div><div class="pipe-desc">Any list size, with or without a disposition filter</div></div><div class="pipe-arrow">→</div><div class="pipe-step done"><div class="pipe-badge done">Live</div><div class="pipe-title">🧩 Chunked Read</div><div class="pipe-desc">The master file is streamed in ranged slices with a live progress gauge</div></div><div class="pipe-arrow">→</div><div class="pipe-step done"><div class="pipe-badge done">Live</div><div class="pipe-title">🔍 Match</div><div class="pipe-desc">Rows are matched on IMEI and disposition code</div></div><div class="pipe-arrow">→</div><div class="pipe-step done"><div class="pipe-badge done">Live</div><div class="pipe-title">📄 Export</div><div class="pipe-desc">Results land in a fresh Sheet / Excel file</div></div><div class="pipe-arrow">→</div><div class="pipe-step done"><div class="pipe-badge done">Live</div><div class="pipe-title">🧹 Expire</div><div class="pipe-desc">The file is removed automatically after 24 hours</div></div></div></div>
+  <div class="block"><div class="block-label">How It Works</div><h2>Step-by-Step</h2><div class="flow"><div class="flow-step"><div class="flow-num done">✓</div><div class="flow-body"><div class="flow-title">Self-service web app</div><div class="flow-desc">An Apps Script web app gives analysts a single page: paste IMEIs, pick a disposition, press search.</div><span class="flow-chip done">Automated</span></div></div><div class="flow-step"><div class="flow-num done">✓</div><div class="flow-body"><div class="flow-title">Chunked file reads</div><div class="flow-desc">The master is far larger than Apps Script can load, so it is read through HTTP range requests in slices and filtered as it streams.</div><span class="flow-chip done">Automated</span></div></div><div class="flow-step"><div class="flow-num done">✓</div><div class="flow-body"><div class="flow-title">Database info panel</div><div class="flow-desc">The page shows when the master was last refreshed, how many records it holds and how many slices a search will read.</div><span class="flow-chip done">Automated</span></div></div><div class="flow-step"><div class="flow-num done">✓</div><div class="flow-body"><div class="flow-title">Result delivery</div><div class="flow-desc">Matches are written to a new spreadsheet the analyst can open or download as Excel, with a hard row limit to protect the quota.</div><span class="flow-chip done">Automated</span></div></div><div class="flow-step"><div class="flow-num done">✓</div><div class="flow-body"><div class="flow-title">Automatic cleanup</div><div class="flow-desc">A trigger deletes each result after 24 hours, so no data piles up in Drive.</div><span class="flow-chip done">Automated</span></div></div></div></div>
+  <div class="block"><div class="block-label">Code Sample</div><h2>Ranged Read (Apps Script)</h2>
+    <div class="code-block"><div class="code-header"><div class="code-dots"><span style="background:#ff5f57"></span><span style="background:#ffbd2e"></span><span style="background:#28c840"></span></div><span class="code-lang">Google Apps Script · search.gs</span></div><pre><span class="kw">function</span> <span class="fn">searchChunk</span>(fileId, start, size, wanted) {
+  <span class="kw">const</span> res = UrlFetchApp.<span class="fn">fetch</span>(<span class="fn">downloadUrl</span>(fileId), {
+    headers: { Range: <span class="st">`bytes=${start}-${start + size - 1}`</span> }
+  });
+  <span class="kw">return</span> res.<span class="fn">getContentText</span>().<span class="fn">split</span>(<span class="st">'\n'</span>)
+    .<span class="fn">filter</span>(line <span class="op">=></span> wanted.<span class="fn">has</span>(<span class="fn">imeiOf</span>(line)));
+}</pre></div></div>
+  <div class="block"><div class="block-label">Technology</div><h2>Tech Stack</h2><div class="tech-grid"><span class="tech-chip hi">Google Apps Script</span><span class="tech-chip hi">Google Drive</span><span class="tech-chip hi">Google Sheets</span><span class="tech-chip">HTTP range requests</span><span class="tech-chip">Time-driven triggers</span><span class="tech-chip">Web app</span><span class="tech-chip">Self-service</span></div></div>
+</div>
+<footer><a href="../../index.html">← Back to Portfolio</a> &nbsp;·&nbsp; Brian YT SHIN</footer>
+</body>
+</html>

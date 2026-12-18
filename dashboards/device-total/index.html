@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP Inventory - 3PL Device total (ASRS + Manual)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#0a0d14; --card:#11151f; --bg3:#171c28;
+  --border:rgba(255,255,255,.08); --border-hi:rgba(92,200,215,.38); --grid:rgba(255,255,255,.06); --hover:rgba(255,255,255,.04);
+  --text:#e6eaf2; --text2:#b4bfd0; --muted:#8e9ab0;
+  --accent:#5cc8d7;  --accent-d:rgba(92,200,215,.12);
+  --pos:#3fb68b; --neg:#f0706a; --warn:#e5b04b;
+  --pa:#6ea8fe; --pb:#e5b04b;
+  --c1:#6ea8fe; --c2:#a78bfa; --c3:#5cc8d7; --c4:#e5b04b; --c5:#f08aa8; --c6:#3fb68b; --c7:#e8864a; --c8:#94a3b8;
+  --a1:#3fb68b; --a2:#9ccb5c; --a3:#e5b04b; --a4:#e8864a; --a5:#e0524f; --a6:#9b2c3a;
+  --r:12px; --rs:8px;
+  --header-bg:rgba(10,13,20,.88); --card-line:#0a0d14; --flow-op:.34; --shadow:0 8px 28px rgba(0,0,0,.35);
+}
+[data-theme="light"] {
+  color-scheme:light;
+  --bg:#f4f6fa; --card:#ffffff; --bg3:#eef1f6;
+  --border:rgba(15,23,42,.12); --border-hi:rgba(14,116,144,.45); --grid:rgba(15,23,42,.08); --hover:rgba(15,23,42,.04);
+  --text:#0f172a; --text2:#334155; --muted:#5b6678;
+  --accent:#0e7490; --accent-d:rgba(14,116,144,.09);
+  --pos:#047857; --neg:#b91c1c; --warn:#b45309;
+  --pa:#2563eb; --pb:#b45309;
+  --c1:#2563eb; --c2:#7c3aed; --c3:#0e7490; --c4:#b45309; --c5:#be185d; --c6:#047857; --c7:#c2410c; --c8:#475569;
+  --a1:#059669; --a2:#7fa314; --a3:#d19a14; --a4:#d9691f; --a5:#c8312e; --a6:#7f1d2d;
+  --header-bg:rgba(244,246,250,.92); --card-line:#ffffff; --flow-op:.42; --shadow:0 6px 22px rgba(15,23,42,.10);
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0 }
+body { background:var(--bg); color:var(--text); font-family:'Inter',system-ui,sans-serif; font-size:18px; line-height:1.5; min-height:100vh; }
+.hdr { position:sticky; top:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:0 28px; height:58px; background:var(--header-bg); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); }
+.hdr-brand { display:flex; align-items:center; gap:8px; }
+.hdr-logo { font-family:'Space Grotesk',sans-serif; font-size:19.2px; font-weight:700; letter-spacing:-.3px; background:linear-gradient(135deg,var(--text) 0%,var(--accent) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.hdr-badge { font-size:0.744rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); border:1px solid color-mix(in srgb,var(--accent) 35%,transparent); padding:2px 8px; border-radius:20px; background:var(--accent-d); }
+.hdr-badge.pa { color:var(--pa); border-color:color-mix(in srgb,var(--pa) 35%,transparent); background:color-mix(in srgb,var(--pa) 12%,transparent); }
+.hdr-badge.pb { color:var(--pb); border-color:color-mix(in srgb,var(--pb) 35%,transparent); background:color-mix(in srgb,var(--pb) 12%,transparent); }
+.hdr-right { display:flex; align-items:center; gap:10px; }
+.hdr-date { font-size:0.84rem; color:var(--muted); }
+.live { width:7px; height:7px; border-radius:50%; background:var(--pos); box-shadow:0 0 6px var(--pos); animation:pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+.theme-btn { width:30px; height:30px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--muted); cursor:pointer; font-size:16.8px; display:flex; align-items:center; justify-content:center; transition:border-color .2s,background .2s; }
+.theme-btn:hover { border-color:var(--accent); background:var(--accent-d); }
+.main { max-width:1600px; margin:0 auto; padding:20px 24px 40px; }
+
+/* Tab bar */
+.tab-bar { display:flex; gap:0; margin-bottom:24px; border-bottom:1px solid var(--border); }
+.tab-btn { padding:10px 22px; border:none; border-bottom:2px solid transparent; background:none; color:var(--muted); font-family:'Space Grotesk',sans-serif; font-size:0.936rem; font-weight:600; letter-spacing:.07em; text-transform:uppercase; cursor:pointer; transition:color .2s,border-color .2s; margin-bottom:-1px; display:flex; align-items:center; gap:6px; }
+.tab-btn:hover { color:var(--text); }
+.tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
+.tab-sub { font-size:0.744rem; font-weight:400; color:var(--muted); }
+.tab-btn.active .tab-sub { color:var(--accent); opacity:.7; }
+.tab-op { font-size:0.744rem; font-weight:700; padding:1px 6px; border-radius:4px; }
+.tab-op.pa { background:color-mix(in srgb,var(--pa) 16%,transparent); color:var(--pa); }
+.tab-op.pb { background:color-mix(in srgb,var(--pb) 16%,transparent); color:var(--pb); }
+
+/* KPI cards */
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:24px; }
+.kpi { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:16px 18px; position:relative; overflow:hidden; transition:border-color .2s,transform .2s,box-shadow .2s; }
+.kpi::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:currentColor; opacity:.5; }
+.kpi:hover { border-color:var(--border-hi); transform:translateY(-2px); box-shadow:var(--shadow); }
+.kl { font-size:12.6px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-weight:500; margin-bottom:4px; }
+.kv { font-family:'Space Grotesk',sans-serif; font-size:2.4rem; font-weight:700; line-height:1.1; letter-spacing:-.5px; }
+.ksub { font-size:0.816rem; color:var(--muted); margin-top:3px; }
+.kdelta { display:grid; gap:3px; margin-top:6px; }
+.kdelta-item { font-size:0.72rem; display:flex; align-items:center; justify-content:space-between; gap:8px; white-space:nowrap; }
+.kdelta-lbl { color:var(--muted); }
+.divider { display:flex; align-items:center; gap:10px; margin:28px 0 16px; font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); }
+.divider::before { content:''; width:18px; height:1px; background:var(--accent); opacity:.6; }
+.divider::after { content:''; flex:1; height:1px; background:var(--border); }
+.card { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:18px 20px; transition:border-color .2s,box-shadow .2s; }
+.card:hover { border-color:var(--border-hi); }
+.chead { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; gap:8px; flex-wrap:wrap; }
+.ctitle { font-family:'Space Grotesk',sans-serif; font-size:0.84rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); }
+.ctag { font-size:0.744rem; font-weight:600; padding:2px 7px; border-radius:4px; text-transform:uppercase; letter-spacing:.04em; background:var(--accent-d); color:var(--accent); border:1px solid color-mix(in srgb,var(--accent) 30%,transparent); }
+.csub { font-size:0.72rem; color:var(--muted); }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+.grid4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+.tbl { width:100%; border-collapse:collapse; font-size:0.96rem; }
+.tbl th { font-size:0.78rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:600; padding:6px 10px; border-bottom:1px solid var(--border); text-align:left; }
+.tbl th.sortable { cursor:pointer; user-select:none; }
+.tbl th.sortable:hover { color:var(--accent); }
+.tbl td { padding:7px 10px; border-bottom:1px solid var(--border); }
+.tbl tr:hover td { background:var(--hover); }
+.age-chip { display:inline-block; font-size:0.744rem; font-weight:600; padding:2px 6px; border-radius:4px; text-transform:uppercase; }
+.no-data { text-align:center; padding:60px 24px; color:var(--muted); }
+.no-data h3 { font-size:1.32rem; margin-bottom:8px; color:var(--text); }
+.anim-in{animation:fadeUp .4s ease both}
+.anim-pre{opacity:0}
+@keyframes skReveal { from{clip-path:inset(-24px 100% -24px 0)} to{clip-path:inset(-24px 0 -24px 0)} }
+.anim-in svg[id^="chartSankeyFlow"]{animation:skReveal 1.1s cubic-bezier(.4,0,.2,1) both}
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+.sk-h { fill:var(--muted); font-size:12px; letter-spacing:.08em; font-weight:700; font-family:'Space Grotesk',sans-serif; }
+.sk-n { fill:var(--text); font-size:13.8px; font-weight:600; font-family:'Inter',system-ui,sans-serif; }
+.sk-v { fill:var(--muted); font-size:12px; font-family:'Inter',system-ui,sans-serif; }
+.sk-link { fill-opacity:var(--flow-op); transition:fill-opacity .15s; }
+.sk-link:hover { fill-opacity:.75; }
+.theme-btn:focus-visible,.tab-btn:focus-visible,.tbl th.sortable:focus-visible,a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.insight { display:flex; flex-wrap:wrap; gap:8px 28px; margin:0 0 20px; padding:14px 18px; border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:var(--r); background:var(--card); }
+.insight b { font-family:'Space Grotesk',sans-serif; color:var(--text); }
+.insight span { font-size:0.936rem; color:var(--text2); }
+@media (prefers-reduced-motion:reduce){ .anim-pre{opacity:1} .live{animation:none} .card,.kpi,.anim-in,.anim-in svg[id^="chartSankeyFlow"]{animation:none} .kpi,.card{transition:none} }
+@media(max-width:1400px){ .grid4{grid-template-columns:1fr 1fr} }
+@media(max-width:1200px){ .grid3{grid-template-columns:1fr 1fr} }
+@media(max-width:900px) { .grid2,.grid3,.grid4{grid-template-columns:1fr} .kpis{grid-template-columns:repeat(3,1fr)} }
+@media(max-width:768px){
+  .hdr{padding:0 16px;height:52px}
+  .hdr-badge{display:none}
+  .hdr-date{display:none}
+  .main{padding:16px 16px 36px}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:600px){
+  .hdr{padding:0 12px;height:48px}
+  .hdr-logo{font-size:15.6px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis>*,.grid2>*,.grid3>*,.grid4>*{min-width:0}
+  .tbl{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .kv{font-size:1.8rem;overflow-wrap:anywhere}
+  .main{padding:10px 10px 32px}
+  .card{padding:14px 14px}
+  .tab-bar{overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}
+  .tab-btn{padding:8px 14px;font-size:0.84rem}
+  .ctitle{font-size:0.792rem}
+  .csub{font-size:0.72rem}
+  .divider{font-size:0.72rem}
+  .tbl{font-size:0.9rem}
+  .tbl th,.tbl td{padding:5px 7px}
+  .kl{font-size:13.2px}
+  .tab-btn,.theme-btn{min-height:36px}
+}
+@media(max-width:340px){ .kpis{grid-template-columns:minmax(0,1fr)} }
+.demo-banner-x{background:linear-gradient(90deg,rgba(139,92,246,.18),rgba(109,40,217,.22));border-bottom:1px solid rgba(139,92,246,.35);padding:8px 24px;font:500 12px/1.4 Inter,system-ui,sans-serif;color:#c4b5fd;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;position:relative;z-index:300}.demo-banner-x a{color:#a78bfa;text-decoration:none;font-weight:600;border-bottom:1px solid rgba(167,139,250,.4)}</style>
+<script>
+(function(){const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();
+const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function rs(v){if(typeof v!=='string')return v;const m=v.match(/^var\((--[\w-]+)\)(?:@([\d.]+))?$/);if(!m)return v;const c=cv(m[1]);if(m[2]===undefined)return c;const n=parseInt(c.replace('#',''),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${m[2]})`;}
+function deep(o){if(Array.isArray(o))return o.map(deep);if(o&&typeof o==='object'&&Object.getPrototypeOf(o)===Object.prototype){const r={};for(const k in o)r[k]=deep(o[k]);return r;}return rs(o);}
+const LIVE_CHARTS=[];
+(function(){const Base=window.Chart;
+  class TChart extends Base{constructor(ctx,cfg){super(ctx,TChart.res(cfg));this._raw=cfg;LIVE_CHARTS.push(this);}
+    static res(c){return Object.assign({},c,{data:deep(c.data),options:deep(c.options||{})});}}
+  window.Chart=TChart;
+  Base.defaults.color=cv('--muted');Base.defaults.borderColor=cv('--grid');
+})();
+function retheme(){Chart.defaults.color=cv('--muted');Chart.defaults.borderColor=cv('--grid');
+  LIVE_CHARTS.forEach(c=>{const r=Chart.res(c._raw);c.options=r.options;c.data=r.data;c.update('none');});}
+// Crosshair plugin
+const crosshairPlugin={id:'crosshair',afterDatasetsDraw(chart){
+  if(!chart.tooltip?._active?.length)return;
+  const x=chart.tooltip._active[0].element.x;
+  const{ctx,scales:{y}}=chart;
+  if(!y)return;
+  ctx.save();ctx.setLineDash([4,4]);ctx.lineWidth=1;
+  ctx.strokeStyle=rs('var(--text)@.25');
+  ctx.beginPath();ctx.moveTo(x,y.top);ctx.lineTo(x,y.bottom);ctx.stroke();
+  ctx.restore();
+}};
+function donut(id,labels,values,colors){
+  const ctx=document.getElementById(id);
+  if(!ctx)return;
+  const total=values.reduce((a,b)=>a+b,0);
+  new Chart(ctx,{
+    type:'doughnut',
+    data:{labels,datasets:[{data:values,backgroundColor:colors,borderColor:'var(--card-line)',borderWidth:2}]},
+    plugins:[ChartDataLabels],
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+      plugins:{
+        legend:{position:'right',labels:{usePointStyle:true,pointStyle:'rectRounded',boxWidth:8,padding:7,font:{size:10.5},color:'var(--text2)',generateLabels:ch=>{const ds=ch.data.datasets[0];return ch.data.labels.slice(0,8).map((t,i)=>{t=String(t);return {text:t.length>13?t.slice(0,12)+'…':t,fillStyle:ds.backgroundColor[i],strokeStyle:ds.backgroundColor[i],lineWidth:0,fontColor:rs('var(--text2)'),index:i,hidden:!ch.getDataVisibility(i)};});}}},
+        tooltip:{callbacks:{label:c=>` ${c.label}: ${c.parsed.toLocaleString()}`}},
+        datalabels:{display:ctx=>ctx.dataset.data[ctx.dataIndex]/total>0.05,
+          formatter:(v)=>((v/total)*100).toFixed(1)+'%',
+          color:'#fff',font:{size:11,weight:'700'}}
+      }
+    }
+  });
+}
+function sortTable(tblId,col){
+  const tbl=document.getElementById(tblId);
+  if(!tbl)return;
+  const tbody=tbl.tBodies[0];
+  const rows=Array.from(tbody.rows);
+  const asc=tbl.dataset.sortCol==col&&tbl.dataset.sortDir=='asc';
+  rows.sort((a,b)=>{
+    const ra=a.cells[col],rb=b.cells[col];
+    const va=ra.dataset.val!==undefined?parseFloat(ra.dataset.val):NaN;
+    const vb=rb.dataset.val!==undefined?parseFloat(rb.dataset.val):NaN;
+    if(!isNaN(va)&&!isNaN(vb))return asc?va-vb:vb-va;
+    const sa=ra.innerText.trim(),sb=rb.innerText.trim();
+    return asc?sa.localeCompare(sb):sb.localeCompare(sa);
+  });
+  rows.forEach(r=>tbody.appendChild(r));
+  tbl.dataset.sortCol=col;
+  tbl.dataset.sortDir=asc?'desc':'asc';
+}
+</script>
+</head>
+<body>
+<div class="demo-banner-x"><span>Demo build - all names, SKUs, quantities and costs are synthetic.</span><a href="../../index.html" target="_top">&larr; Portfolio</a></div>
+
+<header class="hdr">
+  <a href="../../index.html" target="_top" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.5;color:inherit;text-decoration:none;padding:4px 10px;border:1px solid currentColor;border-radius:6px;transition:opacity .15s;flex-shrink:0;white-space:nowrap" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.5'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Hub</a>
+  <div class="hdr-brand">
+    <span class="hdr-logo">SAP Inventory - 3PL Device total (ASRS + Manual)</span>
+    <span class="hdr-badge pa">3PL A</span>
+    <span class="hdr-badge pb">3PL B</span>
+    <span class="hdr-badge">SAP</span>
+  </div>
+  <div class="hdr-right">
+    <span class="hdr-date">Data: Nov 17 · Generated: 2026-12-17 17:13</span>
+    <span class="live"></span>
+    <button class="theme-btn" onclick="toggleTheme()" title="Toggle light / dark theme" aria-label="Toggle light or dark theme">🌙</button>
+  </div>
+</header>
+<main class="main">
+<div class="tab-bar">
+  <button class="tab-btn active" data-site="pa" onclick="switchTab('pa')">    <span class="tab-op pa">3PL A</span>  </button>
+  <button class="tab-btn" data-site="pb" onclick="switchTab('pb')">    <span class="tab-op pb">3PL B</span>  </button>
+</div>
+<div class="tab-content" id="tab-pa">
+<div class="kpis">
+<div class="kpi" style="color:var(--accent)"><div class="kl">Total Inventory</div><div class="kv">211,596</div><div class="ksub">all locations</div><div class="kdelta"><span class="kdelta-item"><span class="kdelta-lbl">vs Nov 11</span><span style="color:var(--pos);font-weight:600">▼ 12,931</span></span><span class="kdelta-item"><span class="kdelta-lbl">since Aug 11</span><span style="color:var(--neg);font-weight:600">▲ 28,899</span></span></div></div><div class="kpi" style="color:var(--c1)"><div class="kl">ASRS (automated)</div><div class="kv">195,287</div><div class="ksub">92.3% of total</div><div class="kdelta"><span class="kdelta-item"><span class="kdelta-lbl">vs Nov 11</span><span style="color:var(--pos);font-weight:600">▼ 11,801</span></span><span class="kdelta-item"><span class="kdelta-lbl">since Aug 11</span><span style="color:var(--neg);font-weight:600">▲ 28,436</span></span></div></div><div class="kpi" style="color:var(--c2)"><div class="kl">Manual Storage</div><div class="kv">14,905</div><div class="ksub">7.0% of total</div><div class="kdelta"><span class="kdelta-item"><span class="kdelta-lbl">vs Nov 11</span><span style="color:var(--pos);font-weight:600">▼ 1,285</span></span><span class="kdelta-item"><span class="kdelta-lbl">since Aug 11</span><span style="color:var(--pos);font-weight:600">▼ 533</span></span></div></div><div class="kpi" style="color:var(--warn)"><div class="kl">Avg Aging</div><div class="kv">122d</div><div class="ksub">days since FQA</div><div class="kdelta"><span class="kdelta-item"><span class="kdelta-lbl">vs Nov 11</span><span style="color:var(--neg);font-weight:600">▲ 8.3d</span></span><span class="kdelta-item"><span class="kdelta-lbl">since Aug 11</span><span style="color:var(--pos);font-weight:600">▼ 14.3d</span></span></div></div><div class="kpi" style="color:var(--c7)"><div class="kl">Aged >90 Days</div><div class="kv">30.7%</div><div class="ksub">64,960 units</div><div class="kdelta"><span class="kdelta-item"><span class="kdelta-lbl">vs Nov 11</span><span style="color:var(--neg);font-weight:600">▲ 1.8pp</span></span><span class="kdelta-item"><span class="kdelta-lbl">since Aug 11</span><span style="color:var(--pos);font-weight:600">▼ 8.5pp</span></span></div></div><div class="kpi" style="color:var(--neg)"><div class="kl">Aged >365 Days</div><div class="kv">11.1%</div><div class="ksub">23,487 units</div><div class="kdelta"><span class="kdelta-item"><span class="kdelta-lbl">vs Nov 11</span><span style="color:var(--neg);font-weight:600">▲ 0.7pp</span></span><span class="kdelta-item"><span class="kdelta-lbl">since Aug 11</span><span style="color:var(--pos);font-weight:600">▼ 1.6pp</span></span></div></div>
+</div>
+
+<div class="divider">ASRS Capacity</div>
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+    <div>
+      <div class="ctitle">ASRS Bin Utilization</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:2.4rem;font-weight:700;color:var(--c1);line-height:1.05;margin-top:6px;letter-spacing:-.5px">46.4%</div>
+      <div style="font-size:.72rem;color:var(--muted);margin-top:4px">Site report · </div>
+    </div>
+    <div style="text-align:right">
+      <div class="csub" style="margin-bottom:4px">Used / Total Capacity</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:600">205,171 <span style="color:var(--muted)">/</span> 442,260</div>
+      <div style="font-size:.68rem;color:var(--muted);margin-top:2px">237,089 bins available</div>
+    </div>
+  </div>
+  <div style="background:var(--bg3);border-radius:8px;height:10px;overflow:hidden">
+    <div style="width:46.39%;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 55%,transparent),var(--c1));border-radius:8px"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:.68rem;color:var(--muted)">
+    <span>Used <strong style="color:var(--text)">205,171</strong></span>
+    <span>Available <strong style="color:var(--c1)">237,089</strong></span>
+    <span>Capacity <strong style="color:var(--text)">442,260</strong></span>
+  </div>
+</div>
+<div class="divider">Trend</div>
+<div class="card" style="margin-bottom:16px">
+  <div class="chead">
+    <span class="ctitle">Total Inventory</span>
+    <span class="ctag">13 snapshots</span>
+    <span class="csub">axis zoomed to data range &middot; line = total (left) &middot; bars = change vs previous snapshot (right; red up, green down)</span>
+  </div>
+  <div style="position:relative;height:340px"><canvas id="chartTrendTotalL_pa"></canvas></div>
+</div>
+<div class="grid2" style="margin-bottom:0">
+  <div class="card"><div class="chead"><span class="ctitle">Avg Aging</span><span class="csub">line = avg days (left) &middot; bars = change vs previous (right; green younger, red older)</span></div>
+    <div style="position:relative;height:270px"><canvas id="chartTrendAvgAgeL_pa"></canvas></div></div>
+  <div class="card"><div class="chead"><span class="ctitle">Aged &gt;90d &amp; &gt;365d</span><span class="csub">% of total</span></div>
+    <div style="position:relative;height:270px"><canvas id="chartTrendAging_pa"></canvas></div></div>
+</div>
+<script>
+(function(){
+  const dates=["2026-08-11", "2026-08-18", "2026-08-25", "2026-08-31", "2026-09-08", "2026-09-15", "2026-09-22", "2026-09-29", "2026-10-20", "2026-10-29", "2026-11-03", "2026-11-11", "2026-11-17"];const ts=dates.map(d=>Date.parse(d+'T00:00:00Z'));
+  const xmin=ts[0]-86400000*2,xmax=ts[ts.length-1]+86400000*2;
+  const gaps=ts.map((t,i)=>i?Math.round((t-ts[i-1])/86400000):0);
+  const pts=a=>a.map((y,i)=>({x:ts[i],y}));
+  const fmtD=v=>new Date(v).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+  const fmtK=v=>Math.abs(v)>=1000?(v/1000).toFixed(Math.abs(v)>=100000||v%1000===0?0:1)+'K':String(Math.round(v*10)/10);
+  const fmtDelta=v=>(v>0?'+':v<0?'−':'')+fmtK(Math.abs(v));
+  const xScale=show=>({type:'linear',min:xmin,max:xmax,grid:{display:false},border:{display:false},
+    ticks:{display:show,color:'var(--muted)',font:{size:10.5},maxRotation:0,callback:v=>fmtD(v)},
+    afterBuildTicks:s=>{const step=Math.ceil(ts.length/8);s.ticks=ts.filter((_,i)=>i%step===0||i===ts.length-1).map(v=>({value:v}));}});
+  const yBase=cb=>({grid:{color:'var(--grid)'},border:{display:false},ticks:{color:'var(--muted)',font:{size:10.5},callback:cb},afterFit:s=>{s.width=58;}});
+  const legend={position:'top',align:'start',labels:{usePointStyle:true,pointStyle:'line',boxWidth:22,padding:14,color:'var(--text2)',font:{size:11}}};
+  const L={tension:0.25,pointRadius:0,pointHoverRadius:4,borderWidth:2};
+  // Line chart with change-vs-previous bars overlaid on a hidden, zero-centred right axis (same idea as the Recon dashboard)
+  function linePane(id,datasets,y,showLegend,bars){
+    const m0=Math.max(...bars.values.map(Math.abs),1)*2.4,p0=Math.pow(10,Math.floor(Math.log10(m0))),m=[1,1.5,2,2.5,3,4,5,10].find(k=>k*p0>=m0)*p0/2.4;
+    const barDs={type:'bar',label:bars.label,data:pts(bars.values),backgroundColor:bars.colors,borderRadius:2,barPercentage:.85,categoryPercentage:.9,maxBarThickness:30,yAxisID:'y2',order:2};
+    datasets.forEach(d=>{d.order=1;d.tension=0;d.pointRadius=3;d.pointHoverRadius=5;});
+    new Chart(document.getElementById(id),{type:'line',data:{datasets:datasets.concat([barDs])},plugins:[crosshairPlugin],
+      options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+        plugins:{legend:showLegend?Object.assign({},legend,{labels:Object.assign({},legend.labels,{filter:i=>i.text!==bars.label})}):{display:false},datalabels:{display:false},
+          tooltip:{callbacks:{title:it=>fmtD(it[0].parsed.x)+(gaps[it[0].dataIndex]?'  ('+gaps[it[0].dataIndex]+'d after previous)':''),
+            label:c=>c.dataset.yAxisID==='y2'?' '+c.dataset.label+': '+bars.fmt(c.parsed.y):' '+c.dataset.label+': '+c.parsed.y.toLocaleString()}}},
+        scales:{x:xScale(true),y:Object.assign(yBase(fmtK),y),
+          y2:{position:'right',min:-m*2.4,max:m*2.4,border:{display:false},ticks:{color:'var(--muted)',font:{size:10.5},maxTicksLimit:5,callback:v=>bars.fmt(v)},afterFit:s=>{s.width=58;},
+            grid:{drawTicks:false,color:c=>c.tick&&c.tick.value===0?rs('var(--text)@.30'):'rgba(0,0,0,0)'}}}}});
+  }
+  const totals=[182697, 184055, 183396, 195057, 199367, 197872, 196712, 202846, 203039, 202913, 195901, 224527, 211596],rowas=[166851, 169284, 168665, 180351, 184026, 182203, 180937, 185400, 187182, 187454, 179326, 207088, 195287],roll4=[182697.0, 183376.0, 183382.7, 186301.2, 190468.8, 193923.0, 197252.0, 199199.2, 200117.2, 201377.5, 201174.8, 206595.0, 208734.2],deltas=[0, 1358, -659, 11661, 4310, -1495, -1160, 6134, 193, -126, -7012, 28626, -12931];
+  const avgage=[136.3, 134.4, 135.3, 127.6, 127.3, 127.4, 126.8, 122.5, 123.9, 125.1, 131.1, 113.7, 122.0],ageDeltas=[0, -1.9, 0.9, -7.7, -0.3, 0.1, -0.6, -4.3, 1.4, 1.2, 6.0, -17.4, 8.3],ov90=[39.2, 38.3, 38.2, 35.7, 35.7, 35.6, 34.8, 33.5, 32.2, 32.6, 33.8, 28.9, 30.7],ov365=[12.7, 12.7, 12.7, 11.8, 11.4, 11.4, 11.3, 11.1, 11.3, 11.5, 12.0, 10.4, 11.1];
+  const dUp='var(--neg)@.75',dDn='var(--pos)@.75';
+  
+  linePane('chartTrendTotalL_pa',[
+    {label:'Total',data:pts(totals),borderColor:'var(--accent)',backgroundColor:'var(--accent)@.08',fill:'start',...L,borderWidth:2.5},
+    ...(true?[{label:'ASRS (automated)',data:pts(rowas),borderColor:'var(--c1)',backgroundColor:'transparent',borderDash:[2,4],...L}]:[]),
+    {label:'4-snapshot avg',data:pts(roll4),borderColor:'var(--warn)',backgroundColor:'transparent',borderDash:[7,4],...L,borderWidth:1.5}
+  ],{min:150000,max:240000,ticks:{color:"var(--muted)",font:{size:10.5},maxTicksLimit:6,callback:fmtK}},true,
+  {values:deltas,colors:deltas.map(d=>d>=0?dUp:dDn),label:'Δ vs previous snapshot',fmt:fmtDelta});
+  linePane('chartTrendAvgAgeL_pa',[
+    {label:'Avg days',data:pts(avgage),borderColor:'var(--warn)',backgroundColor:'var(--warn)@.10',fill:'start',...L}
+  ],{min:109.2,max:140.8,ticks:{color:'var(--muted)',font:{size:10.5},callback:v=>v+'d'}},false,
+  {values:ageDeltas,colors:ageDeltas.map(d=>d<=0?'var(--pos)@.8':'var(--neg)@.8'),label:'Δ days',fmt:v=>(v>0?'+':v<0?'−':'')+Math.abs(v)+'d'});
+  new Chart(document.getElementById('chartTrendAging_pa'),{type:'line',plugins:[crosshairPlugin,ChartDataLabels],
+    data:{datasets:[
+      {label:'>90d',data:pts(ov90),borderColor:'var(--c7)',backgroundColor:'transparent',...L},
+      {label:'>365d',data:pts(ov365),borderColor:'var(--neg)',backgroundColor:'transparent',...L}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      layout:{padding:{right:34}},
+      plugins:{legend:legend,
+        datalabels:{display:c=>c.dataIndex===ts.length-1,align:'right',anchor:'end',offset:4,clamp:true,color:c=>c.dataset.borderColor,font:{size:11,weight:'700'},formatter:v=>v.y.toFixed(1)+'%'},
+        tooltip:{callbacks:{title:it=>fmtD(it[0].parsed.x),label:c=>' '+c.dataset.label+': '+c.parsed.y.toFixed(1)+'%'}}},
+      scales:{x:xScale(true),y:Object.assign(yBase(v=>v+'%'),{beginAtZero:false})}}});
+})();
+</script>
+<div class="divider">Overview</div>
+<div class="grid4">
+  <div class="card"><div class="chead"><span class="ctitle">Storage Type</span></div><div style="position:relative;height:240px"><canvas id="chartStorageType_pa"></canvas></div></div>
+  <div class="card"><div class="chead"><span class="ctitle">OEM Distribution</span></div><div style="position:relative;height:240px"><canvas id="chartOEM_pa"></canvas></div></div>
+  <div class="card"><div class="chead"><span class="ctitle">Device Type</span></div><div style="position:relative;height:240px"><canvas id="chartDeviceType_pa"></canvas></div></div>
+  <div class="card"><div class="chead"><span class="ctitle">Grade Distribution</span><span class="csub">A–X · excl. N/A</span></div><div style="position:relative;height:240px"><canvas id="chartGrade_pa"></canvas></div></div>
+</div>
+<div class="divider">Disposition Analysis</div>
+<div class="grid2">
+  <div class="card">
+    <div class="chead"><span class="ctitle">Units by Disposition</span><span class="ctag">16 categories</span></div>
+    <div style="position:relative;height:518px"><canvas id="chartDispCount_pa"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead"><span class="ctitle">Avg Aging by Disposition</span><span class="ctag">oldest first</span><span class="csub">bright = older than fleet average</span></div>
+    <div style="position:relative;height:518px"><canvas id="chartDispAvgAge_pa"></canvas></div>
+  </div>
+</div>
+<div class="card" style="margin-top:16px">
+  <div class="chead"><span class="ctitle">Disposition &times; Aging Mix</span><span class="ctag">100% stacked</span><span class="csub">share of each disposition's units by age bucket</span></div>
+  <div style="position:relative;height:550px"><canvas id="chartDispAgeBuckets_pa"></canvas></div>
+</div>
+<script>
+(function(){
+  const disps=["REPAIR DISPOSITION", "CLNR", "BID SALE - ABC", "NEW", "BID SALE - D", "SHRED", "D2C - ABC", "OOW OEM REPAIR - CORE", "CI FAIL", "OTHER", "HARVEST", "Unknown", "BUFF & POLISH", "D2C - M Grade", "PURCHASE", "Other"],counts=[39550, 38932, 27866, 25235, 13176, 12238, 9301, 9032, 8315, 6249, 3904, 3404, 3366, 2411, 1885, 6733],dispsAge=["PURCHASE", "REPAIR DISPOSITION", "CI FAIL", "OTHER", "NEW", "BID SALE - ABC", "BID SALE - D", "CLNR", "Unknown", "HARVEST", "OOW OEM REPAIR - CORE", "D2C - M Grade", "D2C - ABC", "BUFF & POLISH", "SHRED", "Other"],ages=[381.4, 195.3, 163.8, 124.4, 115.1, 112.5, 105.3, 103.5, 102.4, 85.6, 72.2, 57.0, 49.8, 37.4, 20.8, 216.4],mix=[{"label": "<30", "data": [32.33, 35.59, 59.39, 51.55, 68.56, 85.13, 59.25, 37.75, 25.55, 23.76, 61.25, 45.46, 82.8, 23.27, 2.65, 24.89], "raw": [12788, 13854, 16550, 13009, 9034, 10419, 5512, 3409, 2124, 1485, 2392, 1547, 2787, 561, 50, 1676], "backgroundColor": "var(--a1)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "30-60", "data": [10.97, 20.15, 8.83, 17.62, 4.28, 8.23, 23.95, 26.05, 13.54, 17.09, 9.37, 11.14, 5.35, 38.24, 0.27, 18.08], "raw": [4337, 7846, 2461, 4447, 564, 1007, 2228, 2353, 1126, 1068, 366, 379, 180, 922, 5, 1217], "backgroundColor": "var(--a2)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "61-90", "data": [7.67, 14.25, 3.75, 6.87, 3.07, 4.82, 5.14, 20.86, 11.47, 21.34, 5.84, 6.08, 2.76, 29.16, 9.18, 7.96], "raw": [3035, 5548, 1045, 1734, 405, 590, 478, 1884, 954, 1334, 228, 207, 93, 703, 173, 536], "backgroundColor": "var(--a3)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "91-180", "data": [13.0, 15.14, 6.05, 4.51, 5.12, 0.63, 6.21, 9.85, 18.91, 16.4, 6.35, 20.31, 2.35, 5.81, 3.29, 10.69], "raw": [5143, 5894, 1685, 1138, 675, 77, 578, 890, 1572, 1025, 248, 691, 79, 140, 62, 720], "backgroundColor": "var(--a4)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "181-365", "data": [15.42, 7.94, 10.36, 8.43, 7.07, 1.18, 3.22, 2.18, 17.16, 15.57, 11.09, 12.55, 4.25, 3.32, 31.1, 15.36], "raw": [6097, 3093, 2887, 2128, 932, 145, 300, 197, 1427, 973, 433, 427, 143, 80, 586, 1034], "backgroundColor": "var(--a5)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "365+", "data": [20.61, 6.93, 11.62, 11.01, 11.89, 0.01, 2.23, 3.3, 13.36, 5.84, 6.09, 4.47, 2.5, 0.21, 53.5, 23.02], "raw": [8151, 2697, 3237, 2778, 1566, 1, 207, 298, 1111, 365, 238, 152, 84, 5, 1008, 1550], "backgroundColor": "var(--a6)", "borderColor": "var(--card-line)", "borderWidth": 1}],overall=122.0;
+  
+  const AX={grid:{color:'var(--grid)'},border:{display:false},ticks:{color:'var(--muted)',font:{size:11}}};
+  const AY={grid:{display:false},border:{display:false},ticks:{color:'var(--text)',font:{size:12},autoSkip:false}};
+  const fmtK=v=>v>=1000?(v/1000).toFixed(1)+'K':v.toLocaleString();
+  const legend={position:'top',align:'start',labels:{usePointStyle:true,pointStyle:'rectRounded',boxWidth:10,padding:14,color:'var(--text2)',font:{size:11}}};
+
+  new Chart(document.getElementById('chartDispCount_pa'),{type:'bar',plugins:[ChartDataLabels],
+    data:{labels:disps,datasets:[{data:counts,backgroundColor:'var(--accent)@.75',borderRadius:4,barPercentage:.72}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,layout:{padding:{right:44}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.x.toLocaleString()+' units'}},
+        datalabels:{anchor:'end',align:'right',color:'var(--text2)',font:{size:11,weight:'600'},formatter:fmtK}},
+      scales:{x:AX,y:AY}}});
+  const avgLine={id:'avgLine',afterDatasetsDraw(ch){const x=ch.scales.x.getPixelForValue(overall),a=ch.chartArea,c=ch.ctx;
+    c.save();c.setLineDash([4,4]);c.strokeStyle=rs('var(--text)@.45');c.lineWidth=1;c.beginPath();c.moveTo(x,a.top);c.lineTo(x,a.bottom);c.stroke();
+    c.setLineDash([]);c.fillStyle=rs('var(--text2)');c.font='600 10.5px Inter,sans-serif';c.textAlign='left';c.fillText('overall '+overall.toFixed(0)+'d',x+5,a.bottom-4);c.restore();}};
+  new Chart(document.getElementById('chartDispAvgAge_pa'),{type:'bar',plugins:[ChartDataLabels,avgLine],
+    data:{labels:dispsAge,datasets:[{data:ages,backgroundColor:ages.map(v=>v>=overall?'var(--warn)@.8':'var(--warn)@.35'),borderRadius:4,barPercentage:.72}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,layout:{padding:{right:52}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.x.toFixed(1)+' days avg'}},
+        datalabels:{anchor:'end',align:'right',color:'var(--text2)',font:{size:11,weight:'600'},formatter:v=>v.toFixed(0)+'d'}},
+      scales:{x:AX,y:AY}}});
+  new Chart(document.getElementById('chartDispAgeBuckets_pa'),{type:'bar',
+    data:{labels:disps,datasets:mix},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,interaction:{mode:'index',axis:'y',intersect:false},
+      plugins:{legend:legend,datalabels:{display:false},
+        tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+c.parsed.x.toFixed(1)+'%  ('+c.dataset.raw[c.dataIndex].toLocaleString()+' units)'}}},
+      scales:{x:Object.assign({stacked:true,max:100},AX,{ticks:{color:'var(--muted)',font:{size:11},callback:v=>v+'%'}}),y:Object.assign({stacked:true},AY)}}});
+})();
+</script>
+<div class="divider">OEM &times; Aging</div>
+<div class="card">
+  <div class="chead">
+    <span class="ctitle">OEM Aging Profile</span>
+    <span class="ctag">top 5 OEMs &middot; stacked</span>
+    <span class="csub">Aging bucket breakdown per brand</span>
+  </div>
+  <div style="position:relative;height:280px"><canvas id="chartOEMAge_pa"></canvas></div>
+</div>
+<script>
+(function(){
+  const labels=["KQQUD", "TTRNZS", "OTHER", "XYYPYYSOH", "TCDJD"],datasets=[{"label": "<30", "data": [68680, 19065, 5018, 3436, 998], "backgroundColor": "var(--a1)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "30-60", "data": [19517, 7426, 1187, 1870, 505], "backgroundColor": "var(--a2)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "61-90", "data": [11687, 5233, 797, 1018, 212], "backgroundColor": "var(--a3)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "91-180", "data": [11054, 6545, 1517, 1202, 299], "backgroundColor": "var(--a4)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "181-365", "data": [10329, 6996, 1983, 1252, 323], "backgroundColor": "var(--a5)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "365+", "data": [11317, 7066, 3254, 1334, 478], "backgroundColor": "var(--a6)", "borderColor": "var(--card-line)", "borderWidth": 1}];
+  
+  const AX={grid:{color:'var(--grid)'},border:{display:false},ticks:{color:'var(--muted)',font:{size:11}}};
+  const AY={grid:{display:false},border:{display:false},ticks:{color:'var(--text)',font:{size:12},autoSkip:false}};
+  const fmtK=v=>v>=1000?(v/1000).toFixed(1)+'K':v.toLocaleString();
+  const legend={position:'top',align:'start',labels:{usePointStyle:true,pointStyle:'rectRounded',boxWidth:10,padding:14,color:'var(--text2)',font:{size:11}}};
+
+  new Chart(document.getElementById('chartOEMAge_pa'),{type:'bar',data:{labels,datasets},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,interaction:{mode:'index',axis:'y',intersect:false},
+      plugins:{legend:legend,datalabels:{display:false},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+c.parsed.x.toLocaleString()+' units'}}},
+      datasets:{bar:{barPercentage:0.8,categoryPercentage:0.9}},
+      scales:{x:Object.assign({stacked:true},AX),y:Object.assign({stacked:true},AY)}}});
+})();
+</script>
+<div class="divider">Virtual Location (STORE_LOC)</div>
+<div class="grid2">
+  <div class="card">
+    <div class="chead"><span class="ctitle">Units by Virtual Location</span></div>
+    <div style="position:relative;height:406px"><canvas id="chartLocCount_pa"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead"><span class="ctitle">Location &times; Aging Mix</span><span class="ctag">100% stacked</span></div>
+    <div style="position:relative;height:406px"><canvas id="chartLocAge_pa"></canvas></div>
+  </div>
+</div>
+<script>
+(function(){
+  const locs=["0099", "0070", "0040", "0001", "0023", "Unknown", "0073", "0075", "0097", "0074", "0022", "0020"],counts=[89405, 32079, 30321, 21972, 10616, 9384, 4656, 3310, 2501, 2048, 1676, 1015],mix=[{"label": "<30", "data": [34.92, 73.78, 43.99, 58.69, 79.3, 4.44, 35.74, 67.98, 48.62, 36.38, 3.76, 31.33], "raw": [31216, 23669, 13338, 12896, 8419, 417, 1665, 2250, 1216, 745, 63, 318], "backgroundColor": "var(--a1)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "30-60", "data": [15.77, 8.33, 18.26, 18.36, 7.56, 2.73, 17.67, 31.87, 10.56, 28.08, 3.76, 12.22], "raw": [14103, 2673, 5538, 4033, 803, 256, 823, 1055, 264, 575, 63, 124], "backgroundColor": "var(--a2)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "61-90", "data": [10.91, 3.02, 13.96, 6.37, 5.74, 2.45, 15.91, 0.0, 4.48, 25.34, 5.85, 16.65], "raw": [9756, 968, 4234, 1399, 609, 230, 741, 0, 112, 519, 98, 169], "backgroundColor": "var(--a3)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "91-180", "data": [14.23, 4.14, 9.15, 4.96, 3.7, 7.2, 8.14, 0.03, 14.55, 5.81, 11.28, 15.17], "raw": [12718, 1328, 2774, 1089, 393, 676, 379, 1, 364, 119, 189, 154], "backgroundColor": "var(--a4)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "181-365", "data": [13.73, 4.45, 6.31, 5.93, 3.42, 22.27, 5.35, 0.09, 7.72, 4.35, 23.57, 11.82], "raw": [12275, 1429, 1913, 1303, 363, 2090, 249, 3, 193, 89, 395, 120], "backgroundColor": "var(--a5)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "365+", "data": [10.44, 6.27, 8.33, 5.7, 0.27, 60.9, 17.2, 0.03, 14.07, 0.05, 51.79, 12.81], "raw": [9336, 2013, 2525, 1252, 29, 5715, 801, 1, 352, 1, 868, 130], "backgroundColor": "var(--a6)", "borderColor": "var(--card-line)", "borderWidth": 1}];
+  
+  const AX={grid:{color:'var(--grid)'},border:{display:false},ticks:{color:'var(--muted)',font:{size:11}}};
+  const AY={grid:{display:false},border:{display:false},ticks:{color:'var(--text)',font:{size:12},autoSkip:false}};
+  const fmtK=v=>v>=1000?(v/1000).toFixed(1)+'K':v.toLocaleString();
+  const legend={position:'top',align:'start',labels:{usePointStyle:true,pointStyle:'rectRounded',boxWidth:10,padding:14,color:'var(--text2)',font:{size:11}}};
+
+  new Chart(document.getElementById('chartLocCount_pa'),{type:'bar',plugins:[ChartDataLabels],
+    data:{labels:locs,datasets:[{data:counts,backgroundColor:'var(--c1)@.75',borderRadius:4,barPercentage:.72}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,layout:{padding:{right:52}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.x.toLocaleString()+' units'}},
+        datalabels:{anchor:'end',align:'right',color:'var(--text2)',font:{size:11,weight:'600'},formatter:fmtK}},
+      scales:{x:AX,y:AY}}});
+  new Chart(document.getElementById('chartLocAge_pa'),{type:'bar',data:{labels:locs,datasets:mix},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,interaction:{mode:'index',axis:'y',intersect:false},
+      plugins:{legend:legend,datalabels:{display:false},
+        tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+c.parsed.x.toFixed(1)+'%  ('+c.dataset.raw[c.dataIndex].toLocaleString()+' units)'}}},
+      scales:{x:Object.assign({stacked:true,max:100},AX,{ticks:{color:'var(--muted)',font:{size:11},callback:v=>v+'%'}}),y:Object.assign({stacked:true},AY)}}});
+})();
+</script>
+<div class="divider">Aging Analysis</div>
+<div class="grid2">
+  <div class="card">
+    <div class="chead"><span class="ctitle">Aging Distribution — All Inventory</span><span class="csub">Δ = vs Nov 11</span><span class="ctag">211,596 units</span></div>
+    <div style="position:relative;height:260px"><canvas id="chartAgeBuckets_pa"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead"><span class="ctitle">Top 20 SKUs — 365+ Days</span><span class="ctag">critical aging</span></div>
+    <div style="overflow-y:auto;max-height:280px;scrollbar-width:thin;scrollbar-color:var(--grid) transparent">
+      <table class="tbl" id="skuTable_pa">
+        <thead><tr>
+          <th class="sortable" onclick="sortTable('skuTable_pa',0)">#</th>
+          <th class="sortable" onclick="sortTable('skuTable_pa',1)">Model</th>
+          <th class="sortable" onclick="sortTable('skuTable_pa',2)">Article</th>
+          <th class="sortable" style="text-align:right" onclick="sortTable('skuTable_pa',3)">Units</th>
+          <th class="sortable" style="text-align:right" onclick="sortTable('skuTable_pa',4)">Avg Age</th>
+        </tr></thead>
+        <tbody><tr><td style="color:var(--muted)">1</td><td style="font-size:.75rem">MODEL 0021</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00001</td><td style="text-align:right;font-weight:600" data-val="353">353</td><td style="text-align:right" data-val="542"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">542d</span></td></tr><tr><td style="color:var(--muted)">2</td><td style="font-size:.75rem">MODEL 0022</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00002</td><td style="text-align:right;font-weight:600" data-val="278">278</td><td style="text-align:right" data-val="643"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">643d</span></td></tr><tr><td style="color:var(--muted)">3</td><td style="font-size:.75rem">MODEL 0017</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00003</td><td style="text-align:right;font-weight:600" data-val="208">208</td><td style="text-align:right" data-val="413"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">413d</span></td></tr><tr><td style="color:var(--muted)">4</td><td style="font-size:.75rem">MODEL 0003</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00004</td><td style="text-align:right;font-weight:600" data-val="176">176</td><td style="text-align:right" data-val="634"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">634d</span></td></tr><tr><td style="color:var(--muted)">5</td><td style="font-size:.75rem">MODEL 0017</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00005</td><td style="text-align:right;font-weight:600" data-val="173">173</td><td style="text-align:right" data-val="422"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">422d</span></td></tr><tr><td style="color:var(--muted)">6</td><td style="font-size:.75rem">MODEL 0005</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00006</td><td style="text-align:right;font-weight:600" data-val="160">160</td><td style="text-align:right" data-val="582"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">582d</span></td></tr><tr><td style="color:var(--muted)">7</td><td style="font-size:.75rem">MODEL 0023</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00007</td><td style="text-align:right;font-weight:600" data-val="154">154</td><td style="text-align:right" data-val="464"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">464d</span></td></tr><tr><td style="color:var(--muted)">8</td><td style="font-size:.75rem">MODEL 0024</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00008</td><td style="text-align:right;font-weight:600" data-val="144">144</td><td style="text-align:right" data-val="549"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">549d</span></td></tr><tr><td style="color:var(--muted)">9</td><td style="font-size:.75rem">MODEL 0025</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00009</td><td style="text-align:right;font-weight:600" data-val="140">140</td><td style="text-align:right" data-val="751"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">751d</span></td></tr><tr><td style="color:var(--muted)">10</td><td style="font-size:.75rem">MODEL 0023</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00010</td><td style="text-align:right;font-weight:600" data-val="137">137</td><td style="text-align:right" data-val="464"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">464d</span></td></tr><tr><td style="color:var(--muted)">11</td><td style="font-size:.75rem">MODEL 0008</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00011</td><td style="text-align:right;font-weight:600" data-val="133">133</td><td style="text-align:right" data-val="600"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">600d</span></td></tr><tr><td style="color:var(--muted)">12</td><td style="font-size:.75rem">MODEL 0008</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00012</td><td style="text-align:right;font-weight:600" data-val="129">129</td><td style="text-align:right" data-val="606"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">606d</span></td></tr><tr><td style="color:var(--muted)">13</td><td style="font-size:.75rem">MODEL 0026</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00013</td><td style="text-align:right;font-weight:600" data-val="117">117</td><td style="text-align:right" data-val="651"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">651d</span></td></tr><tr><td style="color:var(--muted)">14</td><td style="font-size:.75rem">MODEL 0027</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00014</td><td style="text-align:right;font-weight:600" data-val="107">107</td><td style="text-align:right" data-val="714"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">714d</span></td></tr><tr><td style="color:var(--muted)">15</td><td style="font-size:.75rem">MODEL 0028</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00015</td><td style="text-align:right;font-weight:600" data-val="106">106</td><td style="text-align:right" data-val="686"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">686d</span></td></tr><tr><td style="color:var(--muted)">16</td><td style="font-size:.75rem">MODEL 0029</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00016</td><td style="text-align:right;font-weight:600" data-val="105">105</td><td style="text-align:right" data-val="492"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">492d</span></td></tr><tr><td style="color:var(--muted)">17</td><td style="font-size:.75rem">MODEL 0030</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00017</td><td style="text-align:right;font-weight:600" data-val="103">103</td><td style="text-align:right" data-val="631"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">631d</span></td></tr><tr><td style="color:var(--muted)">18</td><td style="font-size:.75rem">MODEL 0001</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00018</td><td style="text-align:right;font-weight:600" data-val="101">101</td><td style="text-align:right" data-val="572"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">572d</span></td></tr><tr><td style="color:var(--muted)">19</td><td style="font-size:.75rem">MODEL 0031</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00019</td><td style="text-align:right;font-weight:600" data-val="100">100</td><td style="text-align:right" data-val="734"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">734d</span></td></tr><tr><td style="color:var(--muted)">20</td><td style="font-size:.75rem">MODEL 0015</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00020</td><td style="text-align:right;font-weight:600" data-val="99">99</td><td style="text-align:right" data-val="610"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">610d</span></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const dodDeltas = [-16077, 1383, 1603, 142, -125, 144];
+  const dodPlugin = {
+    id: 'dodDelta',
+    afterDraw(chart) {
+      if (!dodDeltas || !dodDeltas.length) return;
+      const {ctx, scales: {x, y}} = chart;
+      ctx.save();
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      chart.data.labels.forEach((_, i) => {
+        const d = dodDeltas[i];
+        if (d === null || d === undefined) return;
+        const bar = chart.getDatasetMeta(0).data[i];
+        ctx.fillStyle = rs(d < 0 ? 'var(--pos)' : (d > 0 ? 'var(--neg)' : 'var(--muted)'));
+        const arrow = d > 0 ? '▲' : (d < 0 ? '▼' : '');
+        ctx.fillText(arrow + ' ' + Math.abs(d).toLocaleString(), bar.x, bar.y - 22);
+      });
+      ctx.restore();
+    }
+  };
+  new Chart(document.getElementById('chartAgeBuckets_pa'),{
+    type:'bar',
+    data:{labels:["<30", "30-60", "61-90", "91-180", "181-365", "365+"],datasets:[{data:[97196, 30505, 18947, 20617, 20883, 23449],backgroundColor:["var(--a1)", "var(--a2)", "var(--a3)", "var(--a4)", "var(--a5)", "var(--a6)"],borderColor:["var(--a1)", "var(--a2)", "var(--a3)", "var(--a4)", "var(--a5)", "var(--a6)"],borderWidth:0,borderRadius:6}]},
+    plugins:[ChartDataLabels, dodPlugin],
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:dodDeltas?44:18}},
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:c=>` ${c.parsed.y.toLocaleString()} units`}},
+        datalabels:{anchor:'end',align:'top',color:'var(--text2)',font:{size:11,weight:'600'},formatter:v=>v>=1000?(v/1000).toFixed(1)+'K':v.toLocaleString()}
+      },
+      scales:{x:{grid:{display:false},border:{display:false},ticks:{color:'var(--text)'}},y:{grid:{color:'var(--grid)'},border:{display:false},ticks:{color:'var(--muted)',callback:v=>v>=1000?(v/1000)+'K':v}}}
+    }
+  });
+})();
+</script>
+<div class="divider">Trending Analytics</div>
+<div class="card" style="margin-bottom:16px">
+  <div class="chead"><span class="ctitle">Aging Mix Shift &mdash; 13 Snapshots</span><span class="ctag">pp change vs first</span>
+    <span class="csub">each line = that age bucket's share of total inventory, relative to 2026-08-11</span></div>
+  <div style="position:relative;height:260px"><canvas id="chartTrendAgeBuckets_pa"></canvas></div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <div class="chead"><span class="ctitle">Top Disposition Trend</span><span class="ctag">top 5</span></div>
+    <div style="position:relative;height:230px"><canvas id="chartTrendDisp_pa"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead"><span class="ctitle">Location Trend</span><span class="ctag">top 5 locations</span></div>
+    <div style="position:relative;height:230px"><canvas id="chartTrendLoc_pa"></canvas></div>
+  </div>
+</div>
+<script>
+(function(){
+  const dates=["2026-08-11", "2026-08-18", "2026-08-25", "2026-08-31", "2026-09-08", "2026-09-15", "2026-09-22", "2026-09-29", "2026-10-20", "2026-10-29", "2026-11-03", "2026-11-11", "2026-11-17"];const ts=dates.map(d=>Date.parse(d+'T00:00:00Z'));
+  const xmin=ts[0]-86400000*2,xmax=ts[ts.length-1]+86400000*2;
+  const fmtD=v=>new Date(v).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+  const fmtK=v=>Math.abs(v)>=1000?(v/1000).toFixed(Math.abs(v)>=100000?0:1)+'K':String(v);
+  const pts=a=>a.map((y,i)=>({x:ts[i],y}));
+  const xScale={type:'linear',min:xmin,max:xmax,grid:{display:false},border:{display:false},
+    ticks:{color:'var(--muted)',font:{size:10.5},maxRotation:0,callback:v=>fmtD(v)},
+    afterBuildTicks:s=>{const step=Math.ceil(ts.length/8);s.ticks=ts.filter((_,i)=>i%step===0||i===ts.length-1).map(v=>({value:v}));}};
+  const yScale=cb=>({grid:{color:'var(--grid)'},border:{display:false},ticks:{color:'var(--muted)',font:{size:10.5},callback:cb},afterFit:s=>{s.width=54;}});
+  const legend={position:'top',align:'start',labels:{usePointStyle:true,pointStyle:'line',boxWidth:20,padding:12,color:'var(--text2)',font:{size:11}}};
+  const L={tension:0.25,pointRadius:0,pointHoverRadius:4,borderWidth:2};
+  const endLbl=fmt=>({display:c=>c.dataIndex===ts.length-1,align:'right',anchor:'end',offset:4,clamp:true,color:c=>c.dataset.borderColor,font:{size:10.5,weight:'700'},formatter:fmt});
+  const zeroLine={id:'zeroLine',afterDatasetsDraw(ch){const y=ch.scales.y.getPixelForValue(0),a=ch.chartArea,c=ch.ctx;if(y<a.top||y>a.bottom)return;
+    c.save();c.strokeStyle=rs('var(--text)@.35');c.lineWidth=1;c.beginPath();c.moveTo(a.left,y);c.lineTo(a.right,y);c.stroke();c.restore();}};
+  const fmtPP=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'pp';
+
+  const ageDs=[{"label": "<30", "data": [0.0, 3.38, 2.42, 5.03, 6.15, 5.71, 6.74, 8.63, 4.77, 4.33, 2.2, 12.41, 7.89], "raw": [38.04, 41.42, 40.46, 43.07, 44.19, 43.75, 44.78, 46.67, 42.81, 42.37, 40.24, 50.45, 45.93], "color": "var(--a1)"}, {"label": "30-60", "data": [0.0, -1.98, -0.81, -0.4, -1.25, -0.15, -0.65, -0.58, 4.82, 3.61, 3.63, -0.57, 0.88], "raw": [13.54, 11.56, 12.73, 13.14, 12.29, 13.39, 12.89, 12.96, 18.36, 17.15, 17.17, 12.97, 14.42], "color": "var(--a2)"}, {"label": "61-90", "data": [0.0, -0.49, -0.6, -1.11, -1.4, -1.95, -1.61, -2.34, -2.61, -1.26, -0.42, -1.46, -0.24], "raw": [9.19, 8.7, 8.59, 8.08, 7.79, 7.23, 7.58, 6.85, 6.58, 7.93, 8.77, 7.72, 8.95], "color": "var(--a3)"}, {"label": "91-180", "data": [0.0, -0.49, -0.63, -1.28, -0.82, -0.82, -2.22, -2.84, -4.01, -4.29, -4.11, -5.83, -5.21], "raw": [14.95, 14.46, 14.32, 13.67, 14.13, 14.13, 12.73, 12.11, 10.94, 10.66, 10.84, 9.12, 9.74], "color": "var(--a4)"}, {"label": "181-365", "data": [0.0, -0.33, -0.33, -1.33, -1.38, -1.37, -0.79, -0.98, -1.55, -1.13, -0.57, -2.2, -1.69], "raw": [11.56, 11.22, 11.23, 10.23, 10.18, 10.19, 10.76, 10.58, 10.01, 10.43, 10.99, 9.36, 9.87], "color": "var(--a5)"}, {"label": "365+", "data": [0.0, -0.08, -0.06, -0.91, -1.3, -1.42, -1.47, -1.9, -1.43, -1.25, -0.74, -2.34, -1.64], "raw": [12.72, 12.64, 12.67, 11.81, 11.42, 11.31, 11.26, 10.82, 11.29, 11.48, 11.98, 10.38, 11.08], "color": "var(--a6)"}];
+  new Chart(document.getElementById('chartTrendAgeBuckets_pa'),{type:'line',plugins:[crosshairPlugin,zeroLine,ChartDataLabels],
+    data:{datasets:ageDs.map(d=>Object.assign({label:d.label,data:pts(d.data),raw:d.raw,borderColor:d.color,backgroundColor:'transparent'},L))},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},layout:{padding:{right:46}},
+      plugins:{legend:legend,datalabels:endLbl(v=>fmtPP(v.y)),
+        tooltip:{callbacks:{title:it=>fmtD(it[0].parsed.x),label:c=>' '+c.dataset.label+': '+c.dataset.raw[c.dataIndex].toFixed(1)+'% of units  ('+fmtPP(c.parsed.y)+' vs first)'}}},
+      scales:{x:xScale,y:yScale(v=>(v>0?'+':v<0?'−':'')+Math.abs(v)+'pp')}}});
+
+  const cat=['--c1','--c2','--c6','--c4','--c5'];
+  function lineChart(id,list){
+    new Chart(document.getElementById(id),{type:'line',plugins:[crosshairPlugin],
+      data:{datasets:list.map((d,i)=>Object.assign({label:d.label,data:pts(d.data),borderColor:'var(--'+cat[i].slice(2)+')',backgroundColor:'transparent'},L))},
+      options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+        plugins:{legend:legend,datalabels:{display:false},
+          tooltip:{callbacks:{title:it=>fmtD(it[0].parsed.x),label:c=>' '+c.dataset.label+': '+c.parsed.y.toLocaleString()}}},
+        scales:{x:xScale,y:yScale(fmtK)}}});
+  }
+  lineChart('chartTrendDisp_pa',[{"label": "REPAIR DISPOSITION", "data": [46670, 42892, 41852, 41925, 43746, 43361, 42054, 42880, 40582, 41063, 39958, 40082, 39550]}, {"label": "CLNR", "data": [28436, 28183, 27014, 28879, 30499, 30505, 28986, 31707, 34334, 35238, 34683, 41826, 38932]}, {"label": "BID SALE - ABC", "data": [20702, 23114, 22906, 28594, 27340, 24977, 25815, 25584, 30298, 28076, 26230, 34307, 27866]}, {"label": "NEW", "data": [20478, 21506, 21379, 21639, 21677, 22425, 21032, 23143, 22329, 22447, 21953, 22087, 25235]}, {"label": "BID SALE - D", "data": [8186, 9604, 10124, 14070, 13083, 11210, 11253, 11050, 12139, 11683, 11331, 15705, 13176]}]);
+  lineChart('chartTrendLoc_pa',[{"label": "0099", "data": [91678, 83563, 84166, 80350, 93257, 90234, 87220, 87674, 86739, 92261, 86739, 100524, 89405]}, {"label": "0070", "data": [16235, 24699, 25767, 26436, 29897, 23908, 23283, 22334, 35195, 27971, 30806, 35573, 32079]}, {"label": "0040", "data": [31697, 35266, 35689, 34321, 34490, 35802, 34770, 33321, 30404, 31041, 29626, 30840, 30321]}, {"label": "0001", "data": [15931, 16406, 16611, 18018, 22268, 21768, 23226, 25698, 18918, 17925, 19541, 18460, 21972]}, {"label": "0023", "data": [0, 0, 0, 0, 0, 0, 1311, 3708, 9747, 3636, 6165, 6779, 10616]}]);
+})();
+</script>
+
+<div class="divider">Movement vs Previous Snapshot vs Nov 11 (6 days earlier)</div>
+<div class="grid3" style="margin-bottom:16px">
+  <div class="kpi" style="color:var(--warn)">
+    <div class="kl">Moved Locations</div>
+    <div class="kv">21,335</div>
+    <div class="ksub">same ESN, different STORE_LOC</div>
+  </div>
+  <div class="kpi" style="color:var(--pos)">
+    <div class="kl">New Arrivals</div>
+    <div class="kv">16,189</div>
+    <div class="ksub">not in previous snapshot</div>
+  </div>
+  <div class="kpi" style="color:var(--neg)">
+    <div class="kl">Departed</div>
+    <div class="kv">29,120</div>
+    <div class="ksub">sold / scrapped / transferred</div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="chead"><span class="ctitle">Location Flow &mdash; What Changed</span>
+    <span class="ctag">Arrivals &middot; Moves &middot; Departures</span>
+    <span class="csub">Band width = units &middot; unchanged units not shown</span></div>
+  <div style="overflow:hidden">
+    <svg id="chartSankeyFlow_pa" height="442" style="width:100%;display:block"></svg>
+  </div>
+</div>
+<script>window['chartSankeyData_pa']=[{"from": "0070", "to": "Departed", "count": 13775}, {"from": "New arrivals", "to": "0070", "count": 7249}, {"from": "0040", "to": "Departed", "count": 5852}, {"from": "New arrivals", "to": "0099", "count": 5108}, {"from": "0099", "to": "0001", "count": 4022}, {"from": "0099", "to": "Departed", "count": 3835}, {"from": "0099", "to": "0023", "count": 2596}, {"from": "0099", "to": "0040", "count": 2518}, {"from": "0099", "to": "0073", "count": 2469}, {"from": "0099", "to": "Other", "count": 2070}, {"from": "(blank)", "to": "Departed", "count": 1912}, {"from": "(blank)", "to": "0070", "count": 1742}, {"from": "Other", "to": "Departed", "count": 1577}, {"from": "New arrivals", "to": "0040", "count": 1513}, {"from": "0001", "to": "Departed", "count": 1281}, {"from": "(blank)", "to": "0099", "count": 1056}, {"from": "(blank)", "to": "0040", "count": 1038}, {"from": "New arrivals", "to": "0023", "count": 961}, {"from": "0020", "to": "Departed", "count": 884}, {"from": "New arrivals", "to": "Other", "count": 777}, {"from": "0020", "to": "0099", "count": 718}, {"from": "0020", "to": "0070", "count": 659}, {"from": "0099", "to": "0070", "count": 599}, {"from": "New arrivals", "to": "0001", "count": 308}, {"from": "(blank)", "to": "0001", "count": 268}, {"from": "0020", "to": "0040", "count": 266}, {"from": "0020", "to": "Other", "count": 246}, {"from": "0020", "to": "0001", "count": 226}, {"from": "Other", "to": "0020", "count": 141}, {"from": "New arrivals", "to": "(blank)", "count": 132}, {"from": "(blank)", "to": "0023", "count": 125}, {"from": "0020", "to": "0023", "count": 116}, {"from": "New arrivals", "to": "0073", "count": 104}, {"from": "(blank)", "to": "Other", "count": 102}, {"from": "Other", "to": "0099", "count": 90}, {"from": "Other", "to": "0070", "count": 53}, {"from": "New arrivals", "to": "0020", "count": 38}, {"from": "Other", "to": "0023", "count": 36}, {"from": "0020", "to": "0073", "count": 31}, {"from": "(blank)", "to": "0073", "count": 27}, {"from": "(blank)", "to": "0020", "count": 24}, {"from": "0001", "to": "0099", "count": 22}, {"from": "0070", "to": "Other", "count": 21}, {"from": "Other", "to": "0040", "count": 8}, {"from": "0040", "to": "0099", "count": 6}, {"from": "0001", "to": "Other", "count": 6}, {"from": "Other", "to": "Other", "count": 6}, {"from": "0099", "to": "(blank)", "count": 6}, {"from": "0099", "to": "0020", "count": 5}, {"from": "0073", "to": "Departed", "count": 5}, {"from": "Other", "to": "0001", "count": 3}, {"from": "0001", "to": "0020", "count": 3}, {"from": "0040", "to": "0023", "count": 3}, {"from": "0070", "to": "0020", "count": 2}, {"from": "0001", "to": "0040", "count": 2}, {"from": "0001", "to": "0070", "count": 1}, {"from": "0073", "to": "Other", "count": 1}, {"from": "0040", "to": "0020", "count": 1}, {"from": "0073", "to": "0020", "count": 1}, {"from": "0040", "to": "Other", "count": 1}, {"from": "Other", "to": "(blank)", "count": 0}, {"from": "0001", "to": "(blank)", "count": 0}, {"from": "0040", "to": "0073", "count": 0}, {"from": "0023", "to": "0099", "count": 0}, {"from": "0040", "to": "0001", "count": 0}, {"from": "0073", "to": "0070", "count": 0}, {"from": "0023", "to": "Departed", "count": 0}];</script>
+<script>(function(){
+  var links=window['chartSankeyData_pa']||[];
+  var el=document.getElementById('chartSankeyFlow_pa');
+  if(!links.length||!el)return;
+  var IN='New arrivals',OUT='Departed';
+  var PAD=9,NW=16,LPAD=96,RPAD=96,H=420,MINH=12;
+  var W=el.parentElement.clientWidth||1000;
+  var srcV={},dstV={};
+  links.forEach(function(l){srcV[l.from]=(srcV[l.from]||0)+l.count;dstV[l.to]=(dstV[l.to]||0)+l.count;});
+  function order(v,pin){return Object.keys(v).sort(function(a,b){
+    if(a===pin)return -1;if(b===pin)return 1;if(a==='Other')return 1;if(b==='Other')return -1;return v[b]-v[a];});}
+  function layout(v,pin,lastPin){
+    var names=order(v,pin);
+    if(lastPin&&v[lastPin]){names=names.filter(function(n){return n!==lastPin;});names.push(lastPin);}
+    var avail=H-PAD*(names.length-1),tot=names.reduce(function(s,n){return s+v[n];},0);
+    var items=names.map(function(n){return{name:n,vol:v[n],h:Math.max(MINH,v[n]/tot*avail)};});
+    var sum=items.reduce(function(s,x){return s+x.h;},0),sc=avail/sum,y=0;
+    items.forEach(function(x){x.h*=sc;x.y=y;y+=x.h+PAD;});
+    return items;
+  }
+  var L=layout(srcV,IN,null),R=layout(dstV,null,OUT);
+  var li={},ri={};L.forEach(function(n){li[n.name]=n;});R.forEach(function(n){ri[n.name]=n;});
+  var palette=['--c1','--c2','--c3','--c4','--c5','--c6','--c7','--c8'];
+  var cmap={};cmap[IN]='var(--pos)';var k=0;
+  L.forEach(function(n){if(n.name!==IN)cmap[n.name]='var('+palette[k++%8]+')';});
+  function colorOf(n){return n===IN?'var(--pos)':n===OUT?'var(--neg)':(cmap[n]||'var(--c1)');}
+  var LX=LPAD,RX=W-RPAD-NW,mid=(RX-LX-NW);
+  var c1=LX+NW+mid*.45,c2=LX+NW+mid*.55;
+  var so={},dof={};
+  var html='<text x="'+LX+'" y="-8" class="sk-h">PREVIOUS SNAPSHOT</text><text x="'+(RX+NW)+'" y="-8" text-anchor="end" class="sk-h">CURRENT SNAPSHOT</text>';
+  [].concat(links).sort(function(a,b){return b.count-a.count;}).forEach(function(l){
+    var s=li[l.from],d=ri[l.to];if(!s||!d)return;
+    var hs=l.count/s.vol*s.h,hd=l.count/d.vol*d.h;
+    var sy=s.y+(so[l.from]||0),dy=d.y+(dof[l.to]||0);so[l.from]=(so[l.from]||0)+hs;dof[l.to]=(dof[l.to]||0)+hd;
+    var x0=LX+NW,x1=RX;
+    var p='M'+x0+','+sy.toFixed(1)+' C'+c1+','+sy.toFixed(1)+' '+c2+','+dy.toFixed(1)+' '+x1+','+dy.toFixed(1)
+      +' L'+x1+','+(dy+hd).toFixed(1)+' C'+c2+','+(dy+hd).toFixed(1)+' '+c1+','+(sy+hs).toFixed(1)+' '+x0+','+(sy+hs).toFixed(1)+' Z';
+    var col=l.to===OUT?'var(--neg)':colorOf(l.from);
+    html+='<path class="sk-link" d="'+p+'" style="fill:'+col+'"><title>'+l.from+' \u2192 '+l.to+': '+l.count.toLocaleString()+' units</title></path>';
+  });
+  function node(n,x,anchor,dx){
+    var col=colorOf(n.name),my=n.y+n.h/2;
+    html+='<rect x="'+x+'" y="'+n.y.toFixed(1)+'" width="'+NW+'" height="'+n.h.toFixed(1)+'" rx="3" style="fill:'+col+'"/>';
+    html+='<text x="'+(x+dx)+'" y="'+(my-(n.h>26?0:0)).toFixed(1)+'" text-anchor="'+anchor+'" class="sk-n" dy="-1">'+n.name+'</text>';
+    html+='<text x="'+(x+dx)+'" y="'+(my+12).toFixed(1)+'" text-anchor="'+anchor+'" class="sk-v">'+n.vol.toLocaleString()+'</text>';
+  }
+  L.forEach(function(n){node(n,LX,'end',-8);});
+  R.forEach(function(n){node(n,RX,'start',NW+8);});
+  el.setAttribute('width',W);el.setAttribute('viewBox','0 -22 '+W+' '+(H+22));el.setAttribute('height',H+22);
+  el.innerHTML=html;
+})();</script>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="chead"><span class="ctitle">Top Location Transitions</span>
+    <span class="ctag">STORE_LOC · Top 3 Models</span></div>
+  <table class="tbl">
+    <thead><tr>
+      <th>From</th><th style="text-align:center;padding:0 4px"></th><th>To</th>
+      <th style="text-align:right;padding-right:12px">Units</th>
+      <th>Top Models</th>
+    </tr></thead>
+    <tbody><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0099</td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0001</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">4,022</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0002</span><b style="flex-shrink:0">495</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0007</span><b style="flex-shrink:0">429</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0004</span><b style="flex-shrink:0">378</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0099</td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0023</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">2,596</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0032</span><b style="flex-shrink:0">147</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0033</span><b style="flex-shrink:0">120</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0034</span><b style="flex-shrink:0">119</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0099</td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0040</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">2,518</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0001</span><b style="flex-shrink:0">129</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0006</span><b style="flex-shrink:0">125</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0008</span><b style="flex-shrink:0">123</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0099</td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0073</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">2,469</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0035</span><b style="flex-shrink:0">494</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0002</span><b style="flex-shrink:0">327</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0012</span><b style="flex-shrink:0">175</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap"></td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0070</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">1,742</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0006</span><b style="flex-shrink:0">214</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0011</span><b style="flex-shrink:0">175</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0003</span><b style="flex-shrink:0">170</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0099</td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0097</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">1,465</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0003</span><b style="flex-shrink:0">242</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0008</span><b style="flex-shrink:0">225</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0021</span><b style="flex-shrink:0">135</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap"></td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0099</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">1,056</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0007</span><b style="flex-shrink:0">96</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0036</span><b style="flex-shrink:0">81</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0010</span><b style="flex-shrink:0">65</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap"></td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0040</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">1,038</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0008</span><b style="flex-shrink:0">237</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0003</span><b style="flex-shrink:0">65</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0001</span><b style="flex-shrink:0">48</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0020</td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0099</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">718</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0007</span><b style="flex-shrink:0">63</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0001</span><b style="flex-shrink:0">61</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0005</span><b style="flex-shrink:0">55</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0020</td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0070</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">659</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0006</span><b style="flex-shrink:0">87</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0011</span><b style="flex-shrink:0">60</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0003</span><b style="flex-shrink:0">55</b></div></div></td></tr></tbody>
+  </table>
+</div>
+
+<div class="card">
+  <div class="chead"><span class="ctitle">Top Disposition Changes</span>
+    <span class="ctag">ESN-level · same device</span></div>
+  <table class="tbl">
+    <thead><tr>
+      <th>From</th><th style="text-align:center;padding:0 4px"></th><th>To</th>
+      <th style="min-width:120px"></th>
+      <th style="text-align:right">Units</th>
+    </tr></thead>
+    <tbody><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">CLNR</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">NEW</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:100%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">3,569</td></tr><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">D2C - ABC</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">NEW</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:16%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">578</td></tr><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">REPAIR DISPOSITION</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">OOW OEM REPAIR - CORE</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:7%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">258</td></tr><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">BID SALE - ABC</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">OOW OEM REPAIR - CORE</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:2%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">87</td></tr><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">BID SALE - D</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">OOW OEM REPAIR - CORE</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:0%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">29</td></tr><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">D2C - M Grade</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">NEW</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:0%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">20</td></tr><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">NEW</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">CLNR</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:0%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">6</td></tr><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">CI FAIL</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">OOW OEM REPAIR - CORE</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:0%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">4</td></tr></tbody>
+  </table>
+</div>
+<script>
+donut('chartStorageType_pa', ["ASRS_STORAGE", "MANUAL_ASRS", "MANUAL_STORAGE", "Other"], [147979, 47308, 14905, 1405], ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c8)"]);
+donut('chartOEM_pa', ["KQQUD", "TTRNZS", "OTHER", "XYYPYYSOH", "TCDJD"], [132583, 52330, 13755, 10112, 2815], ["var(--c3)", "var(--c4)", "var(--c6)", "var(--c7)", "var(--c8)"]);
+donut('chartDeviceType_pa', ["PHONE", "WATCH", "TABLET", "PHONE_FLIP", "PHONE_FOLD", "5GHOME", "HOTSPOT", "OTHER", "LAPTOP", "MODEM", "HUB", "AIRCARD", "ROUTER"], [175002, 11882, 8629, 6451, 4351, 2208, 2006, 610, 166, 106, 94, 81, 12], ["var(--c1)", "var(--c6)", "var(--c2)", "var(--c7)", "var(--c3)", "var(--c4)", "var(--c5)", "var(--c8)", "#8a7a5a", "#6d8aa8", "#a07fa0", "#7aa38a"]);
+donut('chartGrade_pa', ["A", "B", "C", "D", "E", "X"], [89939, 11519, 34777, 40747, 1708, 130], ["var(--a1)", "var(--a2)", "var(--a3)", "var(--a4)", "var(--a5)", "var(--a6)"]);
+
+</script>
+</div>
+<div class="tab-content" id="tab-pb">
+<div class="kpis">
+<div class="kpi" style="color:var(--accent)"><div class="kl">Total Inventory</div><div class="kv">102,750</div><div class="ksub">all locations</div><div class="kdelta"><span class="kdelta-item"><span class="kdelta-lbl">vs Nov 11</span><span style="color:var(--pos);font-weight:600">▼ 2,594</span></span><span class="kdelta-item"><span class="kdelta-lbl">since Aug 25</span><span style="color:var(--neg);font-weight:600">▲ 20,087</span></span></div></div><div class="kpi" style="color:var(--c1)"><div class="kl">ASRS (automated)</div><div class="kv">0</div><div class="ksub">0.0% of total</div><div class="kdelta"><span class="kdelta-item"><span class="kdelta-lbl">vs Nov 11</span><span style="color:var(--muted)">—</span></span><span class="kdelta-item"><span class="kdelta-lbl">since Aug 25</span><span style="color:var(--muted)">—</span></span></div></div><div class="kpi" style="color:var(--c2)"><div class="kl">Manual Storage</div><div class="kv">14,645</div><div class="ksub">14.3% of total</div><div class="kdelta"><span class="kdelta-item"><span class="kdelta-lbl">vs Nov 11</span><span style="color:var(--pos);font-weight:600">▼ 18</span></span><span class="kdelta-item"><span class="kdelta-lbl">since Aug 25</span><span style="color:var(--neg);font-weight:600">▲ 456</span></span></div></div><div class="kpi" style="color:var(--warn)"><div class="kl">Avg Aging</div><div class="kv">208d</div><div class="ksub">days since FQA</div><div class="kdelta"><span class="kdelta-item"><span class="kdelta-lbl">vs Nov 11</span><span style="color:var(--neg);font-weight:600">▲ 7.3d</span></span><span class="kdelta-item"><span class="kdelta-lbl">since Aug 25</span><span style="color:var(--pos);font-weight:600">▼ 24.9d</span></span></div></div><div class="kpi" style="color:var(--c7)"><div class="kl">Aged >90 Days</div><div class="kv">44.9%</div><div class="ksub">46,135 units</div><div class="kdelta"><span class="kdelta-item"><span class="kdelta-lbl">vs Nov 11</span><span style="color:var(--neg);font-weight:600">▲ 1.5pp</span></span><span class="kdelta-item"><span class="kdelta-lbl">since Aug 25</span><span style="color:var(--pos);font-weight:600">▼ 7.0pp</span></span></div></div><div class="kpi" style="color:var(--neg)"><div class="kl">Aged >365 Days</div><div class="kv">23.9%</div><div class="ksub">24,557 units</div><div class="kdelta"><span class="kdelta-item"><span class="kdelta-lbl">vs Nov 11</span><span style="color:var(--neg);font-weight:600">▲ 0.6pp</span></span><span class="kdelta-item"><span class="kdelta-lbl">since Aug 25</span><span style="color:var(--pos);font-weight:600">▼ 3.6pp</span></span></div></div>
+</div>
+
+<div class="divider">ASRS Capacity</div>
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+    <div>
+      <div class="ctitle">ASRS Bin Utilization</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:2.4rem;font-weight:700;color:var(--c1);line-height:1.05;margin-top:6px;letter-spacing:-.5px">39.2%</div>
+      <div style="font-size:.72rem;color:var(--muted);margin-top:4px">Site report · </div>
+    </div>
+    <div style="text-align:right">
+      <div class="csub" style="margin-bottom:4px">Used / Total Capacity</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:600">90,130 <span style="color:var(--muted)">/</span> 229,635</div>
+      <div style="font-size:.68rem;color:var(--muted);margin-top:2px">139,505 bins available</div>
+    </div>
+  </div>
+  <div style="background:var(--bg3);border-radius:8px;height:10px;overflow:hidden">
+    <div style="width:39.25%;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 55%,transparent),var(--c1));border-radius:8px"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:.68rem;color:var(--muted)">
+    <span>Used <strong style="color:var(--text)">90,130</strong></span>
+    <span>Available <strong style="color:var(--c1)">139,505</strong></span>
+    <span>Capacity <strong style="color:var(--text)">229,635</strong></span>
+  </div>
+</div>
+<div class="divider">Trend</div>
+<div class="card" style="margin-bottom:16px">
+  <div class="chead">
+    <span class="ctitle">Total Inventory</span>
+    <span class="ctag">11 snapshots</span>
+    <span class="csub">axis zoomed to data range &middot; line = total (left) &middot; bars = change vs previous snapshot (right; red up, green down)</span>
+  </div>
+  <div style="position:relative;height:340px"><canvas id="chartTrendTotalL_pb"></canvas></div>
+</div>
+<div class="grid2" style="margin-bottom:0">
+  <div class="card"><div class="chead"><span class="ctitle">Avg Aging</span><span class="csub">line = avg days (left) &middot; bars = change vs previous (right; green younger, red older)</span></div>
+    <div style="position:relative;height:270px"><canvas id="chartTrendAvgAgeL_pb"></canvas></div></div>
+  <div class="card"><div class="chead"><span class="ctitle">Aged &gt;90d &amp; &gt;365d</span><span class="csub">% of total</span></div>
+    <div style="position:relative;height:270px"><canvas id="chartTrendAging_pb"></canvas></div></div>
+</div>
+<script>
+(function(){
+  const dates=["2026-08-25", "2026-08-31", "2026-09-08", "2026-09-15", "2026-09-22", "2026-09-29", "2026-10-20", "2026-10-29", "2026-11-03", "2026-11-11", "2026-11-17"];const ts=dates.map(d=>Date.parse(d+'T00:00:00Z'));
+  const xmin=ts[0]-86400000*2,xmax=ts[ts.length-1]+86400000*2;
+  const gaps=ts.map((t,i)=>i?Math.round((t-ts[i-1])/86400000):0);
+  const pts=a=>a.map((y,i)=>({x:ts[i],y}));
+  const fmtD=v=>new Date(v).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+  const fmtK=v=>Math.abs(v)>=1000?(v/1000).toFixed(Math.abs(v)>=100000||v%1000===0?0:1)+'K':String(Math.round(v*10)/10);
+  const fmtDelta=v=>(v>0?'+':v<0?'−':'')+fmtK(Math.abs(v));
+  const xScale=show=>({type:'linear',min:xmin,max:xmax,grid:{display:false},border:{display:false},
+    ticks:{display:show,color:'var(--muted)',font:{size:10.5},maxRotation:0,callback:v=>fmtD(v)},
+    afterBuildTicks:s=>{const step=Math.ceil(ts.length/8);s.ticks=ts.filter((_,i)=>i%step===0||i===ts.length-1).map(v=>({value:v}));}});
+  const yBase=cb=>({grid:{color:'var(--grid)'},border:{display:false},ticks:{color:'var(--muted)',font:{size:10.5},callback:cb},afterFit:s=>{s.width=58;}});
+  const legend={position:'top',align:'start',labels:{usePointStyle:true,pointStyle:'line',boxWidth:22,padding:14,color:'var(--text2)',font:{size:11}}};
+  const L={tension:0.25,pointRadius:0,pointHoverRadius:4,borderWidth:2};
+  // Line chart with change-vs-previous bars overlaid on a hidden, zero-centred right axis (same idea as the Recon dashboard)
+  function linePane(id,datasets,y,showLegend,bars){
+    const m0=Math.max(...bars.values.map(Math.abs),1)*2.4,p0=Math.pow(10,Math.floor(Math.log10(m0))),m=[1,1.5,2,2.5,3,4,5,10].find(k=>k*p0>=m0)*p0/2.4;
+    const barDs={type:'bar',label:bars.label,data:pts(bars.values),backgroundColor:bars.colors,borderRadius:2,barPercentage:.85,categoryPercentage:.9,maxBarThickness:30,yAxisID:'y2',order:2};
+    datasets.forEach(d=>{d.order=1;d.tension=0;d.pointRadius=3;d.pointHoverRadius=5;});
+    new Chart(document.getElementById(id),{type:'line',data:{datasets:datasets.concat([barDs])},plugins:[crosshairPlugin],
+      options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+        plugins:{legend:showLegend?Object.assign({},legend,{labels:Object.assign({},legend.labels,{filter:i=>i.text!==bars.label})}):{display:false},datalabels:{display:false},
+          tooltip:{callbacks:{title:it=>fmtD(it[0].parsed.x)+(gaps[it[0].dataIndex]?'  ('+gaps[it[0].dataIndex]+'d after previous)':''),
+            label:c=>c.dataset.yAxisID==='y2'?' '+c.dataset.label+': '+bars.fmt(c.parsed.y):' '+c.dataset.label+': '+c.parsed.y.toLocaleString()}}},
+        scales:{x:xScale(true),y:Object.assign(yBase(fmtK),y),
+          y2:{position:'right',min:-m*2.4,max:m*2.4,border:{display:false},ticks:{color:'var(--muted)',font:{size:10.5},maxTicksLimit:5,callback:v=>bars.fmt(v)},afterFit:s=>{s.width=58;},
+            grid:{drawTicks:false,color:c=>c.tick&&c.tick.value===0?rs('var(--text)@.30'):'rgba(0,0,0,0)'}}}}});
+  }
+  const totals=[82663, 90378, 89230, 90518, 86119, 83078, 89651, 100538, 99843, 105344, 102750],rowas=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],roll4=[82663.0, 86520.5, 87423.7, 88197.2, 89061.2, 87236.2, 87341.5, 89846.5, 93277.5, 98844.0, 102118.8],deltas=[0, 7715, -1148, 1288, -4399, -3041, 6573, 10887, -695, 5501, -2594];
+  const avgage=[233.4, 217.0, 224.8, 221.2, 229.2, 235.7, 225.9, 207.9, 210.1, 201.2, 208.5],ageDeltas=[0, -16.4, 7.8, -3.6, 8.0, 6.5, -9.8, -18.0, 2.2, -8.9, 7.3],ov90=[51.9, 48.7, 51.1, 51.3, 53.0, 53.2, 49.5, 44.4, 44.6, 43.4, 44.9],ov365=[27.5, 25.4, 25.9, 25.8, 27.1, 28.1, 27.3, 25.0, 25.0, 23.3, 23.9];
+  const dUp='var(--neg)@.75',dDn='var(--pos)@.75';
+  
+  linePane('chartTrendTotalL_pb',[
+    {label:'Total',data:pts(totals),borderColor:'var(--accent)',backgroundColor:'var(--accent)@.08',fill:'start',...L,borderWidth:2.5},
+    ...(false?[{label:'ASRS (automated)',data:pts(rowas),borderColor:'var(--c1)',backgroundColor:'transparent',borderDash:[2,4],...L}]:[]),
+    {label:'4-snapshot avg',data:pts(roll4),borderColor:'var(--warn)',backgroundColor:'transparent',borderDash:[7,4],...L,borderWidth:1.5}
+  ],{min:70000,max:120000,ticks:{color:"var(--muted)",font:{size:10.5},maxTicksLimit:6,callback:fmtK}},true,
+  {values:deltas,colors:deltas.map(d=>d>=0?dUp:dDn),label:'Δ vs previous snapshot',fmt:fmtDelta});
+  linePane('chartTrendAvgAgeL_pb',[
+    {label:'Avg days',data:pts(avgage),borderColor:'var(--warn)',backgroundColor:'var(--warn)@.10',fill:'start',...L}
+  ],{min:194.3,max:242.6,ticks:{color:'var(--muted)',font:{size:10.5},callback:v=>v+'d'}},false,
+  {values:ageDeltas,colors:ageDeltas.map(d=>d<=0?'var(--pos)@.8':'var(--neg)@.8'),label:'Δ days',fmt:v=>(v>0?'+':v<0?'−':'')+Math.abs(v)+'d'});
+  new Chart(document.getElementById('chartTrendAging_pb'),{type:'line',plugins:[crosshairPlugin,ChartDataLabels],
+    data:{datasets:[
+      {label:'>90d',data:pts(ov90),borderColor:'var(--c7)',backgroundColor:'transparent',...L},
+      {label:'>365d',data:pts(ov365),borderColor:'var(--neg)',backgroundColor:'transparent',...L}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      layout:{padding:{right:34}},
+      plugins:{legend:legend,
+        datalabels:{display:c=>c.dataIndex===ts.length-1,align:'right',anchor:'end',offset:4,clamp:true,color:c=>c.dataset.borderColor,font:{size:11,weight:'700'},formatter:v=>v.y.toFixed(1)+'%'},
+        tooltip:{callbacks:{title:it=>fmtD(it[0].parsed.x),label:c=>' '+c.dataset.label+': '+c.parsed.y.toFixed(1)+'%'}}},
+      scales:{x:xScale(true),y:Object.assign(yBase(v=>v+'%'),{beginAtZero:false})}}});
+})();
+</script>
+<div class="divider">Overview</div>
+<div class="grid3">
+  <div class="card"><div class="chead"><span class="ctitle">Storage Type</span></div><div style="position:relative;height:240px"><canvas id="chartStorageType_pb"></canvas></div></div>
+  <div class="card"><div class="chead"><span class="ctitle">OEM Distribution</span></div><div style="position:relative;height:240px"><canvas id="chartOEM_pb"></canvas></div></div>
+  <div class="card"><div class="chead"><span class="ctitle">Device Type</span></div><div style="position:relative;height:240px"><canvas id="chartDeviceType_pb"></canvas></div></div>
+  
+</div>
+<div class="divider">Disposition Analysis</div>
+<div class="grid2">
+  <div class="card">
+    <div class="chead"><span class="ctitle">Units by Disposition</span><span class="ctag">16 categories</span></div>
+    <div style="position:relative;height:518px"><canvas id="chartDispCount_pb"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead"><span class="ctitle">Avg Aging by Disposition</span><span class="ctag">oldest first</span><span class="csub">bright = older than fleet average</span></div>
+    <div style="position:relative;height:518px"><canvas id="chartDispAvgAge_pb"></canvas></div>
+  </div>
+</div>
+<div class="card" style="margin-top:16px">
+  <div class="chead"><span class="ctitle">Disposition &times; Aging Mix</span><span class="ctag">100% stacked</span><span class="csub">share of each disposition's units by age bucket</span></div>
+  <div style="position:relative;height:550px"><canvas id="chartDispAgeBuckets_pb"></canvas></div>
+</div>
+<script>
+(function(){
+  const disps=["BID SALE - ABC", "REPAIR DISPOSITION", "CLNR", "SHRED", "OOW OEM REPAIR - CORE", "BID SALE - D", "D2C - ABC", "NEW", "CI FAIL", "BUFF & POLISH", "OTHER", "BID SALE - E", "D2C - M Grade", "FORWARD UNDELIVERABLE", "BID SALE - S", "Other"],counts=[17948, 17760, 12392, 11456, 7625, 7138, 6293, 5700, 5031, 2554, 1860, 1184, 1083, 837, 777, 3112],dispsAge=["OTHER", "CI FAIL", "FORWARD UNDELIVERABLE", "CLNR", "NEW", "BID SALE - D", "BID SALE - E", "BID SALE - ABC", "REPAIR DISPOSITION", "D2C - M Grade", "BID SALE - S", "SHRED", "D2C - ABC", "BUFF & POLISH", "OOW OEM REPAIR - CORE", "Other"],ages=[379.6, 335.3, 295.9, 270.2, 261.5, 236.9, 235.0, 213.9, 209.4, 181.5, 169.2, 116.6, 106.9, 92.4, 76.9, 404.0],mix=[{"label": "<30", "data": [43.96, 21.89, 16.42, 39.06, 47.57, 40.82, 29.11, 14.29, 19.18, 68.94, 3.71, 28.44, 6.93, 15.51, 11.2, 9.7], "raw": [7890, 3887, 2034, 4474, 3627, 2913, 1832, 815, 965, 1760, 69, 337, 75, 130, 87, 302], "backgroundColor": "var(--a1)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "30-60", "data": [9.16, 23.1, 14.78, 18.32, 17.91, 7.15, 30.27, 9.38, 11.49, 14.1, 3.49, 12.66, 10.81, 4.3, 22.91, 14.59], "raw": [1644, 4103, 1831, 2098, 1366, 510, 1905, 535, 578, 360, 65, 150, 117, 36, 178, 454], "backgroundColor": "var(--a2)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "61-90", "data": [6.45, 5.94, 12.25, 9.81, 18.09, 10.89, 11.41, 11.5, 5.07, 3.92, 4.3, 10.13, 17.19, 1.31, 10.17, 10.31], "raw": [1157, 1055, 1518, 1124, 1379, 777, 718, 656, 255, 100, 80, 120, 186, 11, 79, 321], "backgroundColor": "var(--a3)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "91-180", "data": [6.3, 14.13, 8.64, 14.0, 8.17, 5.24, 15.59, 19.03, 6.82, 0.71, 11.34, 8.69, 19.87, 8.59, 25.1, 13.27], "raw": [1130, 2509, 1070, 1604, 623, 374, 981, 1085, 343, 18, 211, 103, 215, 72, 195, 413], "backgroundColor": "var(--a4)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "181-365", "data": [8.96, 13.03, 10.89, 10.21, 3.46, 7.66, 7.47, 9.0, 13.81, 1.76, 23.71, 13.16, 41.22, 34.13, 20.72, 3.86], "raw": [1608, 2314, 1349, 1170, 264, 547, 470, 513, 695, 45, 441, 156, 446, 286, 161, 120], "backgroundColor": "var(--a5)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "365+", "data": [25.17, 21.91, 37.03, 8.6, 4.8, 28.25, 6.15, 36.79, 43.63, 10.58, 53.44, 26.92, 3.97, 36.16, 9.91, 48.26], "raw": [4518, 3891, 4589, 985, 366, 2016, 387, 2098, 2195, 270, 994, 319, 43, 303, 77, 1502], "backgroundColor": "var(--a6)", "borderColor": "var(--card-line)", "borderWidth": 1}],overall=208.5;
+  
+  const AX={grid:{color:'var(--grid)'},border:{display:false},ticks:{color:'var(--muted)',font:{size:11}}};
+  const AY={grid:{display:false},border:{display:false},ticks:{color:'var(--text)',font:{size:12},autoSkip:false}};
+  const fmtK=v=>v>=1000?(v/1000).toFixed(1)+'K':v.toLocaleString();
+  const legend={position:'top',align:'start',labels:{usePointStyle:true,pointStyle:'rectRounded',boxWidth:10,padding:14,color:'var(--text2)',font:{size:11}}};
+
+  new Chart(document.getElementById('chartDispCount_pb'),{type:'bar',plugins:[ChartDataLabels],
+    data:{labels:disps,datasets:[{data:counts,backgroundColor:'var(--accent)@.75',borderRadius:4,barPercentage:.72}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,layout:{padding:{right:44}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.x.toLocaleString()+' units'}},
+        datalabels:{anchor:'end',align:'right',color:'var(--text2)',font:{size:11,weight:'600'},formatter:fmtK}},
+      scales:{x:AX,y:AY}}});
+  const avgLine={id:'avgLine',afterDatasetsDraw(ch){const x=ch.scales.x.getPixelForValue(overall),a=ch.chartArea,c=ch.ctx;
+    c.save();c.setLineDash([4,4]);c.strokeStyle=rs('var(--text)@.45');c.lineWidth=1;c.beginPath();c.moveTo(x,a.top);c.lineTo(x,a.bottom);c.stroke();
+    c.setLineDash([]);c.fillStyle=rs('var(--text2)');c.font='600 10.5px Inter,sans-serif';c.textAlign='left';c.fillText('overall '+overall.toFixed(0)+'d',x+5,a.bottom-4);c.restore();}};
+  new Chart(document.getElementById('chartDispAvgAge_pb'),{type:'bar',plugins:[ChartDataLabels,avgLine],
+    data:{labels:dispsAge,datasets:[{data:ages,backgroundColor:ages.map(v=>v>=overall?'var(--warn)@.8':'var(--warn)@.35'),borderRadius:4,barPercentage:.72}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,layout:{padding:{right:52}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.x.toFixed(1)+' days avg'}},
+        datalabels:{anchor:'end',align:'right',color:'var(--text2)',font:{size:11,weight:'600'},formatter:v=>v.toFixed(0)+'d'}},
+      scales:{x:AX,y:AY}}});
+  new Chart(document.getElementById('chartDispAgeBuckets_pb'),{type:'bar',
+    data:{labels:disps,datasets:mix},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,interaction:{mode:'index',axis:'y',intersect:false},
+      plugins:{legend:legend,datalabels:{display:false},
+        tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+c.parsed.x.toFixed(1)+'%  ('+c.dataset.raw[c.dataIndex].toLocaleString()+' units)'}}},
+      scales:{x:Object.assign({stacked:true,max:100},AX,{ticks:{color:'var(--muted)',font:{size:11},callback:v=>v+'%'}}),y:Object.assign({stacked:true},AY)}}});
+})();
+</script>
+<div class="divider">OEM &times; Aging</div>
+<div class="card">
+  <div class="chead">
+    <span class="ctitle">OEM Aging Profile</span>
+    <span class="ctag">top 5 OEMs &middot; stacked</span>
+    <span class="csub">Aging bucket breakdown per brand</span>
+  </div>
+  <div style="position:relative;height:280px"><canvas id="chartOEMAge_pb"></canvas></div>
+</div>
+<script>
+(function(){
+  const labels=["KQQUD", "OTHER", "TTRNZS", "XYYPYYSOH", "TCDJD"],datasets=[{"label": "<30", "data": [20868, 5487, 3861, 783, 198], "backgroundColor": "var(--a1)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "30-60", "data": [8287, 4043, 2591, 841, 168], "backgroundColor": "var(--a2)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "61-90", "data": [6690, 315, 2158, 329, 43], "backgroundColor": "var(--a3)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "91-180", "data": [5998, 2341, 2083, 472, 52], "backgroundColor": "var(--a4)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "181-365", "data": [5395, 1688, 2798, 608, 97], "backgroundColor": "var(--a5)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "365+", "data": [9142, 7379, 5998, 1369, 667], "backgroundColor": "var(--a6)", "borderColor": "var(--card-line)", "borderWidth": 1}];
+  
+  const AX={grid:{color:'var(--grid)'},border:{display:false},ticks:{color:'var(--muted)',font:{size:11}}};
+  const AY={grid:{display:false},border:{display:false},ticks:{color:'var(--text)',font:{size:12},autoSkip:false}};
+  const fmtK=v=>v>=1000?(v/1000).toFixed(1)+'K':v.toLocaleString();
+  const legend={position:'top',align:'start',labels:{usePointStyle:true,pointStyle:'rectRounded',boxWidth:10,padding:14,color:'var(--text2)',font:{size:11}}};
+
+  new Chart(document.getElementById('chartOEMAge_pb'),{type:'bar',data:{labels,datasets},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,interaction:{mode:'index',axis:'y',intersect:false},
+      plugins:{legend:legend,datalabels:{display:false},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+c.parsed.x.toLocaleString()+' units'}}},
+      datasets:{bar:{barPercentage:0.8,categoryPercentage:0.9}},
+      scales:{x:Object.assign({stacked:true},AX),y:Object.assign({stacked:true},AY)}}});
+})();
+</script>
+<div class="divider">Virtual Location (STORE_LOC)</div>
+<div class="grid2">
+  <div class="card">
+    <div class="chead"><span class="ctitle">Units by Virtual Location</span></div>
+    <div style="position:relative;height:406px"><canvas id="chartLocCount_pb"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead"><span class="ctitle">Location &times; Aging Mix</span><span class="ctag">100% stacked</span></div>
+    <div style="position:relative;height:406px"><canvas id="chartLocAge_pb"></canvas></div>
+  </div>
+</div>
+<script>
+(function(){
+  const locs=["0099", "0040", "0070", "Unknown", "0023", "0001", "0098", "0020", "0074", "0022", "0073", "0075"],counts=[40079, 15694, 12642, 10406, 8474, 5513, 4981, 1139, 816, 785, 624, 458],mix=[{"label": "<30", "data": [22.08, 41.95, 57.78, 26.26, 22.33, 18.88, 35.86, 14.39, 21.79, 14.54, 22.31, 0.44], "raw": [8851, 6583, 7305, 2733, 1892, 1041, 1786, 164, 178, 114, 139, 2], "backgroundColor": "var(--a1)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "30-60", "data": [14.03, 16.79, 9.34, 21.51, 24.23, 9.11, 21.83, 9.47, 20.81, 9.69, 10.91, 27.45], "raw": [5623, 2635, 1181, 2238, 2053, 502, 1087, 108, 170, 76, 68, 126], "backgroundColor": "var(--a2)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "61-90", "data": [8.24, 12.48, 4.11, 0.74, 9.31, 11.5, 32.91, 11.67, 18.48, 8.16, 8.35, 39.0], "raw": [3303, 1958, 519, 77, 789, 634, 1639, 133, 151, 64, 52, 179], "backgroundColor": "var(--a3)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "91-180", "data": [12.11, 9.42, 6.07, 4.23, 14.6, 19.08, 6.91, 9.82, 32.19, 6.38, 11.4, 32.24], "raw": [4855, 1478, 768, 440, 1237, 1052, 344, 112, 263, 50, 71, 148], "backgroundColor": "var(--a4)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "181-365", "data": [13.53, 8.16, 8.84, 4.22, 15.94, 7.82, 1.08, 7.89, 5.02, 6.76, 38.04, 0.22], "raw": [5423, 1280, 1117, 439, 1351, 431, 54, 90, 41, 53, 237, 1], "backgroundColor": "var(--a5)", "borderColor": "var(--card-line)", "borderWidth": 1}, {"label": "365+", "data": [30.0, 11.21, 13.86, 43.04, 13.59, 33.61, 1.41, 46.75, 1.71, 54.46, 8.99, 0.65], "raw": [12023, 1760, 1752, 4479, 1152, 1853, 70, 533, 14, 427, 56, 3], "backgroundColor": "var(--a6)", "borderColor": "var(--card-line)", "borderWidth": 1}];
+  
+  const AX={grid:{color:'var(--grid)'},border:{display:false},ticks:{color:'var(--muted)',font:{size:11}}};
+  const AY={grid:{display:false},border:{display:false},ticks:{color:'var(--text)',font:{size:12},autoSkip:false}};
+  const fmtK=v=>v>=1000?(v/1000).toFixed(1)+'K':v.toLocaleString();
+  const legend={position:'top',align:'start',labels:{usePointStyle:true,pointStyle:'rectRounded',boxWidth:10,padding:14,color:'var(--text2)',font:{size:11}}};
+
+  new Chart(document.getElementById('chartLocCount_pb'),{type:'bar',plugins:[ChartDataLabels],
+    data:{labels:locs,datasets:[{data:counts,backgroundColor:'var(--c1)@.75',borderRadius:4,barPercentage:.72}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,layout:{padding:{right:52}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.x.toLocaleString()+' units'}},
+        datalabels:{anchor:'end',align:'right',color:'var(--text2)',font:{size:11,weight:'600'},formatter:fmtK}},
+      scales:{x:AX,y:AY}}});
+  new Chart(document.getElementById('chartLocAge_pb'),{type:'bar',data:{labels:locs,datasets:mix},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,interaction:{mode:'index',axis:'y',intersect:false},
+      plugins:{legend:legend,datalabels:{display:false},
+        tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+c.parsed.x.toFixed(1)+'%  ('+c.dataset.raw[c.dataIndex].toLocaleString()+' units)'}}},
+      scales:{x:Object.assign({stacked:true,max:100},AX,{ticks:{color:'var(--muted)',font:{size:11},callback:v=>v+'%'}}),y:Object.assign({stacked:true},AY)}}});
+})();
+</script>
+<div class="divider">Aging Analysis</div>
+<div class="grid2">
+  <div class="card">
+    <div class="chead"><span class="ctitle">Aging Distribution — All Inventory</span><span class="csub">Δ = vs Nov 11</span><span class="ctag">102,750 units</span></div>
+    <div style="position:relative;height:260px"><canvas id="chartAgeBuckets_pb"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead"><span class="ctitle">Top 20 SKUs — 365+ Days</span><span class="ctag">critical aging</span></div>
+    <div style="overflow-y:auto;max-height:280px;scrollbar-width:thin;scrollbar-color:var(--grid) transparent">
+      <table class="tbl" id="skuTable_pb">
+        <thead><tr>
+          <th class="sortable" onclick="sortTable('skuTable_pb',0)">#</th>
+          <th class="sortable" onclick="sortTable('skuTable_pb',1)">Model</th>
+          <th class="sortable" onclick="sortTable('skuTable_pb',2)">Article</th>
+          <th class="sortable" style="text-align:right" onclick="sortTable('skuTable_pb',3)">Units</th>
+          <th class="sortable" style="text-align:right" onclick="sortTable('skuTable_pb',4)">Avg Age</th>
+        </tr></thead>
+        <tbody><tr><td style="color:var(--muted)">1</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00021</td><td style="text-align:right;font-weight:600" data-val="1667">1,667</td><td style="text-align:right" data-val="513"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">513d</span></td></tr><tr><td style="color:var(--muted)">2</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00022</td><td style="text-align:right;font-weight:600" data-val="509">509</td><td style="text-align:right" data-val="471"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">471d</span></td></tr><tr><td style="color:var(--muted)">3</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00023</td><td style="text-align:right;font-weight:600" data-val="508">508</td><td style="text-align:right" data-val="462"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">462d</span></td></tr><tr><td style="color:var(--muted)">4</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00024</td><td style="text-align:right;font-weight:600" data-val="499">499</td><td style="text-align:right" data-val="436"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">436d</span></td></tr><tr><td style="color:var(--muted)">5</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00025</td><td style="text-align:right;font-weight:600" data-val="468">468</td><td style="text-align:right" data-val="463"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">463d</span></td></tr><tr><td style="color:var(--muted)">6</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00026</td><td style="text-align:right;font-weight:600" data-val="241">241</td><td style="text-align:right" data-val="502"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">502d</span></td></tr><tr><td style="color:var(--muted)">7</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00027</td><td style="text-align:right;font-weight:600" data-val="232">232</td><td style="text-align:right" data-val="501"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">501d</span></td></tr><tr><td style="color:var(--muted)">8</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00028</td><td style="text-align:right;font-weight:600" data-val="230">230</td><td style="text-align:right" data-val="446"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">446d</span></td></tr><tr><td style="color:var(--muted)">9</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00029</td><td style="text-align:right;font-weight:600" data-val="212">212</td><td style="text-align:right" data-val="458"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">458d</span></td></tr><tr><td style="color:var(--muted)">10</td><td style="font-size:.75rem">MODEL 0006</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00030</td><td style="text-align:right;font-weight:600" data-val="188">188</td><td style="text-align:right" data-val="403"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">403d</span></td></tr><tr><td style="color:var(--muted)">11</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00031</td><td style="text-align:right;font-weight:600" data-val="171">171</td><td style="text-align:right" data-val="669"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">669d</span></td></tr><tr><td style="color:var(--muted)">12</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00032</td><td style="text-align:right;font-weight:600" data-val="154">154</td><td style="text-align:right" data-val="572"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">572d</span></td></tr><tr><td style="color:var(--muted)">13</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00012</td><td style="text-align:right;font-weight:600" data-val="151">151</td><td style="text-align:right" data-val="715"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">715d</span></td></tr><tr><td style="color:var(--muted)">14</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00033</td><td style="text-align:right;font-weight:600" data-val="144">144</td><td style="text-align:right" data-val="746"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">746d</span></td></tr><tr><td style="color:var(--muted)">15</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00034</td><td style="text-align:right;font-weight:600" data-val="133">133</td><td style="text-align:right" data-val="835"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">835d</span></td></tr><tr><td style="color:var(--muted)">16</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00011</td><td style="text-align:right;font-weight:600" data-val="131">131</td><td style="text-align:right" data-val="633"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">633d</span></td></tr><tr><td style="color:var(--muted)">17</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00035</td><td style="text-align:right;font-weight:600" data-val="118">118</td><td style="text-align:right" data-val="543"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">543d</span></td></tr><tr><td style="color:var(--muted)">18</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00036</td><td style="text-align:right;font-weight:600" data-val="116">116</td><td style="text-align:right" data-val="684"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">684d</span></td></tr><tr><td style="color:var(--muted)">19</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00037</td><td style="text-align:right;font-weight:600" data-val="115">115</td><td style="text-align:right" data-val="637"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">637d</span></td></tr><tr><td style="color:var(--muted)">20</td><td style="font-size:.75rem">MODEL 0037</td><td style="font-family:'Space Grotesk',sans-serif;font-size:.75rem;color:var(--muted)">SKU-00038</td><td style="text-align:right;font-weight:600" data-val="114">114</td><td style="text-align:right" data-val="678"><span class="age-chip" style="background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg);border:1px solid color-mix(in srgb,var(--neg) 30%,transparent)">678d</span></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const dodDeltas = [-3554, -562, 1124, 214, 127, 57];
+  const dodPlugin = {
+    id: 'dodDelta',
+    afterDraw(chart) {
+      if (!dodDeltas || !dodDeltas.length) return;
+      const {ctx, scales: {x, y}} = chart;
+      ctx.save();
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      chart.data.labels.forEach((_, i) => {
+        const d = dodDeltas[i];
+        if (d === null || d === undefined) return;
+        const bar = chart.getDatasetMeta(0).data[i];
+        ctx.fillStyle = rs(d < 0 ? 'var(--pos)' : (d > 0 ? 'var(--neg)' : 'var(--muted)'));
+        const arrow = d > 0 ? '▲' : (d < 0 ? '▼' : '');
+        ctx.fillText(arrow + ' ' + Math.abs(d).toLocaleString(), bar.x, bar.y - 22);
+      });
+      ctx.restore();
+    }
+  };
+  new Chart(document.getElementById('chartAgeBuckets_pb'),{
+    type:'bar',
+    data:{labels:["<30", "30-60", "61-90", "91-180", "181-365", "365+"],datasets:[{data:[31197, 15930, 9536, 10947, 10585, 24554],backgroundColor:["var(--a1)", "var(--a2)", "var(--a3)", "var(--a4)", "var(--a5)", "var(--a6)"],borderColor:["var(--a1)", "var(--a2)", "var(--a3)", "var(--a4)", "var(--a5)", "var(--a6)"],borderWidth:0,borderRadius:6}]},
+    plugins:[ChartDataLabels, dodPlugin],
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:dodDeltas?44:18}},
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:c=>` ${c.parsed.y.toLocaleString()} units`}},
+        datalabels:{anchor:'end',align:'top',color:'var(--text2)',font:{size:11,weight:'600'},formatter:v=>v>=1000?(v/1000).toFixed(1)+'K':v.toLocaleString()}
+      },
+      scales:{x:{grid:{display:false},border:{display:false},ticks:{color:'var(--text)'}},y:{grid:{color:'var(--grid)'},border:{display:false},ticks:{color:'var(--muted)',callback:v=>v>=1000?(v/1000)+'K':v}}}
+    }
+  });
+})();
+</script>
+<div class="divider">Trending Analytics</div>
+<div class="card" style="margin-bottom:16px">
+  <div class="chead"><span class="ctitle">Aging Mix Shift &mdash; 11 Snapshots</span><span class="ctag">pp change vs first</span>
+    <span class="csub">each line = that age bucket's share of total inventory, relative to 2026-08-25</span></div>
+  <div style="position:relative;height:260px"><canvas id="chartTrendAgeBuckets_pb"></canvas></div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <div class="chead"><span class="ctitle">Top Disposition Trend</span><span class="ctag">top 5</span></div>
+    <div style="position:relative;height:230px"><canvas id="chartTrendDisp_pb"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead"><span class="ctitle">Location Trend</span><span class="ctag">top 5 locations</span></div>
+    <div style="position:relative;height:230px"><canvas id="chartTrendLoc_pb"></canvas></div>
+  </div>
+</div>
+<script>
+(function(){
+  const dates=["2026-08-25", "2026-08-31", "2026-09-08", "2026-09-15", "2026-09-22", "2026-09-29", "2026-10-20", "2026-10-29", "2026-11-03", "2026-11-11", "2026-11-17"];const ts=dates.map(d=>Date.parse(d+'T00:00:00Z'));
+  const xmin=ts[0]-86400000*2,xmax=ts[ts.length-1]+86400000*2;
+  const fmtD=v=>new Date(v).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+  const fmtK=v=>Math.abs(v)>=1000?(v/1000).toFixed(Math.abs(v)>=100000?0:1)+'K':String(v);
+  const pts=a=>a.map((y,i)=>({x:ts[i],y}));
+  const xScale={type:'linear',min:xmin,max:xmax,grid:{display:false},border:{display:false},
+    ticks:{color:'var(--muted)',font:{size:10.5},maxRotation:0,callback:v=>fmtD(v)},
+    afterBuildTicks:s=>{const step=Math.ceil(ts.length/8);s.ticks=ts.filter((_,i)=>i%step===0||i===ts.length-1).map(v=>({value:v}));}};
+  const yScale=cb=>({grid:{color:'var(--grid)'},border:{display:false},ticks:{color:'var(--muted)',font:{size:10.5},callback:cb},afterFit:s=>{s.width=54;}});
+  const legend={position:'top',align:'start',labels:{usePointStyle:true,pointStyle:'line',boxWidth:20,padding:12,color:'var(--text2)',font:{size:11}}};
+  const L={tension:0.25,pointRadius:0,pointHoverRadius:4,borderWidth:2};
+  const endLbl=fmt=>({display:c=>c.dataIndex===ts.length-1,align:'right',anchor:'end',offset:4,clamp:true,color:c=>c.dataset.borderColor,font:{size:10.5,weight:'700'},formatter:fmt});
+  const zeroLine={id:'zeroLine',afterDatasetsDraw(ch){const y=ch.scales.y.getPixelForValue(0),a=ch.chartArea,c=ch.ctx;if(y<a.top||y>a.bottom)return;
+    c.save();c.strokeStyle=rs('var(--text)@.35');c.lineWidth=1;c.beginPath();c.moveTo(a.left,y);c.lineTo(a.right,y);c.stroke();c.restore();}};
+  const fmtPP=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'pp';
+
+  const ageDs=[{"label": "<30", "data": [0.0, 5.08, 0.92, 1.81, 2.58, -0.09, 2.9, 7.36, 5.48, 3.84, 1.21], "raw": [29.15, 34.23, 30.07, 30.96, 31.73, 29.06, 32.05, 36.51, 34.63, 32.99, 30.36], "color": "var(--a1)"}, {"label": "30-60", "data": [0.0, -0.51, 0.34, -0.59, -3.11, -0.2, 2.49, 1.34, 1.93, 5.28, 5.13], "raw": [10.37, 9.86, 10.72, 9.78, 7.27, 10.17, 12.86, 11.72, 12.31, 15.66, 15.5], "color": "var(--a2)"}, {"label": "61-90", "data": [0.0, -1.35, -0.47, -0.61, -0.56, -0.97, -2.96, -1.16, -0.1, -0.58, 0.72], "raw": [8.56, 7.21, 8.09, 7.95, 8.0, 7.59, 5.6, 7.4, 8.47, 7.99, 9.28], "color": "var(--a3)"}, {"label": "91-180", "data": [0.0, 0.45, 2.16, 3.17, 4.09, 3.47, 2.05, 0.62, 0.84, 0.88, 1.34], "raw": [9.31, 9.76, 11.47, 12.48, 13.4, 12.78, 11.36, 9.93, 10.15, 10.19, 10.65], "color": "var(--a4)"}, {"label": "181-365", "data": [0.0, -1.48, -1.27, -2.04, -2.52, -2.75, -4.23, -5.62, -5.65, -5.19, -4.81], "raw": [15.12, 13.63, 13.84, 13.07, 12.6, 12.37, 10.89, 9.5, 9.47, 9.93, 10.3], "color": "var(--a5)"}, {"label": "365+", "data": [0.0, -2.18, -1.67, -1.74, -0.48, 0.54, -0.25, -2.54, -2.52, -4.23, -3.59], "raw": [27.49, 25.31, 25.82, 25.75, 27.01, 28.03, 27.24, 24.94, 24.97, 23.25, 23.9], "color": "var(--a6)"}];
+  new Chart(document.getElementById('chartTrendAgeBuckets_pb'),{type:'line',plugins:[crosshairPlugin,zeroLine,ChartDataLabels],
+    data:{datasets:ageDs.map(d=>Object.assign({label:d.label,data:pts(d.data),raw:d.raw,borderColor:d.color,backgroundColor:'transparent'},L))},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},layout:{padding:{right:46}},
+      plugins:{legend:legend,datalabels:endLbl(v=>fmtPP(v.y)),
+        tooltip:{callbacks:{title:it=>fmtD(it[0].parsed.x),label:c=>' '+c.dataset.label+': '+c.dataset.raw[c.dataIndex].toFixed(1)+'% of units  ('+fmtPP(c.parsed.y)+' vs first)'}}},
+      scales:{x:xScale,y:yScale(v=>(v>0?'+':v<0?'−':'')+Math.abs(v)+'pp')}}});
+
+  const cat=['--c1','--c2','--c6','--c4','--c5'];
+  function lineChart(id,list){
+    new Chart(document.getElementById(id),{type:'line',plugins:[crosshairPlugin],
+      data:{datasets:list.map((d,i)=>Object.assign({label:d.label,data:pts(d.data),borderColor:'var(--'+cat[i].slice(2)+')',backgroundColor:'transparent'},L))},
+      options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+        plugins:{legend:legend,datalabels:{display:false},
+          tooltip:{callbacks:{title:it=>fmtD(it[0].parsed.x),label:c=>' '+c.dataset.label+': '+c.parsed.y.toLocaleString()}}},
+        scales:{x:xScale,y:yScale(fmtK)}}});
+  }
+  lineChart('chartTrendDisp_pb',[{"label": "BID SALE - ABC", "data": [16668, 19647, 16594, 16347, 15993, 14925, 17018, 20177, 21064, 19818, 17948]}, {"label": "REPAIR DISPOSITION", "data": [15465, 16157, 16024, 15669, 15007, 15523, 18402, 18732, 17645, 18293, 17760]}, {"label": "CLNR", "data": [7738, 8915, 8892, 9905, 9512, 9000, 10648, 11494, 11647, 13262, 12392]}, {"label": "SHRED", "data": [5649, 6497, 7808, 7060, 6437, 5100, 4775, 6849, 8146, 9602, 11456]}, {"label": "OOW OEM REPAIR - CORE", "data": [2923, 3242, 3967, 4516, 5016, 5052, 5762, 7026, 7048, 7445, 7625]}]);
+  lineChart('chartTrendLoc_pb',[{"label": "0099", "data": [28605, 27181, 29657, 29592, 27054, 27407, 31037, 34143, 33648, 39891, 40079]}, {"label": "0040", "data": [11598, 11349, 11724, 12218, 11856, 12422, 14556, 16467, 15549, 15583, 15694]}, {"label": "0070", "data": [14135, 15232, 14240, 11428, 10173, 9350, 14615, 19068, 19588, 11670, 12642]}, {"label": "Unknown", "data": [8788, 15864, 9095, 13979, 13367, 12264, 9790, 9371, 8699, 15142, 10406]}, {"label": "0023", "data": [5293, 6902, 8261, 5912, 5308, 4223, 4671, 6299, 6332, 8821, 8474]}]);
+})();
+</script>
+
+<div class="divider">Movement vs Previous Snapshot vs Nov 11 (6 days earlier)</div>
+<div class="grid3" style="margin-bottom:16px">
+  <div class="kpi" style="color:var(--warn)">
+    <div class="kl">Moved Locations</div>
+    <div class="kv">7,215</div>
+    <div class="ksub">same ESN, different STORE_LOC</div>
+  </div>
+  <div class="kpi" style="color:var(--pos)">
+    <div class="kl">New Arrivals</div>
+    <div class="kv">8,618</div>
+    <div class="ksub">not in previous snapshot</div>
+  </div>
+  <div class="kpi" style="color:var(--neg)">
+    <div class="kl">Departed</div>
+    <div class="kv">11,170</div>
+    <div class="ksub">sold / scrapped / transferred</div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="chead"><span class="ctitle">Location Flow &mdash; What Changed</span>
+    <span class="ctag">Arrivals &middot; Moves &middot; Departures</span>
+    <span class="csub">Band width = units &middot; unchanged units not shown</span></div>
+  <div style="overflow:hidden">
+    <svg id="chartSankeyFlow_pb" height="442" style="width:100%;display:block"></svg>
+  </div>
+</div>
+<script>window['chartSankeyData_pb']=[{"from": "0070", "to": "Departed", "count": 3973}, {"from": "New arrivals", "to": "0070", "count": 3702}, {"from": "New arrivals", "to": "0099", "count": 3240}, {"from": "(blank)", "to": "Departed", "count": 2432}, {"from": "0040", "to": "Departed", "count": 1560}, {"from": "0099", "to": "Departed", "count": 1547}, {"from": "0099", "to": "0001", "count": 963}, {"from": "(blank)", "to": "0099", "count": 957}, {"from": "0023", "to": "Departed", "count": 927}, {"from": "0099", "to": "0040", "count": 789}, {"from": "(blank)", "to": "0070", "count": 774}, {"from": "0099", "to": "Other", "count": 750}, {"from": "0020", "to": "0099", "count": 652}, {"from": "New arrivals", "to": "0040", "count": 499}, {"from": "New arrivals", "to": "0098", "count": 460}, {"from": "0099", "to": "0023", "count": 448}, {"from": "0099", "to": "0070", "count": 393}, {"from": "0001", "to": "Departed", "count": 392}, {"from": "New arrivals", "to": "(blank)", "count": 355}, {"from": "(blank)", "to": "0040", "count": 311}, {"from": "(blank)", "to": "0098", "count": 207}, {"from": "0020", "to": "Departed", "count": 178}, {"from": "(blank)", "to": "Other", "count": 167}, {"from": "Other", "to": "Departed", "count": 156}, {"from": "New arrivals", "to": "Other", "count": 147}, {"from": "Other", "to": "0099", "count": 144}, {"from": "New arrivals", "to": "0001", "count": 86}, {"from": "(blank)", "to": "0001", "count": 77}, {"from": "Other", "to": "0040", "count": 73}, {"from": "New arrivals", "to": "0020", "count": 65}, {"from": "New arrivals", "to": "0023", "count": 64}, {"from": "(blank)", "to": "0023", "count": 60}, {"from": "(blank)", "to": "0020", "count": 55}, {"from": "0020", "to": "Other", "count": 47}, {"from": "0020", "to": "0070", "count": 47}, {"from": "0098", "to": "0099", "count": 38}, {"from": "0020", "to": "0040", "count": 34}, {"from": "0040", "to": "Other", "count": 30}, {"from": "0098", "to": "0040", "count": 27}, {"from": "0020", "to": "0098", "count": 24}, {"from": "Other", "to": "0070", "count": 22}, {"from": "Other", "to": "Other", "count": 21}, {"from": "Other", "to": "0001", "count": 20}, {"from": "0098", "to": "Other", "count": 10}, {"from": "Other", "to": "0020", "count": 10}, {"from": "0001", "to": "0099", "count": 9}, {"from": "0020", "to": "0001", "count": 8}, {"from": "0098", "to": "0023", "count": 8}, {"from": "0070", "to": "Other", "count": 8}, {"from": "0001", "to": "Other", "count": 6}, {"from": "0098", "to": "Departed", "count": 6}, {"from": "0023", "to": "0099", "count": 4}, {"from": "0020", "to": "0023", "count": 3}, {"from": "0098", "to": "0070", "count": 2}, {"from": "0001", "to": "0020", "count": 2}, {"from": "0001", "to": "0040", "count": 2}, {"from": "0099", "to": "(blank)", "count": 2}, {"from": "0099", "to": "0020", "count": 1}, {"from": "0098", "to": "0020", "count": 1}, {"from": "0001", "to": "0070", "count": 1}, {"from": "Other", "to": "0023", "count": 1}, {"from": "0023", "to": "Other", "count": 1}, {"from": "0040", "to": "0070", "count": 1}, {"from": "0001", "to": "0098", "count": 1}, {"from": "0040", "to": "0099", "count": 1}, {"from": "Other", "to": "0098", "count": 1}, {"from": "0020", "to": "(blank)", "count": 1}, {"from": "0001", "to": "0023", "count": 0}, {"from": "0023", "to": "0020", "count": 0}];</script>
+<script>(function(){
+  var links=window['chartSankeyData_pb']||[];
+  var el=document.getElementById('chartSankeyFlow_pb');
+  if(!links.length||!el)return;
+  var IN='New arrivals',OUT='Departed';
+  var PAD=9,NW=16,LPAD=96,RPAD=96,H=420,MINH=12;
+  var W=el.parentElement.clientWidth||1000;
+  var srcV={},dstV={};
+  links.forEach(function(l){srcV[l.from]=(srcV[l.from]||0)+l.count;dstV[l.to]=(dstV[l.to]||0)+l.count;});
+  function order(v,pin){return Object.keys(v).sort(function(a,b){
+    if(a===pin)return -1;if(b===pin)return 1;if(a==='Other')return 1;if(b==='Other')return -1;return v[b]-v[a];});}
+  function layout(v,pin,lastPin){
+    var names=order(v,pin);
+    if(lastPin&&v[lastPin]){names=names.filter(function(n){return n!==lastPin;});names.push(lastPin);}
+    var avail=H-PAD*(names.length-1),tot=names.reduce(function(s,n){return s+v[n];},0);
+    var items=names.map(function(n){return{name:n,vol:v[n],h:Math.max(MINH,v[n]/tot*avail)};});
+    var sum=items.reduce(function(s,x){return s+x.h;},0),sc=avail/sum,y=0;
+    items.forEach(function(x){x.h*=sc;x.y=y;y+=x.h+PAD;});
+    return items;
+  }
+  var L=layout(srcV,IN,null),R=layout(dstV,null,OUT);
+  var li={},ri={};L.forEach(function(n){li[n.name]=n;});R.forEach(function(n){ri[n.name]=n;});
+  var palette=['--c1','--c2','--c3','--c4','--c5','--c6','--c7','--c8'];
+  var cmap={};cmap[IN]='var(--pos)';var k=0;
+  L.forEach(function(n){if(n.name!==IN)cmap[n.name]='var('+palette[k++%8]+')';});
+  function colorOf(n){return n===IN?'var(--pos)':n===OUT?'var(--neg)':(cmap[n]||'var(--c1)');}
+  var LX=LPAD,RX=W-RPAD-NW,mid=(RX-LX-NW);
+  var c1=LX+NW+mid*.45,c2=LX+NW+mid*.55;
+  var so={},dof={};
+  var html='<text x="'+LX+'" y="-8" class="sk-h">PREVIOUS SNAPSHOT</text><text x="'+(RX+NW)+'" y="-8" text-anchor="end" class="sk-h">CURRENT SNAPSHOT</text>';
+  [].concat(links).sort(function(a,b){return b.count-a.count;}).forEach(function(l){
+    var s=li[l.from],d=ri[l.to];if(!s||!d)return;
+    var hs=l.count/s.vol*s.h,hd=l.count/d.vol*d.h;
+    var sy=s.y+(so[l.from]||0),dy=d.y+(dof[l.to]||0);so[l.from]=(so[l.from]||0)+hs;dof[l.to]=(dof[l.to]||0)+hd;
+    var x0=LX+NW,x1=RX;
+    var p='M'+x0+','+sy.toFixed(1)+' C'+c1+','+sy.toFixed(1)+' '+c2+','+dy.toFixed(1)+' '+x1+','+dy.toFixed(1)
+      +' L'+x1+','+(dy+hd).toFixed(1)+' C'+c2+','+(dy+hd).toFixed(1)+' '+c1+','+(sy+hs).toFixed(1)+' '+x0+','+(sy+hs).toFixed(1)+' Z';
+    var col=l.to===OUT?'var(--neg)':colorOf(l.from);
+    html+='<path class="sk-link" d="'+p+'" style="fill:'+col+'"><title>'+l.from+' \u2192 '+l.to+': '+l.count.toLocaleString()+' units</title></path>';
+  });
+  function node(n,x,anchor,dx){
+    var col=colorOf(n.name),my=n.y+n.h/2;
+    html+='<rect x="'+x+'" y="'+n.y.toFixed(1)+'" width="'+NW+'" height="'+n.h.toFixed(1)+'" rx="3" style="fill:'+col+'"/>';
+    html+='<text x="'+(x+dx)+'" y="'+(my-(n.h>26?0:0)).toFixed(1)+'" text-anchor="'+anchor+'" class="sk-n" dy="-1">'+n.name+'</text>';
+    html+='<text x="'+(x+dx)+'" y="'+(my+12).toFixed(1)+'" text-anchor="'+anchor+'" class="sk-v">'+n.vol.toLocaleString()+'</text>';
+  }
+  L.forEach(function(n){node(n,LX,'end',-8);});
+  R.forEach(function(n){node(n,RX,'start',NW+8);});
+  el.setAttribute('width',W);el.setAttribute('viewBox','0 -22 '+W+' '+(H+22));el.setAttribute('height',H+22);
+  el.innerHTML=html;
+})();</script>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="chead"><span class="ctitle">Top Location Transitions</span>
+    <span class="ctag">STORE_LOC · Top 3 Models</span></div>
+  <table class="tbl">
+    <thead><tr>
+      <th>From</th><th style="text-align:center;padding:0 4px"></th><th>To</th>
+      <th style="text-align:right;padding-right:12px">Units</th>
+      <th>Top Models</th>
+    </tr></thead>
+    <tbody><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0099</td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0001</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">963</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0037</span><b style="flex-shrink:0">570</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0007</span><b style="flex-shrink:0">87</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0010</span><b style="flex-shrink:0">57</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap"></td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0099</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">957</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0037</span><b style="flex-shrink:0">530</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0007</span><b style="flex-shrink:0">225</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0010</span><b style="flex-shrink:0">21</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0099</td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0040</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">789</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0007</span><b style="flex-shrink:0">110</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0037</span><b style="flex-shrink:0">109</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0010</span><b style="flex-shrink:0">66</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap"></td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0070</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">774</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0006</span><b style="flex-shrink:0">80</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0001</span><b style="flex-shrink:0">51</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0003</span><b style="flex-shrink:0">40</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0020</td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0099</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">652</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0037</span><b style="flex-shrink:0">109</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0042</span><b style="flex-shrink:0">52</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0043</span><b style="flex-shrink:0">35</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0099</td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0023</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">448</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0037</span><b style="flex-shrink:0">448</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0044</span><b style="flex-shrink:0">0</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0045</span><b style="flex-shrink:0">0</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0099</td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0073</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">445</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0037</span><b style="flex-shrink:0">192</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0004</span><b style="flex-shrink:0">138</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0002</span><b style="flex-shrink:0">94</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0099</td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0070</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">393</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0001</span><b style="flex-shrink:0">182</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0041</span><b style="flex-shrink:0">48</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0039</span><b style="flex-shrink:0">17</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap"></td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0040</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">311</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0037</span><b style="flex-shrink:0">63</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0002</span><b style="flex-shrink:0">48</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0007</span><b style="flex-shrink:0">40</b></div></div></td></tr><tr><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0099</td><td style="text-align:center;color:var(--accent);padding:0 4px">→</td><td style="font-family:'Space Grotesk',sans-serif;color:var(--muted);font-size:.8rem;white-space:nowrap">0074</td><td style="text-align:right;font-weight:700;font-size:.9rem;padding-right:12px">249</td><td style="font-size:.72rem;min-width:380px"><div style="display:grid;grid-template-columns:repeat(3,160px);gap:3px"><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0037</span><b style="flex-shrink:0">109</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0005</span><b style="flex-shrink:0">36</b></div><div style="background:var(--accent-d);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.62rem;display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">MODEL 0007</span><b style="flex-shrink:0">23</b></div></div></td></tr></tbody>
+  </table>
+</div>
+
+<div class="card">
+  <div class="chead"><span class="ctitle">Top Disposition Changes</span>
+    <span class="ctag">ESN-level · same device</span></div>
+  <table class="tbl">
+    <thead><tr>
+      <th>From</th><th style="text-align:center;padding:0 4px"></th><th>To</th>
+      <th style="min-width:120px"></th>
+      <th style="text-align:right">Units</th>
+    </tr></thead>
+    <tbody><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">CLNR</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">D2C - M Grade</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:100%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">884</td></tr><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">D2C - ABC</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">NEW</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:29%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">259</td></tr><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">REPAIR DISPOSITION</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">OOW OEM REPAIR - CORE</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:8%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">74</td></tr><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">BID SALE - ABC</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">OOW OEM REPAIR - CORE</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:6%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">58</td></tr><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">CLNR</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">NEW</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:6%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">58</td></tr><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">BID SALE - D</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">OOW OEM REPAIR - CORE</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:1%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">11</td></tr><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">BID SALE - ABC</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">HARVEST or SHRED</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:0%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">4</td></tr><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">BID SALE - D</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">HARVEST or SHRED</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:0%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">2</td></tr><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">D2C - M Grade</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">NEW</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:0%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">2</td></tr><tr><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">CI FAIL</td><td style="text-align:center;color:var(--warn);padding:0 4px">→</td><td style="font-size:.78rem;color:var(--muted);white-space:nowrap">OOW OEM REPAIR - CORE</td><td style="padding:6px 16px 6px 8px;min-width:120px"><div style="background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:3px;height:6px"><div style="background:var(--warn);border-radius:3px;height:6px;width:0%"></div></div></td><td style="text-align:right;font-weight:700;font-size:.9rem">1</td></tr></tbody>
+  </table>
+</div>
+<script>
+donut('chartStorageType_pb', ["ASRS_A", "ROBOT_A", "OTHER_LOC", "SCRAP", "MPS"], [76174, 13699, 10704, 1227, 946], ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c8)", "var(--c4)"]);
+donut('chartOEM_pb', ["KQQUD", "OTHER", "TTRNZS", "XYYPYYSOH", "TCDJD"], [56380, 21254, 19489, 4401, 1226], ["var(--c3)", "var(--c4)", "var(--c6)", "var(--c7)", "var(--c8)"]);
+donut('chartDeviceType_pb', ["PHONE", "5G UNITS", "WATCH", "TABLET", "PHONE_FOLD", "PHONE_FLIP", "OTHER", "ROUTER", "5GHOME", "HOTSPOT", "MODEM", "HUB", "LAPTOP"], [79756, 12526, 3160, 2725, 1953, 1510, 1047, 33, 15, 14, 7, 2, 2], ["var(--c1)", "var(--c6)", "var(--c2)", "var(--c7)", "var(--c3)", "var(--c4)", "var(--c5)", "var(--c8)", "#8a7a5a", "#6d8aa8", "#a07fa0", "#7aa38a"]);
+
+</script>
+</div>
+</main>
+<footer style="text-align:center;padding:32px 24px 24px;border-top:1px solid var(--border);font-size:.72rem;color:var(--muted);opacity:.7;margin-top:40px;">  SAP Inventory - 3PL Device total (ASRS + Manual) &nbsp;·&nbsp; Verizon Reverse Ops &nbsp;·&nbsp; 2026-12-17 17:13 &nbsp;·&nbsp; 211,596 3PL A · 102,750 3PL B</footer>
+<script>
+const DATA_PA = {"generated_at": "2026-12-17 17:13", "csv_date": "Nov 17", "total": 211596, "rowa_total": 195287, "manual_total": 14905, "avg_aging": 122.0, "pct_over90": 30.7, "pct_over365": 11.1, "oem_counts": {"KQQUD": 132583, "TTRNZS": 52330, "OTHER": 13755, "XYYPYYSOH": 10112, "TCDJD": 2815}, "model_class_counts": {"PHONE": 175002, "WATCH": 11882, "TABLET": 8629, "PHONE_FLIP": 6451, "PHONE_FOLD": 4351, "5GHOME": 2208, "HOTSPOT": 2006, "OTHER": 610, "LAPTOP": 166, "MODEM": 106, "HUB": 94, "AIRCARD": 81, "ROUTER": 12}, "grade_counts": {"A": 89939, "D": 40747, "C": 34777, "N/A": 32775, "B": 11519, "E": 1708, "X": 130, "N": 1, "DIFFERENTBACK": 0}, "loc_type_counts": {"ASRS_STORAGE": 147979, "MANUAL_ASRS": 47308, "MANUAL_STORAGE": 14905, "ONGOING PROCESS": 904, "OTHER": 345, "IN_HOUSE": 135, "PASS THROUGH": 21}, "store_loc_counts": {"0099": 89405, "0070": 32079, "0040": 30321, "0001": 21972, "0023": 10616, "Unknown": 9384, "0073": 4656, "0075": 3310, "0097": 2501, "0074": 2048, "0022": 1676, "0020": 1015}, "disp_counts": {"REPAIR DISPOSITION": 39550, "CLNR": 38932, "BID SALE - ABC": 27866, "NEW": 25235, "BID SALE - D": 13176, "SHRED": 12238, "D2C - ABC": 9301, "OOW OEM REPAIR - CORE": 9032, "CI FAIL": 8315, "OTHER": 6249, "HARVEST": 3904, "Unknown": 3404, "BUFF & POLISH": 3366, "D2C - M Grade": 2411, "PURCHASE": 1885, "Other": 6733}, "disp_avg_age": {"REPAIR DISPOSITION": 195.3, "CLNR": 103.5, "BID SALE - ABC": 112.5, "NEW": 115.1, "BID SALE - D": 105.3, "SHRED": 20.8, "D2C - ABC": 49.8, "OOW OEM REPAIR - CORE": 72.2, "CI FAIL": 163.8, "OTHER": 124.4, "HARVEST": 85.6, "Unknown": 102.4, "BUFF & POLISH": 37.4, "D2C - M Grade": 57.0, "PURCHASE": 381.4, "Other": 216.4}, "age_bucket_counts": {"<30": 97196, "30-60": 30505, "61-90": 18947, "91-180": 20617, "181-365": 20883, "365+": 23449}, "disp_age_matrix": {"REPAIR DISPOSITION": {"<30": 12788, "30-60": 4337, "61-90": 3035, "91-180": 5143, "181-365": 6097, "365+": 8151}, "CLNR": {"<30": 13854, "30-60": 7846, "61-90": 5548, "91-180": 5894, "181-365": 3093, "365+": 2697}, "BID SALE - ABC": {"<30": 16550, "30-60": 2461, "61-90": 1045, "91-180": 1685, "181-365": 2887, "365+": 3237}, "NEW": {"<30": 13009, "30-60": 4447, "61-90": 1734, "91-180": 1138, "181-365": 2128, "365+": 2778}, "BID SALE - D": {"<30": 9034, "30-60": 564, "61-90": 405, "91-180": 675, "181-365": 932, "365+": 1566}, "SHRED": {"<30": 10419, "30-60": 1007, "61-90": 590, "91-180": 77, "181-365": 145, "365+": 1}, "D2C - ABC": {"<30": 5512, "30-60": 2228, "61-90": 478, "91-180": 578, "181-365": 300, "365+": 207}, "OOW OEM REPAIR - CORE": {"<30": 3409, "30-60": 2353, "61-90": 1884, "91-180": 890, "181-365": 197, "365+": 298}, "CI FAIL": {"<30": 2124, "30-60": 1126, "61-90": 954, "91-180": 1572, "181-365": 1427, "365+": 1111}, "OTHER": {"<30": 1485, "30-60": 1068, "61-90": 1334, "91-180": 1025, "181-365": 973, "365+": 365}, "HARVEST": {"<30": 2392, "30-60": 366, "61-90": 228, "91-180": 248, "181-365": 433, "365+": 238}, "Unknown": {"<30": 1547, "30-60": 379, "61-90": 207, "91-180": 691, "181-365": 427, "365+": 152}, "BUFF & POLISH": {"<30": 2787, "30-60": 180, "61-90": 93, "91-180": 79, "181-365": 143, "365+": 84}, "D2C - M Grade": {"<30": 561, "30-60": 922, "61-90": 703, "91-180": 140, "181-365": 80, "365+": 5}, "PURCHASE": {"<30": 50, "30-60": 5, "61-90": 173, "91-180": 62, "181-365": 586, "365+": 1008}, "Other": {"<30": 1676, "30-60": 1217, "61-90": 536, "91-180": 720, "181-365": 1034, "365+": 1550}}, "loc_age_matrix": {"0099": {"<30": 31216, "30-60": 14103, "61-90": 9756, "91-180": 12718, "181-365": 12275, "365+": 9336}, "0070": {"<30": 23669, "30-60": 2673, "61-90": 968, "91-180": 1328, "181-365": 1429, "365+": 2013}, "0040": {"<30": 13338, "30-60": 5538, "61-90": 4234, "91-180": 2774, "181-365": 1913, "365+": 2525}, "0001": {"<30": 12896, "30-60": 4033, "61-90": 1399, "91-180": 1089, "181-365": 1303, "365+": 1252}, "0023": {"<30": 8419, "30-60": 803, "61-90": 609, "91-180": 393, "181-365": 363, "365+": 29}, "Unknown": {"<30": 417, "30-60": 256, "61-90": 230, "91-180": 676, "181-365": 2090, "365+": 5715}, "0073": {"<30": 1665, "30-60": 823, "61-90": 741, "91-180": 379, "181-365": 249, "365+": 801}, "0075": {"<30": 2250, "30-60": 1055, "61-90": 0, "91-180": 1, "181-365": 3, "365+": 1}, "0097": {"<30": 1216, "30-60": 264, "61-90": 112, "91-180": 364, "181-365": 193, "365+": 352}, "0074": {"<30": 745, "30-60": 575, "61-90": 519, "91-180": 119, "181-365": 89, "365+": 1}, "0022": {"<30": 63, "30-60": 63, "61-90": 98, "91-180": 189, "181-365": 395, "365+": 868}, "0020": {"<30": 318, "30-60": 124, "61-90": 169, "91-180": 154, "181-365": 120, "365+": 130}}, "oem_age_matrix": {"KQQUD": {"<30": 68680, "30-60": 19517, "61-90": 11687, "91-180": 11054, "181-365": 10329, "365+": 11317}, "TTRNZS": {"<30": 19065, "30-60": 7426, "61-90": 5233, "91-180": 6545, "181-365": 6996, "365+": 7066}, "OTHER": {"<30": 5018, "30-60": 1187, "61-90": 797, "91-180": 1517, "181-365": 1983, "365+": 3254}, "XYYPYYSOH": {"<30": 3436, "30-60": 1870, "61-90": 1018, "91-180": 1202, "181-365": 1252, "365+": 1334}, "TCDJD": {"<30": 998, "30-60": 505, "61-90": 212, "91-180": 299, "181-365": 323, "365+": 478}}, "top_old_skus": [{"article": "SKU-00001", "model": "MODEL 0021", "count": 353, "avg_age": 542.0}, {"article": "SKU-00002", "model": "MODEL 0022", "count": 278, "avg_age": 643.0}, {"article": "SKU-00003", "model": "MODEL 0017", "count": 208, "avg_age": 413.0}, {"article": "SKU-00004", "model": "MODEL 0003", "count": 176, "avg_age": 634.0}, {"article": "SKU-00005", "model": "MODEL 0017", "count": 173, "avg_age": 422.0}, {"article": "SKU-00006", "model": "MODEL 0005", "count": 160, "avg_age": 582.0}, {"article": "SKU-00007", "model": "MODEL 0023", "count": 154, "avg_age": 464.0}, {"article": "SKU-00008", "model": "MODEL 0024", "count": 144, "avg_age": 549.0}, {"article": "SKU-00009", "model": "MODEL 0025", "count": 140, "avg_age": 751.0}, {"article": "SKU-00010", "model": "MODEL 0023", "count": 137, "avg_age": 464.0}, {"article": "SKU-00011", "model": "MODEL 0008", "count": 133, "avg_age": 600.0}, {"article": "SKU-00012", "model": "MODEL 0008", "count": 129, "avg_age": 606.0}, {"article": "SKU-00013", "model": "MODEL 0026", "count": 117, "avg_age": 651.0}, {"article": "SKU-00014", "model": "MODEL 0027", "count": 107, "avg_age": 714.0}, {"article": "SKU-00015", "model": "MODEL 0028", "count": 106, "avg_age": 686.0}, {"article": "SKU-00016", "model": "MODEL 0029", "count": 105, "avg_age": 492.0}, {"article": "SKU-00017", "model": "MODEL 0030", "count": 103, "avg_age": 631.0}, {"article": "SKU-00018", "model": "MODEL 0001", "count": 101, "avg_age": 572.0}, {"article": "SKU-00019", "model": "MODEL 0031", "count": 100, "avg_age": 734.0}, {"article": "SKU-00020", "model": "MODEL 0015", "count": 99, "avg_age": 610.0}], "top_models": [{"model": "MODEL 0001", "count": 9761, "avg_age": 56.6}, {"model": "MODEL 0002", "count": 8041, "avg_age": 37.3}, {"model": "MODEL 0003", "count": 7742, "avg_age": 78.2}, {"model": "MODEL 0004", "count": 7696, "avg_age": 50.3}, {"model": "MODEL 0005", "count": 7267, "avg_age": 107.2}, {"model": "MODEL 0006", "count": 6992, "avg_age": 51.9}, {"model": "MODEL 0007", "count": 6831, "avg_age": 47.6}, {"model": "MODEL 0008", "count": 6755, "avg_age": 106.6}, {"model": "MODEL 0009", "count": 6520, "avg_age": 58.3}, {"model": "MODEL 0010", "count": 6330, "avg_age": 70.1}, {"model": "MODEL 0011", "count": 5977, "avg_age": 54.0}, {"model": "MODEL 0012", "count": 3602, "avg_age": 93.6}, {"model": "MODEL 0013", "count": 3349, "avg_age": 137.0}, {"model": "MODEL 0014", "count": 3000, "avg_age": 116.2}, {"model": "MODEL 0015", "count": 2768, "avg_age": 225.2}, {"model": "MODEL 0016", "count": 2724, "avg_age": 177.2}, {"model": "MODEL 0017", "count": 2717, "avg_age": 134.3}, {"model": "MODEL 0018", "count": 2617, "avg_age": 95.0}, {"model": "MODEL 0019", "count": 2570, "avg_age": 164.7}, {"model": "MODEL 0020", "count": 2506, "avg_age": 54.7}]};
+const DATA_PB = {"generated_at": "2026-12-17 17:13", "csv_date": "Nov 17", "total": 102750, "rowa_total": 0, "manual_total": 14645, "avg_aging": 208.5, "pct_over90": 44.9, "pct_over365": 23.9, "oem_counts": {"KQQUD": 56380, "OTHER": 21254, "TTRNZS": 19489, "XYYPYYSOH": 4401, "TCDJD": 1226}, "model_class_counts": {"PHONE": 79756, "5G UNITS": 12526, "WATCH": 3160, "TABLET": 2725, "PHONE_FOLD": 1953, "PHONE_FLIP": 1510, "OTHER": 1047, "ROUTER": 33, "5GHOME": 15, "HOTSPOT": 14, "MODEM": 7, "HUB": 2, "LAPTOP": 2}, "grade_counts": {"N/A": 102750}, "loc_type_counts": {"ASRS_A": 76174, "ROBOT_A": 13699, "OTHER_LOC": 10704, "SCRAP": 1227, "MPS": 946}, "store_loc_counts": {"0099": 40079, "0040": 15694, "0070": 12642, "Unknown": 10406, "0023": 8474, "0001": 5513, "0098": 4981, "0020": 1139, "0074": 816, "0022": 785, "0073": 624, "0075": 458}, "disp_counts": {"BID SALE - ABC": 17948, "REPAIR DISPOSITION": 17760, "CLNR": 12392, "SHRED": 11456, "OOW OEM REPAIR - CORE": 7625, "BID SALE - D": 7138, "D2C - ABC": 6293, "NEW": 5700, "CI FAIL": 5031, "BUFF & POLISH": 2554, "OTHER": 1860, "BID SALE - E": 1184, "D2C - M Grade": 1083, "FORWARD UNDELIVERABLE": 837, "BID SALE - S": 777, "Other": 3112}, "disp_avg_age": {"BID SALE - ABC": 213.9, "REPAIR DISPOSITION": 209.4, "CLNR": 270.2, "SHRED": 116.6, "OOW OEM REPAIR - CORE": 76.9, "BID SALE - D": 236.9, "D2C - ABC": 106.9, "NEW": 261.5, "CI FAIL": 335.3, "BUFF & POLISH": 92.4, "OTHER": 379.6, "BID SALE - E": 235.0, "D2C - M Grade": 181.5, "FORWARD UNDELIVERABLE": 295.9, "BID SALE - S": 169.2, "Other": 404.0}, "age_bucket_counts": {"<30": 31197, "30-60": 15930, "61-90": 9536, "91-180": 10947, "181-365": 10585, "365+": 24554}, "disp_age_matrix": {"BID SALE - ABC": {"<30": 7890, "30-60": 1644, "61-90": 1157, "91-180": 1130, "181-365": 1608, "365+": 4518}, "REPAIR DISPOSITION": {"<30": 3887, "30-60": 4103, "61-90": 1055, "91-180": 2509, "181-365": 2314, "365+": 3891}, "CLNR": {"<30": 2034, "30-60": 1831, "61-90": 1518, "91-180": 1070, "181-365": 1349, "365+": 4589}, "SHRED": {"<30": 4474, "30-60": 2098, "61-90": 1124, "91-180": 1604, "181-365": 1170, "365+": 985}, "OOW OEM REPAIR - CORE": {"<30": 3627, "30-60": 1366, "61-90": 1379, "91-180": 623, "181-365": 264, "365+": 366}, "BID SALE - D": {"<30": 2913, "30-60": 510, "61-90": 777, "91-180": 374, "181-365": 547, "365+": 2016}, "D2C - ABC": {"<30": 1832, "30-60": 1905, "61-90": 718, "91-180": 981, "181-365": 470, "365+": 387}, "NEW": {"<30": 815, "30-60": 535, "61-90": 656, "91-180": 1085, "181-365": 513, "365+": 2098}, "CI FAIL": {"<30": 965, "30-60": 578, "61-90": 255, "91-180": 343, "181-365": 695, "365+": 2195}, "BUFF & POLISH": {"<30": 1760, "30-60": 360, "61-90": 100, "91-180": 18, "181-365": 45, "365+": 270}, "OTHER": {"<30": 69, "30-60": 65, "61-90": 80, "91-180": 211, "181-365": 441, "365+": 994}, "BID SALE - E": {"<30": 337, "30-60": 150, "61-90": 120, "91-180": 103, "181-365": 156, "365+": 319}, "D2C - M Grade": {"<30": 75, "30-60": 117, "61-90": 186, "91-180": 215, "181-365": 446, "365+": 43}, "FORWARD UNDELIVERABLE": {"<30": 130, "30-60": 36, "61-90": 11, "91-180": 72, "181-365": 286, "365+": 303}, "BID SALE - S": {"<30": 87, "30-60": 178, "61-90": 79, "91-180": 195, "181-365": 161, "365+": 77}, "Other": {"<30": 302, "30-60": 454, "61-90": 321, "91-180": 413, "181-365": 120, "365+": 1502}}, "loc_age_matrix": {"0099": {"<30": 8851, "30-60": 5623, "61-90": 3303, "91-180": 4855, "181-365": 5423, "365+": 12023}, "0040": {"<30": 6583, "30-60": 2635, "61-90": 1958, "91-180": 1478, "181-365": 1280, "365+": 1760}, "0070": {"<30": 7305, "30-60": 1181, "61-90": 519, "91-180": 768, "181-365": 1117, "365+": 1752}, "Unknown": {"<30": 2733, "30-60": 2238, "61-90": 77, "91-180": 440, "181-365": 439, "365+": 4479}, "0023": {"<30": 1892, "30-60": 2053, "61-90": 789, "91-180": 1237, "181-365": 1351, "365+": 1152}, "0001": {"<30": 1041, "30-60": 502, "61-90": 634, "91-180": 1052, "181-365": 431, "365+": 1853}, "0098": {"<30": 1786, "30-60": 1087, "61-90": 1639, "91-180": 344, "181-365": 54, "365+": 70}, "0020": {"<30": 164, "30-60": 108, "61-90": 133, "91-180": 112, "181-365": 90, "365+": 533}, "0074": {"<30": 178, "30-60": 170, "61-90": 151, "91-180": 263, "181-365": 41, "365+": 14}, "0022": {"<30": 114, "30-60": 76, "61-90": 64, "91-180": 50, "181-365": 53, "365+": 427}, "0073": {"<30": 139, "30-60": 68, "61-90": 52, "91-180": 71, "181-365": 237, "365+": 56}, "0075": {"<30": 2, "30-60": 126, "61-90": 179, "91-180": 148, "181-365": 1, "365+": 3}}, "oem_age_matrix": {"KQQUD": {"<30": 20868, "30-60": 8287, "61-90": 6690, "91-180": 5998, "181-365": 5395, "365+": 9142}, "OTHER": {"<30": 5487, "30-60": 4043, "61-90": 315, "91-180": 2341, "181-365": 1688, "365+": 7379}, "TTRNZS": {"<30": 3861, "30-60": 2591, "61-90": 2158, "91-180": 2083, "181-365": 2798, "365+": 5998}, "XYYPYYSOH": {"<30": 783, "30-60": 841, "61-90": 329, "91-180": 472, "181-365": 608, "365+": 1369}, "TCDJD": {"<30": 198, "30-60": 168, "61-90": 43, "91-180": 52, "181-365": 97, "365+": 667}}, "top_old_skus": [{"article": "SKU-00021", "model": "MODEL 0037", "count": 1667, "avg_age": 513.0}, {"article": "SKU-00022", "model": "MODEL 0037", "count": 509, "avg_age": 471.0}, {"article": "SKU-00023", "model": "MODEL 0037", "count": 508, "avg_age": 462.0}, {"article": "SKU-00024", "model": "MODEL 0037", "count": 499, "avg_age": 436.0}, {"article": "SKU-00025", "model": "MODEL 0037", "count": 468, "avg_age": 463.0}, {"article": "SKU-00026", "model": "MODEL 0037", "count": 241, "avg_age": 502.0}, {"article": "SKU-00027", "model": "MODEL 0037", "count": 232, "avg_age": 501.0}, {"article": "SKU-00028", "model": "MODEL 0037", "count": 230, "avg_age": 446.0}, {"article": "SKU-00029", "model": "MODEL 0037", "count": 212, "avg_age": 458.0}, {"article": "SKU-00030", "model": "MODEL 0006", "count": 188, "avg_age": 403.0}, {"article": "SKU-00031", "model": "MODEL 0037", "count": 171, "avg_age": 669.0}, {"article": "SKU-00032", "model": "MODEL 0037", "count": 154, "avg_age": 572.0}, {"article": "SKU-00012", "model": "MODEL 0037", "count": 151, "avg_age": 715.0}, {"article": "SKU-00033", "model": "MODEL 0037", "count": 144, "avg_age": 746.0}, {"article": "SKU-00034", "model": "MODEL 0037", "count": 133, "avg_age": 835.0}, {"article": "SKU-00011", "model": "MODEL 0037", "count": 131, "avg_age": 633.0}, {"article": "SKU-00035", "model": "MODEL 0037", "count": 118, "avg_age": 543.0}, {"article": "SKU-00036", "model": "MODEL 0037", "count": 116, "avg_age": 684.0}, {"article": "SKU-00037", "model": "MODEL 0037", "count": 115, "avg_age": 637.0}, {"article": "SKU-00038", "model": "MODEL 0037", "count": 114, "avg_age": 678.0}], "top_models": [{"model": "MODEL 0037", "count": 44083, "avg_age": 223.4}, {"model": "MODEL 0007", "count": 5697, "avg_age": 35.0}, {"model": "MODEL 0006", "count": 3024, "avg_age": 136.7}, {"model": "MODEL 0001", "count": 2916, "avg_age": 78.1}, {"model": "MODEL 0002", "count": 2429, "avg_age": 73.3}, {"model": "MODEL 0010", "count": 2311, "avg_age": 52.4}, {"model": "MODEL 0011", "count": 2278, "avg_age": 91.0}, {"model": "MODEL 0008", "count": 2104, "avg_age": 315.0}, {"model": "MODEL 0003", "count": 1721, "avg_age": 132.3}, {"model": "MODEL 0005", "count": 1622, "avg_age": 57.7}, {"model": "MODEL 0016", "count": 1619, "avg_age": 401.8}, {"model": "MODEL 0013", "count": 1505, "avg_age": 161.0}, {"model": "MODEL 0038", "count": 1182, "avg_age": 100.5}, {"model": "MODEL 0014", "count": 1160, "avg_age": 140.9}, {"model": "MODEL 0015", "count": 1128, "avg_age": 267.5}, {"model": "MODEL 0009", "count": 1111, "avg_age": 100.1}, {"model": "MODEL 0004", "count": 953, "avg_age": 105.2}, {"model": "MODEL 0039", "count": 908, "avg_age": 377.6}, {"model": "MODEL 0040", "count": 882, "avg_age": 234.2}, {"model": "MODEL 0041", "count": 824, "avg_age": 160.7}]};
+
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  Chart.defaults.animation.duration=650;
+  function triggerAnim(el){el.classList.remove('anim-pre');el.classList.add('anim-in');}
+  const cardIO=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){if(e.target._armed)triggerAnim(e.target);}else{e.target._armed=true;e.target.classList.remove('anim-in');e.target.classList.add('anim-pre');}
+  }),{threshold:0.12});
+  const chartIO=new IntersectionObserver(es=>es.forEach(e=>{
+    const ch=e.target._chart;if(!ch)return;
+    if(e.isIntersecting){if(ch._armed){ch.reset();ch.update();}}else{ch._armed=true;}
+  }),{threshold:0.2});
+  window.addEventListener('load',()=>{
+    document.querySelectorAll('.card,.kpi').forEach(el=>{el.classList.add('anim-in');cardIO.observe(el);});
+    LIVE_CHARTS.forEach(ch=>{ch.canvas._chart=ch;chartIO.observe(ch.canvas);});
+  });
+})();
+
+Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+Chart.defaults.font.size = 13;
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const wasDark = html.dataset.theme !== 'light';
+  html.dataset.theme = wasDark ? 'light' : 'dark';
+  document.querySelector('.theme-btn').textContent = wasDark ? '☀️' : '🌙';
+  localStorage.setItem('theme', html.dataset.theme);
+  retheme();
+}
+(function applyStoredTheme() {
+  const t = localStorage.getItem('theme');
+  if (t) { document.documentElement.dataset.theme = t; document.querySelector('.theme-btn').textContent = t === 'light' ? '☀️' : '🌙'; }
+})();
+
+function switchTab(site) {
+  document.querySelectorAll('.tab-content').forEach(d => d.style.display = 'none');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const panel = document.getElementById('tab-' + site);
+  panel.style.display = '';
+  event.currentTarget.classList.add('active');
+  localStorage.setItem('sap-inv-tab', site);
+  panel.animate(
+    [{opacity:0, transform:'translateY(8px)'}, {opacity:1, transform:'translateY(0)'}],
+    {duration:260, easing:'ease', fill:'forwards'}
+  );
+  setTimeout(() => {
+    if (typeof Chart !== 'undefined') {
+      Object.values(Chart.instances).forEach(c => {
+        if (panel.contains(c.canvas)) { c.reset(); c.update(); }
+      });
+    }
+  }, 50);
+}
+(function initTabs() {
+  const saved = localStorage.getItem('sap-inv-tab') || 'pa';
+  document.querySelectorAll('.tab-content').forEach(d => {
+    if (d.id !== 'tab-' + saved) d.style.display = 'none';
+  });
+  const activeBtn = document.querySelector('.tab-btn[data-site="' + saved + '"]');
+  if (activeBtn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    activeBtn.classList.add('active');
+  }
+})();
+
+</script>
+</body>
+</html>

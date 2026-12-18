@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3PL A Outbound Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--bd:#30363d;
+  --tx:#e6edf3;--mu:#8b949e;
+  --blue:#58a6ff;--green:#3fb950;--yellow:#d29922;--red:#f85149;
+  --purple:#a371f7;--orange:#f0883e;--teal:#39c5cf;
+}
+html[data-theme="light"]{
+  --bg:#f6f8fa;--bg2:#ffffff;--bg3:#eaeef2;--bd:#d0d7de;
+  --tx:#24292f;--mu:#57606a;
+  --blue:#0969da;--green:#1a7f37;--yellow:#7d4e00;--red:#cf222e;
+  --purple:#8250df;--orange:#bc4c00;--teal:#0568aa;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:'Inter',sans-serif;font-size:13px;line-height:1.5}
+
+.hdr{background:var(--bg2);
+      padding:14px 28px;display:flex;align-items:center;flex-wrap:wrap;
+      gap:8px 14px;border-bottom:1px solid var(--bd)}
+.hdr-left .sub{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:1.1px;margin-bottom:2px}
+.hdr-left h1{font-size:17px;font-weight:700;letter-spacing:.3px}
+.hdr-right{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-left:auto}
+.hdr-badge{background:var(--bg3);border:1px solid var(--bd);color:var(--mu);padding:3px 10px;border-radius:20px;font-size:11px;white-space:nowrap}
+.hdr-btn{background:var(--bg3);border:1px solid var(--bd);color:var(--tx);padding:5px 14px;border-radius:20px;
+          font-size:11px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s;cursor:pointer}
+.hdr-btn:hover{background:var(--bd);color:var(--tx)}
+
+.wrap{max-width:1440px;margin:0 auto;padding:0 40px 40px}
+
+.sec{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:1.2px;
+      font-weight:700;margin:22px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--bd);
+      display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:8px;padding:16px 18px;margin-bottom:0}
+.chead{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-bottom:12px}
+.ctitle{font-size:12px;font-weight:600;color:var(--tx)}
+.ctag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;letter-spacing:.3px;white-space:nowrap}
+.ctag-blue  {background:#58a6ff18;color:var(--blue);border:1px solid #58a6ff33}
+.ctag-green {background:#3fb95018;color:var(--green);border:1px solid #3fb95033}
+.ctag-red   {background:#f8514918;color:var(--red);border:1px solid #f8514933}
+.ctag-yellow{background:#d2992218;color:var(--yellow);border:1px solid #d2992233}
+.ctag-purple{background:#a371f718;color:var(--purple);border:1px solid #a371f733}
+.ctag-teal  {background:#39c5cf18;color:var(--teal);border:1px solid #39c5cf33}
+.ctag-gray  {background:#8b949e18;color:var(--mu);border:1px solid #8b949e33}
+.ctag-orange{background:#f0883e18;color:var(--orange);border:1px solid #f0883e33}
+.cnote{margin-top:10px;font-size:11px;color:var(--mu);background:var(--bg3);
+        border-left:3px solid var(--bd);padding:7px 10px;border-radius:0 5px 5px 0;line-height:1.6}
+.cnote b{color:var(--tx)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.ch-vol-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+@media(max-width:1100px){.ch-vol-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.ch-vol-grid{grid-template-columns:1fr}}
+
+.ch-h260{position:relative;height:260px}
+.ch-h300{position:relative;height:300px}
+.ch-h320{position:relative;height:320px}
+.ch-h200{position:relative;height:200px}
+
+/* Channel snapshot cards */
+.ch-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.ch-cards-6{grid-template-columns:repeat(6,1fr)}
+.ch-card{background:var(--bg2);border:1px solid var(--bd);border-radius:8px;
+          border-top:3px solid var(--ch-col,var(--blue));padding:14px 16px}
+.ch-name{font-size:12px;font-weight:700;color:var(--ch-col,var(--tx));
+          text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px}
+.ch-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ch-val{font-size:20px;font-weight:700;line-height:1.1;color:var(--tx)}
+.ch-lbl{font-size:10px;color:var(--mu);margin-top:2px;line-height:1.2}
+.ch-sla-green{color:var(--green)!important}
+.ch-sla-yellow{color:var(--yellow)!important}
+.ch-sla-red{color:var(--red)!important}
+.ch-sla-gray{color:var(--mu)!important}
+
+/* Toggle buttons */
+.toggle-group{display:inline-flex;background:var(--bg3);border:1px solid var(--bd);
+               border-radius:6px;padding:2px;gap:2px;flex-shrink:0}
+.tgl-btn{background:transparent;border:none;color:var(--mu);padding:4px 12px;
+          border-radius:4px;font-size:10px;font-weight:600;letter-spacing:.3px;
+          cursor:pointer;transition:all .15s;text-transform:uppercase}
+.tgl-btn:hover{color:var(--tx)}
+.tgl-btn.active{background:var(--blue);color:#fff}
+
+/* Morning Briefing */
+.brief-wrap{background:var(--bg2);border:1px solid var(--bd);border-radius:8px;
+             padding:16px 22px;margin-bottom:14px}
+.today-split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;align-items:stretch}
+.today-left{min-width:0;display:flex;flex-direction:column}
+.today-right{min-width:0;display:flex;flex-direction:column}
+.today-left>.brief-wrap{flex:1;margin-bottom:0}
+.today-right>.card{flex:1}
+.brief-entry{padding:8px 0;border-bottom:1px solid #30363d22}
+.brief-entry:last-child{border-bottom:none}
+.brief-line{font-size:14px;font-weight:600;margin-bottom:4px}
+.brief-date{color:var(--mu);font-weight:700}
+.brief-stat{color:var(--tx)}
+.brief-done{color:var(--green)}
+.brief-empty{color:var(--mu);font-size:12px}
+.brief-blockers{margin-top:5px;display:flex;flex-direction:column;gap:3px;padding-left:8px}
+.brief-blabel{font-size:11px;color:var(--mu);font-weight:600;margin-right:4px}
+.brief-blocker{font-size:12px;color:var(--tx);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.brief-meaning{color:var(--mu);font-size:11px}
+.brief-blue{border-left:2px solid var(--blue);padding-left:6px}
+.brief-red{border-left:2px solid var(--red);padding-left:6px}
+.brief-gray{border-left:2px solid var(--mu);padding-left:6px}
+
+/* Badges */
+.bs{padding:2px 7px;border-radius:10px;font-size:10px;font-weight:600;letter-spacing:.3px;
+     display:inline-block;white-space:nowrap}
+.bs-green     {background:#3fb95022;color:var(--green);border:1px solid #3fb95044}
+.bs-yellow    {background:#d2992222;color:var(--yellow);border:1px solid #d2992244}
+.bs-red       {background:#f8514922;color:var(--red);border:1px solid #f8514944}
+.bs-blue      {background:#58a6ff22;color:var(--blue);border:1px solid #58a6ff44}
+.bs-blue-light{background:#58a6ff15;color:var(--blue);border:1px solid #58a6ff33}
+.bs-gray      {background:#8b949e22;color:var(--mu);border:1px solid #8b949e44}
+.bs-purple    {background:#a371f722;color:var(--purple);border:1px solid #a371f744}
+
+/* Tables */
+table.dataTable{width:100%!important;border-collapse:collapse}
+table.dataTable thead th{background:var(--bg3)!important;color:var(--mu)!important;
+  font-size:10px!important;text-transform:uppercase;letter-spacing:.5px;font-weight:600;
+  border:none!important;padding:8px 10px!important;white-space:nowrap}
+table.dataTable tbody tr{background:var(--bg2)!important}
+table.dataTable tbody tr:hover{background:var(--bg3)!important}
+table.dataTable tbody td{color:var(--tx);border-top:1px solid var(--bd)!important;
+  font-size:12px;padding:7px 10px!important;vertical-align:middle}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+code{font-size:11px;color:var(--teal);background:none}
+.dataTables_wrapper .dataTables_filter input{background:var(--bg3);border:1px solid var(--bd);
+  color:var(--tx);border-radius:5px;padding:4px 8px;font-size:12px}
+.dataTables_wrapper .dataTables_length select{background:var(--bg3);border:1px solid var(--bd);color:var(--tx)}
+.dataTables_wrapper .dataTables_info,.dataTables_wrapper .dataTables_paginate{color:var(--mu);font-size:11px}
+.page-link{background:var(--bg3)!important;border-color:var(--bd)!important;color:var(--tx)!important}
+.page-item.active .page-link{background:var(--blue)!important;border-color:var(--blue)!important}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+
+/* Active Alerts */
+.al-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;
+         padding:7px 12px;border-radius:6px;margin-bottom:6px;font-size:12px}
+.al-lbl{font-weight:700;white-space:nowrap;min-width:120px}
+.al-ch{background:var(--bg3);border:1px solid var(--bd);border-radius:10px;
+        padding:2px 9px;font-size:11px;white-space:nowrap}
+.al-red{background:#f8514912;border-left:3px solid var(--red)}
+.al-red .al-lbl{color:var(--red)}
+.al-blue{background:#58a6ff12;border-left:3px solid var(--blue)}
+.al-blue .al-lbl{color:var(--blue)}
+.al-gray{background:#8b949e12;border-left:3px solid var(--mu)}
+.al-gray .al-lbl{color:var(--mu)}
+
+/* SLA Heatmap */
+.heat-wrap{overflow-x:auto;padding-bottom:4px}
+.heat-tbl{border-collapse:collapse;width:100%;min-width:360px;font-size:11px}
+.heat-tbl thead th{background:var(--bg3);color:var(--mu);font-size:9px;
+  text-transform:uppercase;letter-spacing:.4px;padding:5px 6px;
+  white-space:nowrap;text-align:center;font-weight:600}
+.heat-ch-col{text-align:left!important;min-width:72px;font-weight:700;color:var(--tx);padding-left:8px!important}
+.heat-cell{text-align:center;padding:6px 4px;min-width:44px;border-radius:3px;font-weight:600}
+.heat-null{text-align:center;padding:6px 4px;color:var(--bd)}
+
+/* Aging Table */
+.aging-tbl{border-collapse:collapse;width:100%;font-size:11px}
+.aging-tbl th.num,.aging-tbl td.num{text-align:center}
+.aging-tbl thead th{background:var(--bg3);color:var(--mu);font-size:9px;
+  text-transform:uppercase;letter-spacing:.4px;padding:4px 6px;font-weight:600;white-space:nowrap}
+.aging-ch-col{text-align:left;min-width:72px;padding-left:6px!important}
+.aging-tbl tbody td{border-top:1px solid var(--bd);padding:4px 6px;vertical-align:middle}
+.aging-cell{border-radius:4px}
+.aging-zero{color:var(--bd)!important}
+.aging-total td{border-top:2px solid var(--bd)!important;color:var(--mu);font-size:12px}
+
+@media(max-width:1200px){.ch-cards{grid-template-columns:repeat(3,1fr)};.ch-cards-6{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.ch-cards{grid-template-columns:1fr 1fr};.ch-cards-6{grid-template-columns:1fr 1fr};.grid2{grid-template-columns:1fr};.today-split{grid-template-columns:1fr}}
+@media(max-width:480px){.ch-cards-6{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .wrap{padding:0 16px 32px}
+  .hdr{padding:10px 16px}
+  .hdr-left h1{font-size:14px}
+  .hdr-badge{display:none}
+  .hdr-right .hdr-btn,.hdr-right a.hdr-btn{display:inline-flex}
+  .ch-vol-grid{grid-template-columns:1fr!important}
+  .ch-cards{grid-template-columns:1fr 1fr}
+  .aging-tbl{font-size:10px}
+  .brief-tbl{font-size:11px}
+  .sec{font-size:9px}
+}
+@media(max-width:480px){
+  .ch-cards{grid-template-columns:1fr}
+  .wrap{padding:0 10px 24px}
+  .grid2{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+  .today-split,.grid2{grid-template-columns:minmax(0,1fr)}
+  .today-split>*,.grid2>*,.ch-cards>*,.ch-cards-6>*{min-width:0}
+  .aging-tbl{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+@media(max-width:600px){
+  .tgl-btn{min-height:36px;font-size:11px}
+  .tab-btn{min-height:36px}
+}
+@keyframes _fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.card{animation:_fadeUp .4s ease both}
+.tab-nav{display:flex;gap:0;border-bottom:2px solid var(--bd);margin-bottom:0;padding:0 40px}
+.tab-btn{background:none;border:none;color:var(--mu);padding:10px 20px;font-size:13px;font-weight:600;
+          cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .15s}
+.tab-btn:hover{color:var(--tx)}
+.tab-btn.active{color:var(--tx);border-bottom-color:var(--blue)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+@media(max-width:700px){.tab-nav{padding:0 14px}.tab-btn{padding:9px 12px;font-size:12px}}
+.demo-banner-x{background:linear-gradient(90deg,rgba(139,92,246,.18),rgba(109,40,217,.22));border-bottom:1px solid rgba(139,92,246,.35);padding:8px 24px;font:500 12px/1.4 Inter,system-ui,sans-serif;color:#c4b5fd;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;position:relative;z-index:300}.demo-banner-x a{color:#a78bfa;text-decoration:none;font-weight:600;border-bottom:1px solid rgba(167,139,250,.4)}</style>
+</head>
+<body>
+<div class="demo-banner-x"><span>Demo build - all names, SKUs, quantities and costs are synthetic.</span><a href="../../index.html" target="_top">&larr; Portfolio</a></div>
+
+<div class="hdr">
+  <a href="../../index.html" target="_top" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.5;color:inherit;text-decoration:none;padding:4px 10px;border:1px solid currentColor;border-radius:6px;transition:opacity .15s;flex-shrink:0;white-space:nowrap" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.5'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Hub</a>
+  <div class="hdr-left">
+    <h1>Reverse Outbound Dashboard</h1>
+  </div>
+  <div class="hdr-right">
+    <span class="hdr-badge" title="Synthetic source files">Files: 126</span>
+    <span class="hdr-badge">Generated: 2026-12-15 15:08</span>
+    <span class="hdr-badge" style="color:#f85149;background:#f8514918;border:1px solid #f8514933">
+      SLA: excl. weekends &amp; US holidays</span>
+    <span class='hdr-badge' style='color:#3fb950;background:#3fb95018;border:1px solid #3fb95033'>Live: 2026-12-15 14:00</span>
+    
+    <button class="hdr-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle light / dark mode">&#9728;</button>
+  </div>
+</div>
+
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('pa',this)">3PL A &middot; SITE 1</button>
+  <button class="tab-btn" onclick="switchTab('pb',this)">3PL B &middot; SITE 2</button>
+</div>
+
+<div id="tab-pa" class="tab-panel active">
+<div class="wrap">
+
+<!-- TODAY ─────────────────────────────────────────── -->
+<div class="sec">TODAY &mdash; VQRHEL PICK STATUS</div>
+<div class="today-split">
+  <div class="today-left">
+    <div class="brief-wrap"><div class="brief-entry"><div class="brief-line"><span class="brief-date">Dec 15:</span> <span class="brief-stat">11 orders &nbsp;&middot;&nbsp;<span style="color:var(--blue)">7.8k units left to pick</span></span></div></div><div class="brief-entry"><div class="brief-line"><span class="brief-date">Dec 14:</span> <span class="brief-stat">1 orders &nbsp;&middot;&nbsp;<span style="color:var(--blue)">238 units left to pick</span></span></div></div><div class="brief-entry"><div class="brief-line"><span class="brief-date">Dec 11:</span> <span class="brief-done">&#10003; All orders complete</span></div></div><div class="brief-entry"><div class="brief-line"><span class="brief-date">Dec 10:</span> <span class="brief-done">&#10003; All orders complete</span></div></div><div class="brief-entry"><div class="brief-line"><span class="brief-date">Dec 8:</span> <span class="brief-done">&#10003; All orders complete</span></div></div></div>
+  </div>
+  <div class="today-right">
+    <div class="card">
+      <div class="chead">
+        <span class="ctitle">Open Order Aging</span>
+        <span class="ctag ctag-green">0&ndash;1d</span>
+        <span class="ctag ctag-yellow">1&ndash;2d</span>
+        <span class="ctag ctag-orange">2&ndash;3d</span>
+        <span class="ctag ctag-red">3&ndash;4d</span>
+        <span class="ctag ctag-gray">4+d</span>
+      </div>
+      <table class="aging-tbl"><thead><tr><th class="aging-ch-col">Channel</th><th class="num" style="color:#3fb950">0–1 day</th><th class="num" style="color:#d29922">1–2 days</th><th class="num" style="color:#f0883e">2–3 days</th><th class="num" style="color:#f85149">3–4 days</th><th class="num" style="color:#ff7b7b">4+ days</th><th class="num">Total Open</th></tr></thead><tbody><tr><td class="aging-ch-col" style="color:#a371f7;font-weight:700">Vqrhel</td><td class="num aging-cell" style="background:#3fb95022;color:#3fb950">12</td><td class="num aging-cell" style="background:#d2992222;color:#d29922">1</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num" style="font-weight:600">13</td></tr><tr><td class="aging-ch-col" style="color:#58a6ff;font-weight:700">WQD</td><td class="num aging-cell" style="background:#3fb95022;color:#3fb950">150</td><td class="num aging-zero">—</td><td class="num aging-cell" style="background:#f0883e22;color:#f0883e">1</td><td class="num aging-zero">—</td><td class="num aging-cell" style="background:#f8514933;color:#ff7b7b">1</td><td class="num" style="font-weight:600">152</td></tr><tr><td class="aging-ch-col" style="color:#3fb950;font-weight:700">MZPLR</td><td class="num aging-cell" style="background:#3fb95022;color:#3fb950">146</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num" style="font-weight:600">146</td></tr><tr><td class="aging-ch-col" style="color:#f0883e;font-weight:700">RKTBLO</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num" style="font-weight:600">0</td></tr><tr><td class="aging-ch-col" style="color:#39c5cf;font-weight:700">JHVTEC</td><td class="num aging-cell" style="background:#3fb95022;color:#3fb950">146</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num" style="font-weight:600">146</td></tr><tr class="aging-total"><td class="aging-ch-col">Total</td><td class="num" style="color:#3fb950;font-weight:600">454</td><td class="num" style="color:#d29922;font-weight:600">1</td><td class="num" style="color:#f0883e;font-weight:600">1</td><td class="num" style="color:#f85149;font-weight:600">0</td><td class="num" style="color:#ff7b7b;font-weight:600">1</td><td class="num" style="font-weight:700">457</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ACTIVE ALERTS -->
+<div class="sec">ACTIVE ALERTS &mdash; ALL CHANNELS
+  <span class="bs bs-green ms-2">Clear</span>
+</div>
+<div class="card" style="margin-bottom:14px">
+  <div class="brief-empty" style="color:var(--green)">&#10003; No flagged orders in latest file.</div>
+</div>
+
+<!-- CHANNEL SNAPSHOT -->
+<div class="sec">CHANNEL SNAPSHOT &mdash; CURRENT STATUS</div>
+<div class="ch-cards">
+
+  <div class="ch-card" style="--ch-col:#a371f7">
+    <div class="ch-name">Vqrhel</div>
+    <div class="ch-row">
+      <div class="ch-stat">
+        <div class="ch-val">39</div>
+        <div class="ch-lbl">Open Orders</div>
+      </div>
+      <div class="ch-stat">
+        <div class="ch-val">37.0k</div>
+        <div class="ch-lbl">Open QTY</div>
+      </div>
+      <div class="ch-stat">
+        <div class="ch-val ch-sla-yellow">81.3%</div>
+        <div class="ch-lbl">48h SLA (this week)</div>
+      </div>
+      <div class="ch-stat">
+        <div class="ch-val">2.37d</div>
+        <div class="ch-lbl">Avg Velocity</div>
+      </div>
+    </div>
+  </div>
+  <div class="ch-card" style="--ch-col:#58a6ff">
+    <div class="ch-name">WQD</div>
+    <div class="ch-row">
+      <div class="ch-stat">
+        <div class="ch-val">152</div>
+        <div class="ch-lbl">Open Orders</div>
+      </div>
+      <div class="ch-stat">
+        <div class="ch-val">196</div>
+        <div class="ch-lbl">Open QTY</div>
+      </div>
+      <div class="ch-stat">
+        <div class="ch-val ch-sla-green">94.6%</div>
+        <div class="ch-lbl">24h SLA (this week)</div>
+      </div>
+      <div class="ch-stat">
+        <div class="ch-val">0.40d</div>
+        <div class="ch-lbl">Avg Velocity</div>
+      </div>
+    </div>
+  </div>
+  <div class="ch-card" style="--ch-col:#3fb950">
+    <div class="ch-name">MZPLR</div>
+    <div class="ch-row">
+      <div class="ch-stat">
+        <div class="ch-val">150</div>
+        <div class="ch-lbl">Open Orders</div>
+      </div>
+      <div class="ch-stat">
+        <div class="ch-val">150</div>
+        <div class="ch-lbl">Open QTY</div>
+      </div>
+      <div class="ch-stat">
+        <div class="ch-val ch-sla-green">100.0%</div>
+        <div class="ch-lbl">24h SLA (this week)</div>
+      </div>
+      <div class="ch-stat">
+        <div class="ch-val">0.21d</div>
+        <div class="ch-lbl">Avg Velocity</div>
+      </div>
+    </div>
+  </div>
+  <div class="ch-card" style="--ch-col:#f0883e">
+    <div class="ch-name">RKTBLO</div>
+    <div class="ch-row">
+      <div class="ch-stat">
+        <div class="ch-val">0</div>
+        <div class="ch-lbl">Open Orders</div>
+      </div>
+      <div class="ch-stat">
+        <div class="ch-val">0</div>
+        <div class="ch-lbl">Open QTY</div>
+      </div>
+      <div class="ch-stat">
+        <div class="ch-val ch-sla-green">100.0%</div>
+        <div class="ch-lbl">48h SLA (this week)</div>
+      </div>
+      <div class="ch-stat">
+        <div class="ch-val">2.38d</div>
+        <div class="ch-lbl">Avg Velocity</div>
+      </div>
+    </div>
+  </div>
+  <div class="ch-card" style="--ch-col:#39c5cf">
+    <div class="ch-name">JHVTEC</div>
+    <div class="ch-row">
+      <div class="ch-stat">
+        <div class="ch-val">212</div>
+        <div class="ch-lbl">Open Orders</div>
+      </div>
+      <div class="ch-stat">
+        <div class="ch-val">2.7k</div>
+        <div class="ch-lbl">Open QTY</div>
+      </div>
+      <div class="ch-stat">
+        <div class="ch-val ch-sla-green">100.0%</div>
+        <div class="ch-lbl">5d SLA (this week)</div>
+      </div>
+      <div class="ch-stat">
+        <div class="ch-val">4.18d</div>
+        <div class="ch-lbl">Avg Velocity</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PERFORMANCE TRENDS ─────────────────────────────── -->
+<div class="sec">PERFORMANCE TRENDS
+  <span class="toggle-group ms-2" id="mainToggle">
+    <button class="tgl-btn" onclick="setView('daily')">Daily</button>
+    <button class="tgl-btn active" onclick="setView('weekly')">Weekly</button>
+    <button class="tgl-btn" onclick="setView('monthly')">Monthly</button>
+  </span>
+  <span class="toggle-group ms-2" id="rangeToggle" style="display:none">
+    <button class="tgl-btn" onclick="setDailyRange(14)">14D</button>
+    <button class="tgl-btn active" onclick="setDailyRange(30)">30D</button>
+    <button class="tgl-btn" onclick="setDailyRange(60)">60D</button>
+    <button class="tgl-btn" onclick="setDailyRange(0)">All</button>
+  </span>
+  <span id="viewLabel" class="bs bs-blue" style="text-transform:none;letter-spacing:0">Weekly view</span>
+</div>
+
+<!-- SLA Heatmap — full width -->
+<div class="card" style="margin-bottom:14px">
+  <div class="chead">
+    <span class="ctitle" id="slaTitleText">Weekly SLA % by Channel</span>
+    <span class="ctag ctag-blue" id="slaCountTag">28 weeks</span>
+  </div>
+  <div class="heat-wrap"><div id="slaHeatmap"></div></div>
+  <div class="cnote">SLA compliance by order date cohort. Business hours only (weekdays, excl. US holidays). Vqrhel &amp; RKTBLO: 48 hrs &middot; WQD &amp; MZPLR: 24 hrs &middot; JHVTEC: 5 days (120 hrs). <b>Target: &ge;99%.</b></div>
+</div>
+
+<!-- VOLUME TRENDS ─────────────────────────────────── -->
+<div class="sec" style="margin-top:6px">SHIPPED VOLUME BY CHANNEL
+  <span class="toggle-group ms-2" id="volMetricToggle">
+    <button class="tgl-btn active" onclick="setVolMetric('cnt')">Orders</button>
+    <button class="tgl-btn" onclick="setVolMetric('qty')">QTY</button>
+  </span>
+  <span class="bs bs-gray ms-2" style="text-transform:none;letter-spacing:0">Bar = actual &middot; Line = rolling average</span>
+</div>
+<div class="ch-vol-grid">
+  <div class="card">
+    <div class="chead">
+      <span class="ctitle" style="color:#a371f7">Vqrhel</span>
+      <span class="ctag ctag-purple">VNYGAE</span>
+    </div>
+    <div class="ch-h200"><canvas id="cChVqrhel"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead">
+      <span class="ctitle" style="color:#58a6ff">WQD</span>
+      <span class="ctag ctag-blue">WQD</span>
+    </div>
+    <div class="ch-h200"><canvas id="cChWQD"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead">
+      <span class="ctitle" style="color:#3fb950">MZPLR / XQJFB</span>
+      <span class="ctag ctag-green">XQJFB</span>
+    </div>
+    <div class="ch-h200"><canvas id="cChMZPLR"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead">
+      <span class="ctitle" style="color:#39c5cf">JHVTEC</span>
+      <span class="ctag ctag-teal">JHVTEC</span>
+    </div>
+    <div class="ch-h200"><canvas id="cChJHVTEC"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead">
+      <span class="ctitle" style="color:#f0883e">RKTBLO</span>
+      <span class="ctag ctag-orange">RKTBLO</span>
+    </div>
+    <div class="ch-h200"><canvas id="cChRKTBLO"></canvas></div>
+  </div>
+</div>
+
+<div style="height:40px"></div>
+</div>
+</div>
+
+<div id="tab-pb" class="tab-panel">
+<div class="wrap">
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- 3PL B TAB CONTENT                                        -->
+<!-- ═══════════════════════════════════════════════════════ -->
+
+<!-- TODAY ─────────────────────────────────────────── -->
+<div class="sec">TODAY &mdash; VQRHEL PICK STATUS</div>
+<div class="today-split">
+  <div class="today-left"><div class="brief-wrap"><div class="brief-entry"><div class="brief-line"><span class="brief-date">Dec 14:</span> <span class="brief-stat">7 orders &nbsp;&middot;&nbsp;<span style="color:var(--blue)">125 units left to pick</span> &nbsp;&middot;&nbsp;<span style="color:var(--orange)">5.8k units left to verify</span></span></div></div><div class="brief-entry"><div class="brief-line"><span class="brief-date">Dec 11:</span> <span class="brief-stat">5 orders &nbsp;&middot;&nbsp;<span style="color:var(--blue)">5 units left to pick</span> &nbsp;&middot;&nbsp;<span style="color:var(--orange)">5.1k units left to verify</span></span></div></div><div class="brief-entry"><div class="brief-line"><span class="brief-date">Dec 10:</span> <span class="brief-done">&#10003; All orders complete</span></div></div><div class="brief-entry"><div class="brief-line"><span class="brief-date">Dec 8:</span> <span class="brief-done">&#10003; All orders complete</span></div></div></div></div>
+  <div class="today-right">
+    <div class="card">
+      <div class="chead">
+        <span class="ctitle">Open Order Aging</span>
+        <span class="ctag ctag-green">0&ndash;1d</span>
+        <span class="ctag ctag-yellow">1&ndash;2d</span>
+        <span class="ctag ctag-orange">2&ndash;3d</span>
+        <span class="ctag ctag-red">3&ndash;4d</span>
+        <span class="ctag ctag-gray">4+d</span>
+      </div>
+      <table class="aging-tbl"><thead><tr><th class="aging-ch-col">Channel</th><th class="num" style="color:#3fb950">0–1 day</th><th class="num" style="color:#d29922">1–2 days</th><th class="num" style="color:#f0883e">2–3 days</th><th class="num" style="color:#f85149">3–4 days</th><th class="num" style="color:#ff7b7b">4+ days</th><th class="num">Total Open</th></tr></thead><tbody><tr><td class="aging-ch-col" style="color:#a371f7;font-weight:700">Vqrhel</td><td class="num aging-cell" style="background:#3fb95022;color:#3fb950">1</td><td class="num aging-cell" style="background:#d2992222;color:#d29922">6</td><td class="num aging-cell" style="background:#f0883e22;color:#f0883e">6</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num" style="font-weight:600">13</td></tr><tr><td class="aging-ch-col" style="color:#3fb950;font-weight:700">MZPLR</td><td class="num aging-cell" style="background:#3fb95022;color:#3fb950">9</td><td class="num aging-cell" style="background:#d2992222;color:#d29922">1</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num" style="font-weight:600">10</td></tr><tr><td class="aging-ch-col" style="color:#39c5cf;font-weight:700">JHVTEC</td><td class="num aging-cell" style="background:#3fb95022;color:#3fb950">124</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num aging-cell" style="background:#f8514922;color:#f85149">30</td><td class="num aging-zero">—</td><td class="num" style="font-weight:600">154</td></tr><tr><td class="aging-ch-col" style="color:#f0883e;font-weight:700">RKTBLO</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num" style="font-weight:600">0</td></tr><tr><td class="aging-ch-col" style="color:#58a6ff;font-weight:700">NFZ</td><td class="num aging-cell" style="background:#3fb95022;color:#3fb950">68</td><td class="num aging-cell" style="background:#d2992222;color:#d29922">1</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num" style="font-weight:600">69</td></tr><tr><td class="aging-ch-col" style="color:#d29922;font-weight:700">LDQOUW/PXMEK</td><td class="num aging-cell" style="background:#3fb95022;color:#3fb950">80</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num aging-zero">—</td><td class="num" style="font-weight:600">80</td></tr><tr class="aging-total"><td class="aging-ch-col">Total</td><td class="num" style="color:#3fb950;font-weight:600">282</td><td class="num" style="color:#d29922;font-weight:600">8</td><td class="num" style="color:#f0883e;font-weight:600">6</td><td class="num" style="color:#f85149;font-weight:600">30</td><td class="num" style="color:#ff7b7b;font-weight:600">0</td><td class="num" style="font-weight:700">326</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- CHANNEL SNAPSHOT -->
+<div class="sec">CHANNEL SNAPSHOT &mdash; CURRENT STATUS</div>
+<div class="ch-cards ch-cards-6">
+
+  <div class="ch-card" style="--ch-col:#a371f7">
+    <div class="ch-name">Vqrhel</div>
+    <div class="ch-row">
+      <div class="ch-stat"><div class="ch-val">34</div><div class="ch-lbl">Open Orders</div></div>
+      <div class="ch-stat"><div class="ch-val">593</div><div class="ch-lbl">Verified</div></div>
+      <div class="ch-stat"><div class="ch-val ch-sla-yellow">96.6%</div><div class="ch-lbl">48h SLA (verified)</div></div>
+      <div class="ch-stat"><div class="ch-val">1.75d</div><div class="ch-lbl">Avg Velocity</div></div>
+    </div>
+  </div>
+  <div class="ch-card" style="--ch-col:#3fb950">
+    <div class="ch-name">MZPLR</div>
+    <div class="ch-row">
+      <div class="ch-stat"><div class="ch-val">179</div><div class="ch-lbl">Open Orders</div></div>
+      <div class="ch-stat"><div class="ch-val">10,586</div><div class="ch-lbl">Manifested</div></div>
+      <div class="ch-stat"><div class="ch-val ch-sla-green">100.0%</div><div class="ch-lbl">24h SLA (manifested)</div></div>
+      <div class="ch-stat"><div class="ch-val">0.22d</div><div class="ch-lbl">Avg Velocity</div></div>
+    </div>
+  </div>
+  <div class="ch-card" style="--ch-col:#39c5cf">
+    <div class="ch-name">JHVTEC</div>
+    <div class="ch-row">
+      <div class="ch-stat"><div class="ch-val">230</div><div class="ch-lbl">Open Orders</div></div>
+      <div class="ch-stat"><div class="ch-val">2,787</div><div class="ch-lbl">Verified</div></div>
+      <div class="ch-stat"><div class="ch-val ch-sla-green">100.0%</div><div class="ch-lbl">5d SLA (verified)</div></div>
+      <div class="ch-stat"><div class="ch-val">0.73d</div><div class="ch-lbl">Avg Velocity</div></div>
+    </div>
+  </div>
+  <div class="ch-card" style="--ch-col:#f0883e">
+    <div class="ch-name">RKTBLO</div>
+    <div class="ch-row">
+      <div class="ch-stat"><div class="ch-val">2</div><div class="ch-lbl">Open Orders</div></div>
+      <div class="ch-stat"><div class="ch-val">76</div><div class="ch-lbl">Verified</div></div>
+      <div class="ch-stat"><div class="ch-val ch-sla-yellow">98.1%</div><div class="ch-lbl">48h SLA (verified)</div></div>
+      <div class="ch-stat"><div class="ch-val">0.44d</div><div class="ch-lbl">Avg Velocity</div></div>
+    </div>
+  </div>
+  <div class="ch-card" style="--ch-col:#58a6ff">
+    <div class="ch-name">NFZ</div>
+    <div class="ch-row">
+      <div class="ch-stat"><div class="ch-val">546</div><div class="ch-lbl">Open Orders</div></div>
+      <div class="ch-stat"><div class="ch-val">13,200</div><div class="ch-lbl">Manifested</div></div>
+      <div class="ch-stat"><div class="ch-val ch-sla-green">100.0%</div><div class="ch-lbl">24h SLA (manifested)</div></div>
+      <div class="ch-stat"><div class="ch-val">0.26d</div><div class="ch-lbl">Avg Velocity</div></div>
+    </div>
+  </div>
+  <div class="ch-card" style="--ch-col:#d29922">
+    <div class="ch-name">LDQOUW/PXMEK</div>
+    <div class="ch-row">
+      <div class="ch-stat"><div class="ch-val">222</div><div class="ch-lbl">Open Orders</div></div>
+      <div class="ch-stat"><div class="ch-val">5,681</div><div class="ch-lbl">Manifested</div></div>
+      <div class="ch-stat"><div class="ch-val ch-sla-green">100.0%</div><div class="ch-lbl">24h SLA (manifested)</div></div>
+      <div class="ch-stat"><div class="ch-val">0.26d</div><div class="ch-lbl">Avg Velocity</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PERFORMANCE TRENDS -->
+<div class="sec">PERFORMANCE TRENDS
+  <span class="toggle-group ms-2" id="pbMainToggle">
+    <button class="tgl-btn" onclick="setPbView('daily')">Daily</button>
+    <button class="tgl-btn active" onclick="setPbView('weekly')">Weekly</button>
+    <button class="tgl-btn" onclick="setPbView('monthly')">Monthly</button>
+  </span>
+  <span class="toggle-group ms-2" id="pbRangeToggle" style="display:none">
+    <button class="tgl-btn" onclick="setPbDailyRange(14)">14D</button>
+    <button class="tgl-btn active" onclick="setPbDailyRange(30)">30D</button>
+    <button class="tgl-btn" onclick="setPbDailyRange(60)">60D</button>
+    <button class="tgl-btn" onclick="setPbDailyRange(0)">All</button>
+  </span>
+  <span id="pbViewLabel" class="bs bs-blue" style="text-transform:none;letter-spacing:0">Weekly view</span>
+</div>
+<div class="card" style="margin-bottom:14px">
+  <div class="chead">
+    <span class="ctitle" id="pbSlaTitleText">Weekly SLA % by Channel</span>
+    <span class="ctag ctag-blue" id="pbSlaCountTag">16 weeks</span>
+  </div>
+  <div class="heat-wrap"><div id="pbSlaHeatmap"></div></div>
+  <div class="cnote">SLA compliance: verified date &minus; order date, business hours only (weekdays, excl. US holidays). Vqrhel &amp; RKTBLO: 48 hrs &middot; MZPLR, NFZ &amp; LDQOUW/PXMEK: 24 hrs &middot; JHVTEC: 5 days (120 hrs). <b>Target: &ge;99%.</b></div>
+</div>
+
+<!-- VERIFIED VOLUME BY CHANNEL -->
+<div class="sec" style="margin-top:6px">VERIFIED VOLUME BY CHANNEL
+  <span class="toggle-group ms-2" id="pbVolMetricToggle">
+    <button class="tgl-btn active" onclick="setPbVolMetric('cnt')">Orders</button>
+    <button class="tgl-btn" onclick="setPbVolMetric('qty')">QTY</button>
+  </span>
+  <span class="bs bs-gray ms-2" style="text-transform:none;letter-spacing:0">Bar = actual &middot; Line = rolling average</span>
+</div>
+<div class="ch-vol-grid">
+
+  <div class="card">
+    <div class="chead">
+      <span class="ctitle" style="color:#a371f7">Vqrhel</span>
+      <span class="ctag" style="background:#a371f722;color:#a371f7;border:1px solid #a371f744">48h SLA</span>
+    </div>
+    <div class="ch-h200"><canvas id="pbChVqrhel"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead">
+      <span class="ctitle" style="color:#3fb950">MZPLR</span>
+      <span class="ctag" style="background:#3fb95022;color:#3fb950;border:1px solid #3fb95044">24h SLA</span>
+    </div>
+    <div class="ch-h200"><canvas id="pbChMZPLR"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead">
+      <span class="ctitle" style="color:#39c5cf">JHVTEC</span>
+      <span class="ctag" style="background:#39c5cf22;color:#39c5cf;border:1px solid #39c5cf44">5d SLA</span>
+    </div>
+    <div class="ch-h200"><canvas id="pbChJHVTEC"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead">
+      <span class="ctitle" style="color:#f0883e">RKTBLO</span>
+      <span class="ctag" style="background:#f0883e22;color:#f0883e;border:1px solid #f0883e44">48h SLA</span>
+    </div>
+    <div class="ch-h200"><canvas id="pbChRKTBLO"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead">
+      <span class="ctitle" style="color:#58a6ff">NFZ</span>
+      <span class="ctag" style="background:#58a6ff22;color:#58a6ff;border:1px solid #58a6ff44">24h SLA</span>
+    </div>
+    <div class="ch-h200"><canvas id="pbChNFZ"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="chead">
+      <span class="ctitle" style="color:#d29922">LDQOUW/PXMEK</span>
+      <span class="ctag" style="background:#d2992222;color:#d29922;border:1px solid #d2992244">24h SLA</span>
+    </div>
+    <div class="ch-h200"><canvas id="pbChLDQOUWPXMEK"></canvas></div>
+  </div>
+</div>
+
+<div style="height:40px"></div>
+
+<script>
+(function() {
+  var PB_D = {"ch_names": ["Vqrhel", "MZPLR", "JHVTEC", "RKTBLO", "NFZ", "LDQOUW/PXMEK"], "ch_colors": ["#a371f7", "#3fb950", "#39c5cf", "#f0883e", "#58a6ff", "#d29922"], "daily_dates": ["2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-05", "2026-09-06", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12", "2026-09-13", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-19", "2026-09-20", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-26", "2026-09-27", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-10", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-24", "2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15"], "daily_cnt_ds": [{"label": "Vqrhel", "data": [1, 8, 9, 7, 6, 2, 1, 1, 11, 1, 7, 5, 3, 8, 6, 5, 8, 10, 8, 10, 1, 1, 15, 1, 15, 7, 7, 0, 0, 1, 13, 4, 1, 1, 1, 3, 1, 1, 6, 19, 8, 4, 7, 1, 9, 10, 10, 11, 3, 7, 5, 0, 1, 4, 7, 0, 1, 4, 4, 9, 11, 13, 0, 0, 8, 7, 9, 9, 11, 8, 3, 7, 5, 8, 3, 1, 5, 7, 6, 6, 9, 5, 0, 0, 0, 0, 3, 9, 2, 10, 3, 1, 3, 5, 12, 13, 8, 3, 7, 3, 4, 2]}, {"label": "MZPLR", "data": [0, 15, 149, 167, 132, 43, 84, 207, 159, 160, 127, 76, 83, 211, 141, 174, 27, 187, 43, 59, 206, 183, 186, 164, 99, 63, 70, 154, 167, 170, 164, 91, 0, 0, 0, 0, 0, 0, 19, 130, 121, 120, 15, 49, 124, 125, 84, 135, 106, 46, 63, 199, 252, 206, 342, 181, 53, 39, 240, 181, 138, 149, 154, 33, 67, 215, 139, 130, 108, 134, 53, 42, 152, 123, 98, 103, 6, 5, 46, 108, 92, 61, 3, 87, 28, 54, 112, 102, 151, 97, 130, 11, 86, 109, 89, 118, 120, 115, 38, 56, 146, 17]}, {"label": "JHVTEC", "data": [0, 64, 4, 167, 30, 10, 1, 32, 42, 127, 1, 0, 0, 3, 5, 59, 61, 90, 14, 6, 0, 1, 74, 114, 55, 6, 9, 1, 4, 44, 185, 50, 0, 0, 0, 0, 0, 0, 1, 4, 105, 58, 32, 1, 7, 11, 4, 183, 6, 0, 1, 0, 0, 45, 168, 73, 3, 0, 0, 4, 64, 136, 10, 0, 0, 4, 1, 23, 125, 29, 2, 9, 0, 1, 33, 131, 5, 24, 11, 13, 1, 31, 0, 118, 16, 17, 9, 1, 0, 198, 25, 1, 2, 15, 4, 21, 92, 100, 2, 6, 0, 0]}, {"label": "RKTBLO", "data": [0, 0, 10, 1, 0, 0, 0, 0, 6, 1, 0, 0, 0, 0, 0, 6, 1, 0, 0, 0, 0, 0, 6, 1, 0, 0, 0, 0, 0, 5, 1, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 10, 3, 0, 0, 0, 0, 0, 6, 6, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 3, 0, 0, 1, 0, 0, 0, 1, 1, 6, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0]}, {"label": "NFZ", "data": [0, 21, 83, 184, 151, 67, 119, 294, 187, 215, 170, 153, 58, 223, 168, 182, 50, 174, 63, 52, 190, 148, 240, 205, 97, 88, 81, 147, 126, 123, 164, 148, 0, 0, 0, 0, 0, 0, 16, 98, 174, 185, 32, 92, 88, 126, 90, 194, 107, 93, 98, 139, 137, 182, 107, 154, 51, 26, 204, 93, 122, 119, 73, 36, 75, 161, 114, 98, 129, 148, 97, 104, 224, 142, 106, 118, 29, 14, 108, 161, 119, 98, 8, 289, 61, 76, 122, 112, 345, 201, 216, 20, 105, 130, 302, 256, 288, 305, 141, 155, 372, 98]}, {"label": "LDQOUW/PXMEK", "data": [0, 1, 10, 24, 12, 17, 17, 42, 26, 29, 27, 37, 22, 76, 64, 92, 131, 107, 42, 50, 158, 125, 119, 124, 59, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 94, 62, 105, 99, 64, 30, 66, 127, 83, 48, 101, 119, 90, 56, 93, 70, 76, 38, 11, 3, 42, 54, 79, 37, 6, 300, 70, 65, 116, 162, 201, 119, 65, 20, 47, 102, 165, 114, 121, 286, 114, 125, 225, 21]}], "daily_vol_ds": [{"label": "Vqrhel", "data": [221, 3508, 5174, 7714, 2140, 1636, 2462, 171, 5585, 121, 2024, 2691, 1032, 3876, 2796, 1961, 3358, 2488, 3952, 3343, 607, 171, 5735, 270, 3963, 3640, 2206, 0, 0, 284, 4849, 1560, 138, 297, 702, 1697, 1795, 28, 1231, 9539, 3630, 860, 2797, 141, 6704, 5776, 3007, 5400, 790, 2587, 3580, 0, 116, 1172, 5779, 0, 387, 1597, 3493, 5125, 7229, 7214, 0, 0, 2734, 4143, 3600, 5995, 6384, 3873, 2601, 1938, 2007, 5282, 1184, 211, 1254, 2639, 5147, 1453, 5811, 2283, 0, 0, 0, 0, 595, 4537, 2108, 3785, 2139, 42, 885, 3353, 6908, 6400, 4064, 647, 2257, 2969, 1279, 426]}, {"label": "MZPLR", "data": [0, 15, 149, 167, 132, 43, 84, 207, 159, 160, 127, 76, 83, 211, 141, 174, 27, 187, 43, 59, 206, 183, 186, 164, 99, 63, 70, 154, 167, 170, 164, 91, 0, 0, 0, 0, 0, 0, 19, 130, 121, 120, 15, 49, 124, 125, 84, 135, 106, 46, 63, 199, 252, 206, 342, 181, 53, 39, 240, 181, 138, 149, 154, 33, 67, 215, 139, 130, 108, 134, 53, 42, 152, 123, 98, 103, 6, 5, 46, 108, 92, 61, 3, 87, 28, 54, 112, 102, 151, 97, 130, 11, 86, 109, 89, 118, 120, 115, 38, 56, 146, 17]}, {"label": "JHVTEC", "data": [0, 557, 473, 1422, 760, 148, 38, 640, 310, 1738, 20, 0, 0, 12, 113, 684, 1318, 721, 210, 171, 0, 1, 637, 643, 569, 61, 197, 1, 32, 649, 1933, 381, 0, 0, 0, 0, 0, 0, 2, 70, 1075, 876, 208, 21, 106, 189, 29, 1660, 83, 0, 5, 0, 0, 558, 1707, 984, 62, 0, 0, 19, 629, 1384, 289, 0, 0, 75, 8, 197, 1542, 471, 37, 194, 0, 22, 405, 1763, 63, 316, 186, 233, 596, 382, 0, 1595, 258, 640, 98, 38, 0, 2080, 273, 2, 21, 54, 18, 278, 462, 1293, 149, 68, 0, 0]}, {"label": "RKTBLO", "data": [0, 0, 170, 1, 0, 0, 0, 0, 164, 1, 0, 0, 0, 0, 0, 107, 151, 0, 0, 0, 0, 0, 135, 1, 0, 0, 0, 0, 0, 24, 6, 0, 0, 0, 0, 0, 0, 0, 0, 35, 1, 0, 0, 0, 0, 0, 44, 0, 0, 0, 0, 0, 0, 18, 10, 0, 0, 0, 0, 0, 171, 56, 0, 0, 0, 0, 0, 38, 65, 0, 0, 0, 0, 0, 99, 0, 0, 0, 0, 0, 0, 151, 0, 0, 1, 0, 0, 0, 1, 75, 98, 0, 0, 0, 0, 107, 2, 0, 0, 0, 0, 0]}, {"label": "NFZ", "data": [0, 21, 83, 184, 151, 67, 119, 294, 187, 215, 170, 153, 58, 223, 168, 182, 50, 174, 63, 52, 190, 148, 240, 205, 97, 88, 81, 147, 126, 123, 164, 148, 0, 0, 0, 0, 0, 0, 16, 98, 174, 185, 32, 92, 88, 126, 90, 194, 107, 93, 98, 139, 137, 182, 107, 154, 51, 26, 204, 93, 122, 119, 73, 36, 75, 161, 114, 98, 129, 148, 97, 104, 224, 142, 106, 118, 29, 14, 108, 161, 119, 98, 8, 289, 61, 76, 122, 112, 345, 201, 216, 20, 105, 130, 302, 256, 288, 305, 141, 155, 372, 98]}, {"label": "LDQOUW/PXMEK", "data": [0, 1, 10, 24, 12, 17, 17, 42, 26, 29, 27, 37, 22, 76, 64, 92, 131, 107, 42, 50, 158, 125, 119, 124, 59, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 94, 62, 105, 99, 64, 30, 66, 127, 83, 48, 101, 119, 90, 56, 93, 70, 76, 38, 11, 3, 42, 54, 79, 37, 6, 300, 70, 65, 116, 162, 201, 119, 65, 20, 47, 102, 165, 114, 121, 286, 114, 125, 225, 21]}], "weekly_dates": ["2026-W36", "2026-W37", "2026-W38", "2026-W39", "2026-W40", "2026-W41", "2026-W42", "2026-W43", "2026-W44", "2026-W45", "2026-W46", "2026-W47", "2026-W48", "2026-W49", "2026-W50", "2026-W51"], "weekly_cnt_ds": [{"label": "Vqrhel", "data": [38, 26, 58, 38, 15, 8, 46, 57, 17, 49, 62, 39, 18, 29, 52, 6]}, {"label": "MZPLR", "data": [693, 827, 1000, 945, 790, 0, 408, 596, 1186, 917, 800, 513, 454, 695, 544, 123]}, {"label": "JHVTEC", "data": [219, 207, 267, 284, 268, 0, 257, 210, 288, 189, 252, 228, 181, 219, 231, 0]}, {"label": "RKTBLO", "data": [13, 7, 7, 6, 4, 0, 5, 2, 3, 11, 11, 3, 3, 8, 5, 0]}, {"label": "NFZ", "data": [525, 975, 748, 954, 736, 0, 501, 752, 837, 870, 918, 771, 901, 985, 1393, 447]}, {"label": "LDQOUW/PXMEK", "data": [76, 199, 656, 510, 2, 0, 1, 1, 1, 493, 611, 332, 635, 670, 1070, 242]}], "weekly_vol_ds": [{"label": "Vqrhel", "data": [22350, 9895, 23829, 19137, 5149, 4664, 20904, 23962, 8313, 27866, 33064, 16074, 9291, 15083, 31868, 1733]}, {"label": "MZPLR", "data": [693, 827, 1000, 945, 790, 0, 408, 596, 1186, 917, 800, 513, 454, 695, 544, 123]}, {"label": "JHVTEC", "data": [3680, 3164, 2796, 2199, 3304, 0, 2373, 2113, 3949, 2485, 3016, 2509, 3355, 2701, 2670, 0]}, {"label": "RKTBLO", "data": [124, 134, 274, 107, 42, 0, 35, 38, 27, 207, 100, 87, 110, 222, 123, 0]}, {"label": "NFZ", "data": [525, 975, 748, 954, 736, 0, 501, 752, 837, 870, 918, 771, 901, 985, 1393, 447]}, {"label": "LDQOUW/PXMEK", "data": [76, 199, 656, 510, 2, 0, 1, 1, 1, 493, 611, 332, 635, 670, 1070, 242]}], "mo_keys": ["2026-08", "2026-09", "2026-10", "2026-11", "2026-12"], "monthly_cnt_ds": [{"label": "Vqrhel", "data": [1, 134, 151, 183, 99]}, {"label": "MZPLR", "data": [0, 3525, 2731, 3263, 1480]}, {"label": "JHVTEC", "data": [0, 901, 921, 1023, 406]}, {"label": "RKTBLO", "data": [0, 33, 11, 30, 13]}, {"label": "NFZ", "data": [0, 4676, 2116, 3637, 2494]}, {"label": "LDQOUW/PXMEK", "data": [0, 1473, 2, 2430, 1602]}], "monthly_vol_ds": [{"label": "Vqrhel", "data": [221, 67795, 73362, 80057, 41951]}, {"label": "MZPLR", "data": [0, 3525, 2731, 3263, 1480]}, {"label": "JHVTEC", "data": [0, 11433, 10656, 12100, 4365]}, {"label": "RKTBLO", "data": [0, 780, 105, 662, 363]}, {"label": "NFZ", "data": [0, 4676, 2116, 3637, 2494]}, {"label": "LDQOUW/PXMEK", "data": [0, 1473, 2, 2430, 1602]}], "daily_sla_dates": ["2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-05", "2026-09-06", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12", "2026-09-13", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-19", "2026-09-20", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-26", "2026-09-27", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-10", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-24", "2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15"], "daily_sla_ds": [{"label": "Vqrhel", "data": [100, 97.1, 100, 90.1, 100, 96.7, 100, 100, 100, 100, 100, 99.5, 99.2, 100, 100, 97.7, 98.9, 100, 95.7, 99.4, 95.1, 100, 100, 97.0, 100, 99.9, 95.5, null, null, 99.0, 98.6, 96.1, 96.9, 100, 100, 100, 97.4, 98.1, 100, 96.1, 100, 98.2, 98.0, 95.2, 100, 100, 93.7, 66.0, 52.8, 100, 97.6, null, 95.9, 100, 95.7, null, 100, 98.6, 100, 95.2, 99.1, 97.8, null, null, 96.6, 100, 96.6, 100, 98.6, 100, 99.8, 100, 95.5, 100, 100, 100, 99.8, 100, 99.1, 100, 95.3, 98.9, null, null, null, null, 98.6, 100, 82.2, 57.0, 21.0, 95.4, 100, 73.1, 95.9, 61.9, 98.6, 100, 100, 100, 100, 99.1]}, {"label": "MZPLR", "data": [null, 100, 100, 95.8, 96.7, 100, 100, 100, 96.3, 97.5, 100, 100, 97.8, 100, 100, 96.3, 100, 100, 100, 100, 100, 96.1, 95.7, 96.8, 100, 96.4, 98.7, 100, 98.5, 97.6, 95.7, 100, null, null, null, null, null, null, 96.1, 100, 98.6, 100, 98.8, 100, 96.0, 100, 100, 100, 100, 100, 100, 97.0, 100, 94.9, 99.2, 100, 97.5, 100, 99.2, 97.3, 99.2, 98.3, 97.6, 100, 100, 100, 100, 100, 99.7, 94.6, 95.7, 100, 96.8, 100, 100, 95.1, 99.6, 100, 99.9, 98.9, 100, 96.9, 100, 100, 100, 95.9, 100, 99.5, 100.0, 100, 98.5, 100, 100, 100, 100, 100, 95.2, 100, 100, 96.0, 100, 100]}, {"label": "JHVTEC", "data": [null, 97.2, 100, 96.9, 100, 100, 100, 99.6, 100, 100, 98.9, null, null, 100, 95.6, 100, 100, 97.8, 100, 100, null, 100, 98.6, 100, 97.3, 100, 99.1, 100, 98.6, 99.6, 97.9, 100, null, null, null, null, null, null, 100, 95.3, 100, 100, 96.4, 96.5, 96.6, 96.4, 100, 96.7, 59.0, null, 98.4, null, null, 95.5, 100, 100, 100, null, null, 97.5, 100, 95.4, 100, null, null, 100, 97.7, 98.2, 98.9, 97.9, 100, 99.6, null, 99.7, 95.3, 96.4, 99.7, 98.8, 97.0, 100, 100, 100, null, 95.4, 100, 98.1, 100, 100, null, 100, 95.9, 97.9, 100, 100, 100, 97.4, 98.8, 100, 95.0, 96.5, null, null]}, {"label": "RKTBLO", "data": [null, null, 100, 100, null, null, null, null, 100, 100, null, null, null, null, null, 100, 100, null, null, null, null, null, 100, 99.1, null, null, null, null, null, 100, 100, null, null, null, null, null, null, null, null, 100, 97.1, null, null, null, null, null, 100, null, null, null, null, null, null, 100, 95.7, null, null, null, null, null, 100, 95.8, null, null, null, null, null, 99.4, 97.2, null, null, null, null, null, 99.2, null, null, null, null, null, null, 100, null, null, 95.1, null, null, null, 97.9, 99.3, 61.9, null, null, null, null, 99.6, 100, null, null, null, null, null]}, {"label": "NFZ", "data": [null, 100, 97.3, 98.8, 95.6, 100, 100, 97.4, 100, 99.7, 100, 100, 100, 97.9, 99.2, 98.6, 100, 96.8, 95.4, 97.5, 95.1, 100, 96.3, 96.3, 100, 98.4, 96.0, 100, 95.1, 100, 100, 100, null, null, null, null, null, null, 96.7, 95.1, 100, 96.9, 96.2, 95.0, 100, 100, 100, 99.1, 100, 100, 96.0, 100, 99.5, 100, 100, 98.1, 100, 99.9, 100, 97.8, 99.5, 98.8, 100, 96.4, 100, 98.7, 100, 99.9, 100, 97.8, 100, 100, 97.2, 95.7, 96.9, 99.7, 99.6, 95.8, 100, 97.7, 98.7, 98.1, 100, 100, 95.3, 100, 96.1, 97.3, 100, 99.0, 95.8, 97.3, 100, 99.0, 98.4, 96.3, 96.3, 95.4, 100, 98.7, 100, 98.9]}, {"label": "LDQOUW/PXMEK", "data": [null, 100, 100, 100, 98.7, 100, 100, 100, 96.5, 100, 97.0, 100, 100, 100, 99.0, 100, 99.0, 100, 100, 100, 100, 98.3, 100, 100, 100, null, null, 95.8, 97.0, 99.2, null, null, null, null, null, null, null, null, null, null, 100, null, null, null, 100, 95.2, null, null, null, null, null, null, 96.5, null, 95.5, null, null, null, 100, 100, 95.6, 97.1, 100, 98.5, 100.0, 96.3, 96.4, 99.9, 96.8, 100, 100, 99.7, 100, 95.1, 99.4, 95.8, 97.7, 100, 95.3, 98.6, 100, 100.0, 100, 100, 100.0, 99.7, 100, 100, 100, 95.1, 100, 100, 100, 97.7, 97.8, 99.6, 100, 100, 100, 99.3, 100, 100]}], "weekly_sla_keys": ["2026-W36", "2026-W37", "2026-W38", "2026-W39", "2026-W40", "2026-W41", "2026-W42", "2026-W43", "2026-W44", "2026-W45", "2026-W46", "2026-W47", "2026-W48", "2026-W49", "2026-W50", "2026-W51"], "weekly_sla_ds": [{"label": "Vqrhel", "data": [99.5, 97.1, 100, 100, 100, 96.7, 100, 84.1, 93.8, 100, 100, 99.5, 99.2, 72.5, 83.5, 97.7]}, {"label": "MZPLR", "data": [100, 100, 100, 95.8, 96.7, null, 100, 100, 100, 100, 99.2, 100, 98.7, 100, 100, 96.3]}, {"label": "JHVTEC", "data": [100, 97.2, 100, 96.9, 100, null, 100, 97.2, 100, 100, 98.9, 99.5, 97.0, 100, 95.6, null]}, {"label": "RKTBLO", "data": [96.6, 100, 100, 100, 95.9, null, 99.8, 100, 100, 100, 97.7, 97.2, 100, 67.8, 96.8, null]}, {"label": "NFZ", "data": [100, 100, 97.3, 98.8, 95.6, null, 100, 97.4, 100, 99.7, 100, 100, 100, 97.9, 99.2, 98.6]}, {"label": "LDQOUW/PXMEK", "data": [100, 100, 96.7, 96.4, 98.7, null, 100, 100, 96.5, 100, 97.0, 100, 100, 100, 99.0, 99.5]}], "monthly_sla_keys": ["2026-08", "2026-09", "2026-10", "2026-11", "2026-12"], "monthly_sla_ds": [{"label": "Vqrhel", "data": [100, 100, 97.6, 100, 80.4]}, {"label": "MZPLR", "data": [null, 100, 100, 100, 96.7]}, {"label": "JHVTEC", "data": [null, 97.2, 100, 96.9, 100]}, {"label": "RKTBLO", "data": [null, 100, 100, 100, 78.2]}, {"label": "NFZ", "data": [null, 100, 97.3, 98.8, 95.6]}, {"label": "LDQOUW/PXMEK", "data": [null, 98.0, 100, 100, 95.1]}]};
+  var pbCurrentView = 'weekly';
+  var pbVolMetric   = 'cnt';
+  var pbDailyRange  = 30;
+  var pbChCharts    = {};
+
+  function pbGridColor() {
+    return document.documentElement.getAttribute('data-theme') === 'light' ? '#e5e7eb' : '#21262d';
+  }
+  function pbRollingAvg(arr, n) {
+    return arr.map(function(_, i) {
+      var win = arr.slice(Math.max(0, i - n + 1), i + 1).filter(function(v) { return v != null; });
+      if (win.length < 2) return null;
+      return Math.round(win.reduce(function(a,b){return a+b;}, 0) / win.length * 10) / 10;
+    });
+  }
+  function pbSlaHeatColor(pct) {
+    var light = document.documentElement.getAttribute('data-theme') === 'light';
+    if (pct == null) return {bg:'transparent', fg:'var(--bd)'};
+    if (pct >= 99) return light ? {bg:'#dcfce7', fg:'#15803d'} : {bg:'#1e4d2b', fg:'#3fb950'};
+    if (pct >= 95) return light ? {bg:'#fef9c3', fg:'#854d0e'} : {bg:'#4d3a0e', fg:'#d29922'};
+    return light ? {bg:'#fee2e2', fg:'#991b1b'} : {bg:'#4d1010', fg:'#f85149'};
+  }
+  function buildPbSlaHeatmap(labels, datasets) {
+    var wrap = document.getElementById('pbSlaHeatmap');
+    if (!wrap) return;
+    var maxCols = 20;
+    var sl = labels.length > maxCols ? labels.slice(-maxCols) : labels;
+    var offset = labels.length - sl.length;
+    var html = '<table class="heat-tbl"><thead><tr><th class="heat-ch-col"></th>';
+    sl.forEach(function(l) { html += '<th>' + l + '</th>'; });
+    html += '</tr></thead><tbody>';
+    datasets.forEach(function(ds) {
+      var idx = PB_D.ch_names.indexOf(ds.label);
+      var col = idx >= 0 ? PB_D.ch_colors[idx] : '#58a6ff';
+      html += '<tr><td class="heat-ch-col" style="color:' + col + '">' + ds.label + '</td>';
+      var slicedData = ds.data.slice(offset);
+      slicedData.forEach(function(v) {
+        var c = pbSlaHeatColor(v);
+        if (v == null) {
+          html += '<td class="heat-null">&mdash;</td>';
+        } else {
+          html += '<td class="heat-cell" style="background:' + c.bg + ';color:' + c.fg + '">' + v + '%</td>';
+        }
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  }
+  function buildPbChDatasets(chName, chColor, volDs, nRolling) {
+    var ds   = volDs.find(function(d) { return d.label === chName; });
+    var data = ds ? ds.data : [];
+    return [
+      { label: chName, type: 'bar', data: data,
+         backgroundColor: chColor + '55', borderColor: chColor,
+         borderWidth: 1, borderRadius: 3 },
+      { label: nRolling === 7 ? '7-day avg' : nRolling === 4 ? '4-wk avg' : 'Trend',
+         type: 'line', data: pbRollingAvg(data, nRolling),
+         borderColor: chColor, borderWidth: 2,
+         pointRadius: 0, tension: 0.4, fill: false }
+    ];
+  }
+  function initOrUpdatePbChCharts(volDs, labels, nRolling) {
+    PB_D.ch_names.forEach(function(ch, i) {
+      var color  = PB_D.ch_colors[i];
+      var safeId = 'pbCh' + ch.replace(/[^A-Za-z0-9]/g, '');
+      var ds     = buildPbChDatasets(ch, color, volDs, nRolling);
+      if (pbChCharts[ch]) { pbChCharts[ch].destroy(); delete pbChCharts[ch]; }
+      var ctx = document.getElementById(safeId);
+      if (!ctx) return;
+      pbChCharts[ch] = new Chart(ctx, {
+        type: 'bar',
+        data: { labels: labels, datasets: ds },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { mode: 'index', intersect: false }
+          },
+          scales: {
+            x: { grid: { color: pbGridColor() }, ticks: { maxRotation: 45, maxTicksLimit: 12, font: { size: 10 } } },
+            y: { grid: { color: pbGridColor() }, ticks: { callback: function(v) { return v>=1000 ? Math.round(v/1000)+'k' : v; } } }
+          }
+        }
+      });
+    });
+    window.PB_CHARTS = Object.values(pbChCharts);
+  }
+
+  function pbSliceByRange(arr, n) { return n > 0 ? arr.slice(-n) : arr; }
+  function pbSliceDsData(ds, n) {
+    return ds.map(function(d) { return Object.assign({}, d, { data: n > 0 ? d.data.slice(-n) : d.data }); });
+  }
+
+  var PB_VIEW_CONFIG = {
+    daily: {
+      slaLabels: PB_D.daily_sla_dates,  slaDs: PB_D.daily_sla_ds,
+      slaTxt: 'Daily SLA % by Channel',
+      volLabels: PB_D.daily_dates,  volDs_cnt: PB_D.daily_cnt_ds,  volDs_qty: PB_D.daily_vol_ds,  nRolling: 7,
+    },
+    weekly: {
+      slaLabels: PB_D.weekly_sla_keys,  slaDs: PB_D.weekly_sla_ds,
+      slaTxt: 'Weekly SLA % by Channel', slaTag: PB_D.weekly_sla_keys.length + ' weeks',
+      volLabels: PB_D.weekly_dates, volDs_cnt: PB_D.weekly_cnt_ds, volDs_qty: PB_D.weekly_vol_ds, nRolling: 4,
+    },
+    monthly: {
+      slaLabels: PB_D.monthly_sla_keys, slaDs: PB_D.monthly_sla_ds,
+      slaTxt: 'Monthly SLA % by Channel', slaTag: PB_D.monthly_sla_keys.length + ' months',
+      volLabels: PB_D.mo_keys,      volDs_cnt: PB_D.monthly_cnt_ds, volDs_qty: PB_D.monthly_vol_ds, nRolling: 4,
+    },
+  };
+  function pbGetVolDs(cfg) { return pbVolMetric === 'cnt' ? cfg.volDs_cnt : cfg.volDs_qty; }
+
+  function applyPbDailyView() {
+    var cfg  = PB_VIEW_CONFIG.daily;
+    var n    = pbDailyRange;
+    var slaL = pbSliceByRange(cfg.slaLabels, n);
+    var volL = pbSliceByRange(cfg.volLabels, n);
+    var slaD = pbSliceDsData(cfg.slaDs, n);
+    var volD = pbSliceDsData(pbGetVolDs(cfg), n);
+    var tag  = n > 0 ? 'Last ' + n + ' days' : cfg.slaLabels.length + ' days';
+    buildPbSlaHeatmap(slaL, slaD);
+    initOrUpdatePbChCharts(volD, volL, cfg.nRolling);
+    var t = document.getElementById('pbSlaTitleText'); if (t) t.textContent = 'Daily SLA % by Channel';
+    var c = document.getElementById('pbSlaCountTag');  if (c) c.textContent = tag;
+  }
+
+  window.setPbView = function(view) {
+    pbCurrentView = view;
+    var rangeEl = document.getElementById('pbRangeToggle');
+    if (rangeEl) rangeEl.style.display = view === 'daily' ? '' : 'none';
+    if (view === 'daily') {
+      applyPbDailyView();
+      var lbl = document.getElementById('pbViewLabel'); if (lbl) lbl.textContent = 'Daily view';
+    } else {
+      var cfg = PB_VIEW_CONFIG[view];
+      buildPbSlaHeatmap(cfg.slaLabels, cfg.slaDs);
+      initOrUpdatePbChCharts(pbGetVolDs(cfg), cfg.volLabels, cfg.nRolling);
+      var slaT = document.getElementById('pbSlaTitleText'); if (slaT) slaT.textContent = cfg.slaTxt;
+      var slaC = document.getElementById('pbSlaCountTag');  if (slaC) slaC.textContent = cfg.slaTag;
+      var lbl  = document.getElementById('pbViewLabel');    if (lbl)  lbl.textContent  = view.charAt(0).toUpperCase() + view.slice(1) + ' view';
+    }
+    document.querySelectorAll('#pbMainToggle .tgl-btn').forEach(function(btn) {
+      btn.classList.toggle('active', btn.textContent.trim().toLowerCase() === view);
+    });
+  };
+  window.setPbVolMetric = function(m) {
+    pbVolMetric = m;
+    document.querySelectorAll('#pbVolMetricToggle .tgl-btn').forEach(function(btn) {
+      btn.classList.toggle('active', (m === 'cnt' && btn.textContent.trim() === 'Orders') || (m === 'qty' && btn.textContent.trim() === 'QTY'));
+    });
+    if (pbCurrentView === 'daily') {
+      applyPbDailyView();
+    } else {
+      var cfg = PB_VIEW_CONFIG[pbCurrentView];
+      initOrUpdatePbChCharts(pbGetVolDs(cfg), cfg.volLabels, cfg.nRolling);
+    }
+  };
+  window.setPbDailyRange = function(n) {
+    pbDailyRange = n;
+    document.querySelectorAll('#pbRangeToggle .tgl-btn').forEach(function(btn) {
+      var lbl = btn.textContent;
+      btn.classList.toggle('active', n === 0 ? lbl === 'All' : lbl === n + 'D');
+    });
+    if (pbCurrentView === 'daily') applyPbDailyView();
+  };
+
+  // Initialize on weekly view
+  var initCfg = PB_VIEW_CONFIG.weekly;
+  buildPbSlaHeatmap(initCfg.slaLabels, initCfg.slaDs);
+  initOrUpdatePbChCharts(initCfg.volDs_cnt, initCfg.volLabels, initCfg.nRolling);
+})();
+</script>
+
+</div>
+</div>
+
+<script>
+const D = {"ch_names": ["Vqrhel", "WQD", "MZPLR", "RKTBLO", "JHVTEC"], "ch_colors": ["#a371f7", "#58a6ff", "#3fb950", "#f0883e", "#39c5cf"], "daily_sla_dates": ["2026-06-05", "2026-06-08", "2026-06-09", "2026-06-11", "2026-06-12", "2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18", "2026-06-19", "2026-06-20", "2026-06-21", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-27", "2026-06-28", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-03", "2026-07-04", "2026-07-05", "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10", "2026-07-11", "2026-07-12", "2026-07-13", "2026-07-14", "2026-07-15", "2026-07-16", "2026-07-17", "2026-07-18", "2026-07-19", "2026-07-20", "2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-25", "2026-07-26", "2026-07-27", "2026-07-28", "2026-07-29", "2026-07-30", "2026-07-31", "2026-08-01", "2026-08-02", "2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-08", "2026-08-09", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-15", "2026-08-16", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-22", "2026-08-23", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-29", "2026-08-30", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-05", "2026-09-06", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12", "2026-09-13", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-19", "2026-09-20", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-26", "2026-09-27", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-10", "2026-10-11", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-24", "2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"], "daily_sla_ds": [{"label": "Vqrhel", "color": "#a371f7", "data": [null, null, 100, null, 60.8, 48.6, 79.7, 100, 100, 100, null, null, 94.0, 100, 100, 97.7, 98.9, null, null, null, null, 100, 100, null, null, null, 97.8, 100, 96.9, null, 83.7, null, null, 87.2, 86.5, 100, 94.3, 60.7, null, null, 68.0, 90.4, 98.0, null, 100, null, null, 100, 96.8, null, 95.3, 63.0, null, null, 99.6, 94.7, 100, 98.6, 100, null, null, 100, 99.9, 100, 96.6, 100, null, null, 87.0, 100, 99.8, 93.9, 80.6, null, null, 73.0, null, 100, null, null, null, null, 90.0, 88.3, 98.8, 96.1, null, null, null, null, 100, 95.4, 100, 100, null, null, 100, 100, 100, 100, 100, null, null, null, 100, 96.0, 100, 97.4, null, null, null, null, 99.0, 98.2, 100, null, null, 94.2, 95.2, 99.2, 96.2, null, null, null, 99.6, 100, 49.0, 99.8, 94.1, null, null, 84.8, 92.0, null, null, 99.4, 99.6, null, 97.9, 100, null, null, 99.1, null, null, 95.0, 96.5, 100, null, 93.6, null, null, 97.6, 96.7, null, 92.8, 100, null, null, 100, null, 96.5, 100, 99.8, null, null, 100, 100, null, null, null, null, null, 91.3, 100, 95.6, 100, 86.2, null, null, 92.5, 100, null, 96.3, null, null, null]}, {"label": "WQD", "color": "#58a6ff", "data": [null, null, null, null, null, null, 4.5, 96.9, 100, 98.0, 95.6, 100, 96.8, 92.3, 98.4, 100, 97.7, 99.5, 97.3, 95.9, 94.2, 95.9, 97.5, 100, 95.5, 95.8, 100, 94.7, 97.0, 94.0, 98.0, 100, 100, 100, 94.4, 100, 95.1, 100, 95.9, 100, 96.3, 93.4, 100, 96.8, 98.2, 100, 96.2, 99.9, 99.0, 100, 100, 100, 100, 100, 97.3, 100, 93.0, 100, 100, 99.3, 100, 100, 100.0, 95.5, 95.6, 100, 97.2, 95.7, 96.6, 97.6, 98.5, 95.7, 100, 97.2, 98.5, 96.8, 94.6, 98.5, 94.2, 100, 100, 97.0, 100, 100, 98.9, 98.6, 100, 95.5, 100, 98.3, 98.9, 99.9, 95.0, 95.5, 100, 100, 100, 94.6, 97.2, 100, 100, 99.1, 100, 100, 95.4, 100, 100, 100, 98.3, 100, 97.2, 100, 100, 95.5, 95.1, 98.2, 99.1, 100, 96.0, 93.7, 98.0, 100, 100, 97.2, 100, 91.2, 93.2, 95.8, 97.1, 100, 97.6, 97.6, 94.4, 96.4, 93.5, 100, 96.4, 100, 96.4, 89.6, 99.0, 95.4, 100, 96.6, 95.4, 100, 100, 96.3, 93.8, 97.2, 97.0, 100, 100, 96.7, 95.4, 100, 100, 99.0, 97.3, 95.1, 100, 100, 91.7, 97.0, 100, 100, 100, 100.0, 95.1, 100, 96.3, 95.5, 100, 100, 99.3, 95.6, 95.1, 100, 100, 99.6, 95.7, 96.3, 94.1, 100, 98.5, 96.8, 97.7]}, {"label": "MZPLR", "color": "#3fb950", "data": [null, null, null, null, null, null, null, 100, 96.3, 100, 100, 100, 98.7, 100, 100, 96.3, 100, 100, 100, 100, 99.9, 97.6, 95.7, 96.8, 100, 96.4, 100, 98.0, 96.9, 100, 95.7, 100, 100, 100, 98.4, 100, 97.0, 100, 96.1, 100, 99.5, 100, 98.8, 100, 95.9, 100, 100, 100, 97.5, 95.3, 100, 97.0, 97.0, 100, 96.2, 95.4, 100, 100, 100, 97.3, 99.2, 98.3, 97.6, 100, 100, 100, 100, 100, 100, 99.8, 95.7, 100, 100, 95.5, 100, 95.1, 99.6, 95.0, 99.9, 98.9, 95.6, 96.9, 99.1, 100, 100, 95.9, 100, 99.5, 100.0, 100, 100, 100, 99.8, 100, 100, 100, 95.2, 100, 100, 96.0, 100, 100, 98.4, 100, 100, 100, 97.7, 95.7, 100, 96.2, 100, 95.3, 100, 98.3, 97.3, 99.0, 98.4, 97.1, 99.3, 100, 96.7, 100, 95.2, 100, 100, 100, 100, 96.1, 100, 99.1, 98.5, 97.2, 100, 100, 97.3, 100, 100, 100, 98.9, 98.1, 100, 100, 100, 100, 100, 97.0, 100, 100, 99.0, 100, 100, 95.4, 100, 100, 99.7, 100, 98.4, 95.3, 98.2, 98.5, 100, 100, 98.1, 97.3, 100, 100, 100, 97.4, 95.2, 97.9, 99.1, 95.9, 95.7, 97.1, 98.4, 100, 97.2, 100, 100, 98.2, 100, 96.1, 98.3, 97.3, 100, 98.3, 96.8]}, {"label": "RKTBLO", "color": "#f0883e", "data": [null, null, null, null, null, null, null, 100, null, null, null, null, null, null, 96.8, 100, null, null, null, null, null, 97.1, null, null, null, null, null, null, 96.7, 100, null, null, null, null, null, 100.0, 100.0, null, null, null, null, null, 99.5, 96.3, null, null, null, null, null, 100, 100, null, null, null, null, null, 100, 100, null, null, null, null, null, 99.2, 99.3, null, null, null, 2.9, 35.7, 97.7, 100, null, null, null, 1.0, null, 97.5, 100, null, null, null, null, null, 95.1, 98.7, null, null, null, null, null, 97.5, 95.9, null, null, null, null, null, 100, 96.9, null, null, null, null, null, 100, 95.7, null, null, null, null, null, 97.0, 96.6, null, null, null, null, null, 99.5, 100, null, null, null, null, null, 100, 95.4, null, null, null, null, null, 98.6, 97.8, null, null, null, null, null, 97.3, 100, null, null, null, null, null, 96.7, 98.5, null, null, null, null, null, 100, 96.9, null, null, null, null, null, 98.8, 95.2, null, null, null, 37.8, 100, 96.7, 100, null, null, null, null, null, 100, 100, null, null, null, null, null, 100, 96.6, null, null, null]}, {"label": "JHVTEC", "color": "#39c5cf", "data": [100, 97.2, null, 97.7, 100, null, 100, 99.6, 100, 100, null, 99.5, 97.0, 100, 95.6, 100, 100, null, null, 100, 96.9, 100, 100, 100, null, null, 99.1, 100, 98.6, 86.5, 97.9, null, null, 100, 100, 98.6, 97.6, 97.5, null, null, 100, 100, 96.4, 96.5, 96.6, null, null, null, 98.3, 100, 84.4, 97.5, null, null, null, 100, 100, 99.0, 96.4, null, null, 95.4, 100, 100, 95.8, 100, null, null, 89.9, 97.9, 82.9, 75.7, null, null, null, 96.4, 99.7, 98.8, 97.0, 100, null, 100, 100, 95.4, 100, 98.1, 100, null, null, null, 95.9, 97.9, 100, 100, null, 97.4, 98.8, 100, 95.0, 96.5, 95.9, null, null, 100, 100, 100, 100, 95.3, null, 98.2, 100, 100, 100, 72.4, 98.9, null, 100, 99.7, 100, 100, 90.1, 100, null, null, 100, 100, 96.3, 56.1, 97.6, 97.2, null, 100, 98.0, 100, 100, 96.5, null, 100, 100, 99.4, 100, 100, 100, 95.3, null, null, 96.6, 100, 98.3, 95.3, 98.0, 95.2, 100, 100, 100, 98.7, 100, null, null, 96.6, 96.8, 99.0, 96.0, 98.8, null, 100, 92.0, 95.5, 98.2, 100, null, null, 97.6, 99.6, 100, 100, 100, 99.1, null, 97.5, 100, 100, 100, 97.4, null, null, null]}], "weekly_sla_keys": ["2026-W23", "2026-W24", "2026-W25", "2026-W26", "2026-W27", "2026-W28", "2026-W29", "2026-W30", "2026-W31", "2026-W32", "2026-W33", "2026-W34", "2026-W35", "2026-W36", "2026-W37", "2026-W38", "2026-W39", "2026-W40", "2026-W41", "2026-W42", "2026-W43", "2026-W44", "2026-W45", "2026-W46", "2026-W47", "2026-W48", "2026-W49", "2026-W50"], "weekly_sla_ds": [{"label": "Vqrhel", "color": "#a371f7", "data": [null, 58.0, 82.3, 97.1, 100, 94.3, 76.9, 88.3, 87.5, 94.9, 93.9, 93.3, 93.5, 90.4, 100, 97.7, 98.9, 100, 100, 94.5, 99.0, 100, 97.0, 94.9, 100, 99.9, 91.4, 93.1]}, {"label": "WQD", "color": "#58a6ff", "data": [null, null, 95.7, 100, 94.5, 95.9, 97.3, 100, 99.6, 100, 100.0, 100, 100, 100, 100, 99.7, 96.8, 100, 100, 93.8, 99.6, 99.2, 98.9, 97.9, 99.6, 96.8, 100, 97.2]}, {"label": "MZPLR", "color": "#3fb950", "data": [null, null, 100, 95.8, 99.8, 100, 100, 95.4, 96.2, 100, 100, 100, 97.8, 100, 95.6, 96.3, 100, 100, 95.4, 100, 98.7, 97.6, 95.7, 96.8, 100, 96.4, 98.7, 100]}, {"label": "RKTBLO", "color": "#f0883e", "data": [null, null, 100, 100, 95.9, 100, 99.8, 100, 100, 100, 97.7, 63.7, 88.2, 99.6, 96.8, 100, 100, 100, 98.8, 99.1, 97.5, 97.1, 100, 99.1, 100, 91.4, 95.8, 100]}, {"label": "JHVTEC", "color": "#39c5cf", "data": [100, 100, 100, 96.9, 99.6, 92.1, 100, 99.6, 95.1, 94.9, 93.6, 84.0, 97.0, 100, 95.6, 100, 100, 86.7, 98.8, 80.4, 100, 100, 98.6, 100, 97.3, 100, 96.6, 100]}], "mo_keys": ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"], "monthly_sla_ds": [{"label": "Vqrhel", "color": "#a371f7", "data": [83.2, 86.3, 91.4, 98.9, 93.5, 100, 92.3]}, {"label": "WQD", "color": "#58a6ff", "data": [100, 100, 98.0, 95.3, 98.3, 99.0, 98.5]}, {"label": "MZPLR", "color": "#3fb950", "data": [100, 96.7, 100, 100, 99.8, 100, 100]}, {"label": "RKTBLO", "color": "#f0883e", "data": [96.6, 100, 90.8, 100, 95.9, 97.9, 99.8]}, {"label": "JHVTEC", "color": "#39c5cf", "data": [100, 95.7, 94.3, 96.9, 91.6, 95.6, 99.2]}], "daily_dates": ["2026-06-18", "2026-06-19", "2026-06-20", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-27", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-03", "2026-07-05", "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10", "2026-07-11", "2026-07-13", "2026-07-14", "2026-07-15", "2026-07-16", "2026-07-17", "2026-07-18", "2026-07-20", "2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-25", "2026-07-26", "2026-07-27", "2026-07-28", "2026-07-29", "2026-07-30", "2026-07-31", "2026-08-01", "2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-08", "2026-08-09", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-15", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-22", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-29", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-05", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-19", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-26", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-10", "2026-10-11", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-24", "2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-28", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"], "daily_vol_ds": [{"label": "Vqrhel", "color": "#a371f7", "data": [7756, 11258, 0, 2551, 10441, 3152, 3863, 10648, 0, 17025, 6833, 0, 113, 0, 0, 10322, 6722, 6671, 9794, 3827, 0, 3258, 1291, 5339, 7668, 11030, 0, 7445, 5774, 8017, 7675, 14148, 0, 0, 6071, 7260, 12753, 7050, 0, 0, 4483, 4755, 4069, 3508, 6171, 0, 0, 13198, 4083, 7821, 11493, 2904, 0, 4685, 8193, 3782, 6684, 5038, 0, 5347, 5685, 7865, 4401, 13850, 0, 2716, 1267, 2174, 5261, 8404, 0, 0, 11809, 2954, 8652, 9105, 0, 6368, 5625, 4790, 10234, 1816, 0, 10207, 8488, 3527, 8906, 3726, 0, 10853, 7298, 128, 0, 1978, 0, 6788, 8340, 5218, 6646, 8741, 0, 0, 6309, 1854, 8148, 6689, 6897, 0, 5520, 7993, 8530, 10205, 11682, 0, 0, 6590, 8766, 5891, 7729, 0, 0, 0, 864, 9508, 5932, 3627, 0, 5226, 2390, 5012, 3392, 13724, 0, 9988, 11511, 8852, 6234, 2338, 445, 0, 9704, 15832, 13583, 0, 0, 1474, 883, 3976, 11560, 5753, 0, 5697, 5021, 11514, 10129, 10088, 0, 0]}, {"label": "WQD", "color": "#58a6ff", "data": [361, 370, 225, 532, 512, 306, 328, 375, 269, 594, 468, 508, 718, 492, 506, 439, 443, 339, 378, 486, 389, 590, 350, 323, 491, 355, 422, 778, 402, 407, 415, 404, 305, 252, 480, 470, 480, 529, 347, 380, 783, 640, 421, 672, 292, 220, 1, 1054, 486, 401, 616, 447, 301, 871, 452, 315, 956, 783, 313, 765, 712, 452, 537, 391, 209, 552, 413, 381, 343, 326, 255, 518, 235, 303, 289, 332, 281, 771, 398, 273, 653, 440, 307, 911, 480, 311, 405, 326, 314, 756, 378, 341, 393, 588, 356, 814, 438, 434, 361, 414, 343, 1, 757, 350, 414, 515, 565, 272, 692, 337, 452, 590, 482, 504, 1, 742, 427, 504, 748, 555, 324, 1, 653, 395, 514, 530, 347, 836, 650, 666, 659, 522, 328, 695, 589, 616, 451, 454, 374, 0, 836, 589, 790, 1140, 687, 1015, 700, 573, 670, 461, 446, 1089, 503, 390, 692, 966, 576, 449]}, {"label": "MZPLR", "color": "#3fb950", "data": [723, 663, 410, 1373, 801, 660, 645, 598, 372, 1120, 749, 685, 786, 523, 461, 755, 701, 767, 712, 629, 317, 1240, 603, 761, 859, 693, 349, 1291, 807, 626, 511, 540, 407, 202, 1111, 673, 541, 506, 606, 345, 922, 670, 652, 593, 528, 321, 6, 814, 629, 663, 661, 519, 377, 1039, 542, 713, 660, 508, 350, 1193, 609, 565, 655, 560, 378, 1192, 575, 670, 466, 431, 346, 803, 433, 683, 649, 721, 429, 1138, 612, 513, 708, 698, 309, 953, 607, 621, 660, 624, 338, 1194, 725, 678, 563, 546, 313, 1123, 663, 605, 642, 512, 343, 1, 1028, 859, 698, 697, 622, 392, 1352, 707, 774, 765, 799, 360, 1, 1112, 570, 700, 554, 541, 432, 3, 936, 668, 624, 640, 369, 919, 728, 638, 619, 474, 314, 1087, 706, 666, 496, 512, 317, 113, 1117, 657, 561, 572, 352, 919, 633, 590, 701, 645, 353, 944, 592, 577, 542, 538, 271, 188]}, {"label": "RKTBLO", "color": "#f0883e", "data": [0, 787, 0, 0, 0, 0, 0, 708, 0, 0, 0, 0, 0, 0, 0, 1410, 0, 0, 0, 1058, 0, 0, 0, 0, 0, 1515, 0, 0, 0, 0, 0, 419, 0, 0, 0, 0, 0, 0, 1686, 0, 0, 0, 0, 0, 2570, 0, 0, 0, 0, 0, 0, 1393, 0, 0, 0, 0, 0, 1722, 0, 0, 0, 0, 0, 1221, 0, 0, 0, 0, 0, 1486, 0, 0, 0, 0, 0, 685, 0, 0, 0, 0, 0, 352, 0, 0, 0, 0, 0, 291, 0, 0, 0, 0, 0, 713, 0, 0, 0, 0, 0, 440, 0, 0, 0, 0, 0, 0, 336, 0, 0, 0, 0, 0, 791, 0, 0, 0, 0, 0, 0, 956, 0, 0, 0, 0, 0, 1289, 0, 0, 0, 0, 0, 914, 0, 0, 0, 0, 0, 2016, 0, 0, 0, 0, 0, 0, 0, 1174, 0, 0, 0, 1455, 0, 0, 0, 0, 0, 1646, 0, 0]}, {"label": "JHVTEC", "color": "#39c5cf", "data": [1534, 347, 0, 5494, 2090, 968, 1298, 486, 0, 6065, 2090, 1607, 23, 51, 0, 6858, 989, 9, 1497, 0, 0, 2082, 4533, 1062, 1924, 1095, 0, 5031, 1790, 976, 2415, 58, 0, 0, 9633, 1099, 957, 1301, 222, 0, 4229, 905, 1075, 1888, 2081, 0, 0, 4196, 1761, 2358, 2286, 1727, 0, 3636, 2548, 1597, 1103, 1414, 0, 324, 4892, 1924, 810, 1212, 0, 7215, 2332, 840, 947, 0, 0, 0, 5663, 1673, 3410, 0, 0, 8056, 2327, 680, 570, 1137, 0, 7295, 815, 1029, 1709, 0, 0, 6760, 1937, 1407, 2411, 27, 0, 29, 6747, 1851, 472, 1123, 0, 0, 990, 5631, 1559, 1362, 2035, 0, 1094, 4433, 1564, 2631, 1088, 0, 0, 4932, 1507, 858, 1999, 0, 0, 0, 2665, 4675, 421, 153, 0, 5897, 3441, 610, 1127, 2624, 0, 4665, 1119, 814, 2731, 11, 0, 0, 6894, 502, 3031, 0, 0, 0, 2587, 3163, 1702, 18, 0, 2305, 2078, 3330, 1157, 0, 0, 0]}], "daily_cnt_ds": [{"label": "Vqrhel", "color": "#a371f7", "data": [15, 16, 0, 7, 12, 8, 7, 16, 0, 21, 13, 0, 1, 0, 0, 18, 9, 13, 13, 5, 0, 4, 3, 8, 9, 13, 0, 11, 11, 11, 18, 18, 0, 0, 12, 10, 20, 6, 0, 0, 11, 10, 3, 7, 12, 0, 0, 19, 9, 9, 27, 5, 0, 10, 13, 9, 11, 7, 0, 14, 11, 13, 11, 19, 0, 3, 1, 7, 9, 12, 0, 0, 10, 5, 11, 12, 0, 9, 12, 7, 12, 3, 0, 19, 12, 6, 14, 4, 0, 22, 14, 1, 0, 4, 0, 10, 14, 7, 16, 16, 0, 0, 11, 5, 20, 11, 10, 0, 8, 17, 11, 19, 14, 0, 0, 9, 13, 10, 12, 0, 0, 0, 1, 13, 10, 8, 0, 6, 8, 8, 7, 18, 0, 21, 14, 15, 9, 2, 1, 0, 12, 17, 20, 0, 0, 2, 1, 5, 13, 8, 0, 7, 11, 15, 15, 14, 0, 0]}, {"label": "WQD", "color": "#58a6ff", "data": [361, 370, 225, 532, 512, 306, 328, 375, 269, 594, 468, 508, 718, 492, 506, 439, 443, 339, 378, 486, 389, 590, 350, 323, 491, 355, 422, 778, 402, 407, 415, 404, 305, 252, 480, 470, 480, 529, 347, 380, 783, 640, 421, 672, 292, 220, 1, 1054, 486, 401, 616, 447, 301, 871, 452, 315, 956, 783, 313, 765, 712, 452, 537, 391, 209, 552, 413, 381, 343, 326, 255, 518, 235, 303, 289, 332, 281, 771, 398, 273, 653, 440, 307, 911, 480, 363, 405, 326, 314, 756, 378, 341, 393, 588, 356, 814, 438, 434, 361, 414, 343, 1, 757, 350, 414, 515, 565, 272, 692, 337, 452, 590, 482, 504, 1, 742, 427, 504, 748, 555, 324, 1, 653, 395, 514, 474, 347, 836, 650, 666, 534, 522, 328, 695, 589, 616, 451, 454, 374, 0, 836, 589, 790, 1140, 687, 1015, 698, 573, 670, 461, 446, 1089, 503, 390, 692, 966, 576, 449]}, {"label": "MZPLR", "color": "#3fb950", "data": [723, 663, 410, 1373, 801, 660, 645, 598, 372, 1120, 749, 685, 786, 523, 461, 755, 701, 767, 712, 629, 317, 1240, 603, 761, 859, 693, 349, 1291, 807, 626, 511, 540, 407, 202, 1111, 673, 541, 506, 606, 345, 922, 670, 652, 593, 528, 321, 6, 814, 680, 663, 661, 519, 377, 1039, 542, 713, 660, 508, 350, 1193, 609, 565, 655, 560, 378, 1192, 575, 670, 466, 431, 346, 803, 433, 683, 649, 721, 429, 1222, 612, 513, 708, 698, 309, 953, 637, 621, 660, 624, 338, 1194, 725, 678, 563, 546, 313, 1123, 663, 605, 642, 512, 343, 1, 1028, 859, 698, 697, 622, 392, 1352, 707, 774, 765, 799, 360, 1, 1112, 570, 706, 554, 541, 432, 3, 936, 668, 624, 640, 369, 919, 728, 638, 619, 474, 314, 1087, 706, 666, 675, 512, 317, 113, 1117, 657, 561, 572, 352, 919, 633, 590, 701, 645, 353, 944, 592, 577, 542, 538, 271, 188]}, {"label": "RKTBLO", "color": "#f0883e", "data": [0, 17, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 19, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 32, 0, 0, 0, 0, 0, 0, 25, 0, 0, 0, 0, 0, 24, 0, 0, 0, 0, 0, 26, 0, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 20, 0, 0, 0, 0, 0, 18, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 20, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 19, 0, 0, 0, 0, 0, 0, 0, 19, 0, 0, 0, 15, 0, 0, 0, 0, 0, 35, 0, 0]}, {"label": "JHVTEC", "color": "#39c5cf", "data": [235, 36, 0, 294, 164, 110, 178, 57, 0, 458, 193, 151, 11, 10, 0, 528, 80, 10, 145, 0, 0, 151, 276, 85, 243, 77, 0, 298, 103, 114, 264, 13, 0, 0, 486, 100, 88, 111, 29, 0, 297, 67, 135, 158, 141, 0, 0, 207, 161, 134, 251, 174, 0, 265, 135, 175, 127, 140, 0, 75, 366, 138, 120, 102, 0, 498, 238, 73, 106, 0, 0, 0, 378, 96, 297, 0, 0, 379, 150, 47, 70, 106, 0, 400, 90, 99, 116, 0, 0, 408, 165, 129, 217, 10, 0, 9, 405, 183, 69, 144, 0, 0, 48, 269, 81, 180, 185, 0, 68, 322, 109, 152, 100, 0, 0, 318, 111, 85, 193, 0, 0, 0, 216, 299, 75, 21, 0, 323, 142, 60, 113, 140, 0, 256, 77, 63, 179, 6, 0, 0, 506, 66, 237, 0, 0, 0, 186, 302, 152, 18, 0, 187, 156, 267, 133, 0, 0, 0]}], "weekly_dates": ["2026-W25", "2026-W26", "2026-W27", "2026-W28", "2026-W29", "2026-W30", "2026-W31", "2026-W32", "2026-W33", "2026-W34", "2026-W35", "2026-W36", "2026-W37", "2026-W38", "2026-W39", "2026-W40", "2026-W41", "2026-W42", "2026-W43", "2026-W44", "2026-W45", "2026-W46", "2026-W47", "2026-W48", "2026-W49", "2026-W50"], "weekly_vol_ds": [{"label": "Vqrhel", "color": "#a371f7", "data": [15397, 29593, 27257, 31470, 30699, 41124, 31674, 22653, 36185, 29880, 37048, 22599, 25632, 29034, 35867, 23311, 33093, 33803, 38095, 27708, 25738, 33248, 41000, 40544, 21321, 36997]}, {"label": "WQD", "color": "#58a6ff", "data": [1030, 2113, 3400, 2341, 2395, 2515, 2170, 2836, 3724, 3642, 3153, 2043, 1644, 2831, 3247, 2898, 2868, 2987, 3058, 4025, 2116, 3289, 3645, 3894, 4478, 5085]}, {"label": "MZPLR", "color": "#3fb950", "data": [1552, 3624, 4555, 3877, 4195, 4778, 3369, 3828, 4452, 4399, 4191, 3481, 3601, 4139, 4540, 4448, 3955, 3837, 4963, 3775, 3552, 3272, 3229, 2851, 3863, 3078]}, {"label": "RKTBLO", "color": "#f0883e", "data": [786, 828, 0, 2868, 1176, 552, 1299, 2360, 1385, 1347, 1348, 1613, 585, 344, 304, 736, 567, 339, 1051, 1003, 1253, 1025, 2183, 0, 2883, 1459]}, {"label": "JHVTEC", "color": "#39c5cf", "data": [2070, 11625, 9473, 10857, 12395, 11535, 11980, 10973, 12734, 9479, 12220, 10680, 11952, 12556, 10672, 15428, 8953, 9867, 11852, 7559, 8475, 10384, 11160, 10248, 8894, 10899]}], "weekly_cnt_ds": [{"label": "Vqrhel", "color": "#a371f7", "data": [28, 56, 45, 49, 44, 61, 52, 45, 56, 53, 64, 27, 44, 49, 60, 44, 65, 64, 82, 39, 39, 49, 48, 54, 26, 47]}, {"label": "WQD", "color": "#58a6ff", "data": [1030, 2113, 3400, 2341, 2395, 2515, 2170, 2836, 3724, 3642, 3153, 2043, 1644, 2831, 3247, 2898, 2868, 2987, 3058, 4025, 2100, 3041, 3645, 3894, 4160, 5085]}, {"label": "MZPLR", "color": "#3fb950", "data": [1552, 3624, 4555, 3877, 4195, 4778, 3369, 3828, 4198, 4399, 4191, 3481, 3601, 3624, 3348, 4448, 3955, 3837, 4963, 3355, 3552, 3272, 4104, 2851, 3863, 3078]}, {"label": "RKTBLO", "color": "#f0883e", "data": [14, 18, 0, 32, 14, 15, 13, 32, 18, 24, 26, 20, 20, 15, 14, 15, 14, 19, 16, 10, 14, 29, 23, 0, 34, 30]}, {"label": "JHVTEC", "color": "#39c5cf", "data": [232, 862, 840, 653, 847, 784, 772, 695, 825, 835, 726, 901, 728, 779, 597, 917, 864, 828, 724, 764, 584, 827, 746, 718, 789, 704]}], "monthly_vol_ds": [{"label": "Vqrhel", "color": "#a371f7", "data": [61297, 145181, 123734, 130022, 165350, 144052, 66005]}, {"label": "WQD", "color": "#58a6ff", "data": [4893, 10992, 14254, 12658, 12880, 15567, 8151]}, {"label": "MZPLR", "color": "#3fb950", "data": [6256, 16345, 15683, 13836, 16458, 12822, 7473]}, {"label": "RKTBLO", "color": "#f0883e", "data": [1850, 6238, 7098, 2559, 3361, 5678, 2798]}, {"label": "JHVTEC", "color": "#39c5cf", "data": [19357, 40785, 52605, 50923, 38965, 42231, 20814]}], "monthly_cnt_ds": [{"label": "Vqrhel", "color": "#a371f7", "data": [105, 240, 264, 238, 231, 209, 93]}, {"label": "WQD", "color": "#58a6ff", "data": [4893, 10992, 14254, 9599, 12880, 13149, 8151]}, {"label": "MZPLR", "color": "#3fb950", "data": [6256, 16345, 14905, 14014, 18373, 16639, 7473]}, {"label": "RKTBLO", "color": "#f0883e", "data": [37, 78, 98, 58, 68, 85, 57]}, {"label": "JHVTEC", "color": "#39c5cf", "data": [1354, 3924, 4229, 3498, 3251, 2616, 1222]}]};
+let currentView = 'weekly';
+
+function gridColor() { return document.documentElement.getAttribute('data-theme') === 'light' ? '#e5e7eb' : '#21262d'; }
+function muteColor() { return document.documentElement.getAttribute('data-theme') === 'light' ? '#57606a' : '#8b949e'; }
+
+Chart.defaults.color       = muteColor();
+Chart.defaults.font.family = "'Inter',sans-serif";
+Chart.defaults.font.size   = 11;
+Chart.defaults.plugins.tooltip.padding = 8;
+
+function mk(id, cfg) { return new Chart(document.getElementById(id), cfg); }
+
+// Rolling average utility
+function rollingAvg(arr, n) {
+  return arr.map((_, i) => {
+    const win = arr.slice(Math.max(0, i - n + 1), i + 1).filter(v => v != null);
+    if (win.length < Math.min(n, 3)) return null;
+    return Math.round(win.reduce((a,b)=>a+b,0)/win.length * 10) / 10;
+  });
+}
+
+// Trend line: sum all channels per time point, then rolling avg
+function trendDataset(datasets, n, label) {
+  const totals = datasets[0].data.map((_, i) =>
+    datasets.reduce((sum, ds) => sum + (ds.data[i] || 0), 0)
+  );
+  return {
+    label: label,
+    data: rollingAvg(totals, n),
+    type: 'line',
+    borderColor: 'rgba(255,255,255,0.55)',
+    borderWidth: 1.5,
+    pointRadius: 0,
+    tension: 0.3,
+    spanGaps: true,
+    order: -1,
+  };
+}
+
+// ── SLA Heatmap ───────────────────────────────────────────
+function slaHeatColor(pct) {
+  const light = document.documentElement.getAttribute('data-theme') === 'light';
+  if (pct == null) return {bg:'transparent', fg:'var(--bd)'};
+  if (pct >= 99) return light ? {bg:'#dcfce7', fg:'#15803d'} : {bg:'#1e4d2b', fg:'#3fb950'};
+  if (pct >= 95) return light ? {bg:'#fef9c3', fg:'#854d0e'} : {bg:'#4d3a0e', fg:'#d29922'};
+  return light ? {bg:'#fee2e2', fg:'#991b1b'} : {bg:'#4d1010', fg:'#f85149'};
+}
+
+function buildSlaHeatmap(labels, datasets) {
+  const wrap = document.getElementById('slaHeatmap');
+  // Show last 20 periods max to keep it readable; user can see more via wider screen
+  const maxCols = 20;
+  const sl = labels.length > maxCols ? labels.slice(-maxCols) : labels;
+  const offset = labels.length - sl.length;
+
+  let html = '<table class="heat-tbl"><thead><tr><th class="heat-ch-col"></th>';
+  sl.forEach(l => html += `<th>${l}</th>`);
+  html += '</tr></thead><tbody>';
+
+  datasets.forEach(ds => {
+    html += `<tr><td class="heat-ch-col" style="color:${D.ch_colors[D.ch_names.indexOf(ds.label)] || '#58a6ff'}">${ds.label}</td>`;
+    const slicedData = ds.data.slice(offset);
+    slicedData.forEach(v => {
+      const c = slaHeatColor(v);
+      if (v == null) {
+        html += `<td class="heat-null">—</td>`;
+      } else {
+        html += `<td class="heat-cell" style="background:${c.bg};color:${c.fg}">${v}%</td>`;
+      }
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+
+buildSlaHeatmap(D.weekly_sla_keys, D.weekly_sla_ds);
+
+// ── Per-Channel Volume Charts ─────────────────────────────
+const CH_DEFS = [
+  {name:'Vqrhel', id:'cChVqrhel', trend:true},
+  {name:'WQD',      id:'cChWQD',     trend:true},
+  {name:'MZPLR',     id:'cChMZPLR',    trend:true},
+  {name:'JHVTEC',      id:'cChJHVTEC',     trend:true},
+  {name:'RKTBLO',  id:'cChRKTBLO', trend:true},
+];
+const chCharts = {};
+
+function buildChDatasets(chName, chColor, volDs, nRolling, includeTrend) {
+  const ds = volDs.find(d => d.label === chName);
+  const data = ds ? ds.data : [];
+  const bars = {
+    label: chName,
+    type: 'bar',
+    data: data,
+    backgroundColor: chColor + '55',
+    borderColor: chColor,
+    borderWidth: 1,
+    borderRadius: 3,
+  };
+  if (!includeTrend) return [bars];
+  return [bars, {
+    label: nRolling===7 ? '7-day avg' : nRolling===4 ? '4-wk avg' : 'Trend',
+    type: 'line',
+    data: rollingAvg(data, nRolling),
+    borderColor: chColor,
+    borderWidth: 2,
+    pointRadius: 0,
+    tension: 0.4,
+    fill: false,
+  }];
+}
+
+function initOrUpdateChannelCharts(volDs, labels, nRolling) {
+  CH_DEFS.forEach(ch => {
+    const idx   = D.ch_names.indexOf(ch.name);
+    const color = idx >= 0 ? D.ch_colors[idx] : '#58a6ff';
+    const ds    = buildChDatasets(ch.name, color, volDs, nRolling, ch.trend);
+    if (chCharts[ch.name]) {
+      chCharts[ch.name].destroy();
+      delete chCharts[ch.name];
+    }
+    chCharts[ch.name] = mk(ch.id, {
+      type: 'bar',
+      data: {labels: labels, datasets: ds},
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: {display: false},
+          tooltip: {mode:'index', intersect:false},
+        },
+        scales: {
+          x: {grid:{color:gridColor()}, ticks:{maxRotation:45, maxTicksLimit:12, font:{size:10}}},
+          y: {grid:{color:gridColor()}, ticks:{callback: v => v>=1000 ? Math.round(v/1000)+'k' : v}},
+        }
+      }
+    });
+  });
+}
+
+initOrUpdateChannelCharts(D.weekly_cnt_ds, D.weekly_dates, 4);
+
+// ── View Toggle ───────────────────────────────────────────
+const VIEW_CONFIG = {
+  daily: {
+    slaLabels: D.daily_sla_dates,
+    slaDs:     D.daily_sla_ds,
+    slaTxt:    'Daily SLA % by Channel',
+    volLabels: D.daily_dates,
+    volDs_cnt: D.daily_cnt_ds,
+    volDs_qty: D.daily_vol_ds,
+    nRolling:  7,
+  },
+  weekly: {
+    slaLabels: D.weekly_sla_keys,
+    slaDs:     D.weekly_sla_ds,
+    slaTxt:    'Weekly SLA % by Channel',
+    slaTag:    D.weekly_sla_keys.length + ' weeks',
+    volLabels: D.weekly_dates,
+    volDs_cnt: D.weekly_cnt_ds,
+    volDs_qty: D.weekly_vol_ds,
+    nRolling:  4,
+  },
+  monthly: {
+    slaLabels: D.mo_keys,
+    slaDs:     D.monthly_sla_ds,
+    slaTxt:    'Monthly SLA % by Channel',
+    slaTag:    D.mo_keys.length + ' months',
+    volLabels: D.mo_keys,
+    volDs_cnt: D.monthly_cnt_ds,
+    volDs_qty: D.monthly_vol_ds,
+    nRolling:  4,
+  },
+};
+
+function getVolDs(cfg) {
+  return volMetric === 'cnt' ? cfg.volDs_cnt : cfg.volDs_qty;
+}
+
+function setVolMetric(m) {
+  volMetric = m;
+  document.querySelectorAll('#volMetricToggle .tgl-btn').forEach(btn => {
+    btn.classList.toggle('active', (m === 'cnt' && btn.textContent === 'Orders') || (m === 'qty' && btn.textContent === 'QTY'));
+  });
+  if (currentView === 'daily') {
+    applyDailyView();
+  } else {
+    const cfg = VIEW_CONFIG[currentView];
+    initOrUpdateChannelCharts(getVolDs(cfg), cfg.volLabels, cfg.nRolling);
+  }
+}
+
+let dailyRange = 30;    // default: last 30 days
+let volMetric  = 'cnt'; // 'cnt' = order count, 'qty' = unit quantity
+
+function sliceByRange(arr, n) {
+  return n > 0 ? arr.slice(-n) : arr;
+}
+
+function sliceDsData(ds, n) {
+  return ds.map(d => ({ ...d, data: n > 0 ? d.data.slice(-n) : d.data }));
+}
+
+function setDailyRange(n) {
+  dailyRange = n;
+  document.querySelectorAll('#rangeToggle .tgl-btn').forEach(btn => {
+    const lbl = btn.textContent;
+    const match = n === 0 ? lbl === 'All' : lbl === n + 'D';
+    btn.classList.toggle('active', match);
+  });
+  if (currentView === 'daily') applyDailyView();
+}
+
+function applyDailyView() {
+  const cfg  = VIEW_CONFIG.daily;
+  const n    = dailyRange;
+  const slaL = sliceByRange(cfg.slaLabels, n);
+  const volL = sliceByRange(cfg.volLabels, n);
+  const slaD = sliceDsData(cfg.slaDs, n);
+  const volD = sliceDsData(getVolDs(cfg), n);
+  const tag  = n > 0 ? 'Last ' + n + ' days' : cfg.slaLabels.length + ' days';
+
+  buildSlaHeatmap(slaL, slaD);
+  initOrUpdateChannelCharts(volD, volL, cfg.nRolling);
+
+  document.getElementById('slaTitleText').textContent = 'Daily SLA % by Channel';
+  document.getElementById('slaCountTag').textContent  = tag;
+}
+
+function setView(view) {
+  currentView = view;
+  const rangeEl = document.getElementById('rangeToggle');
+  rangeEl.style.display = view === 'daily' ? '' : 'none';
+
+  if (view === 'daily') {
+    applyDailyView();
+    document.getElementById('viewLabel').textContent = 'Daily view';
+  } else {
+    const cfg    = VIEW_CONFIG[view];
+    const prefix = view.charAt(0).toUpperCase() + view.slice(1);
+
+    buildSlaHeatmap(cfg.slaLabels, cfg.slaDs);
+    initOrUpdateChannelCharts(getVolDs(cfg), cfg.volLabels, cfg.nRolling);
+
+    document.getElementById('slaTitleText').textContent = cfg.slaTxt;
+    document.getElementById('slaCountTag').textContent  = cfg.slaTag;
+    document.getElementById('viewLabel').textContent    = prefix + ' view';
+  }
+
+  document.querySelectorAll('#mainToggle .tgl-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.toLowerCase() === view);
+  });
+}
+
+$(function(){
+  if($('#tAlerts tbody tr').length){
+    $('#tAlerts').DataTable({
+      pageLength:25, order:[],
+      scrollX:true,
+      dom:"<'row'<'col-sm-4'l><'col-sm-8'f>>t<'row mt-2'<'col-sm-5'i><'col-sm-7'p>>",
+      language:{search:'',searchPlaceholder:'Filter...'}
+    });
+  }
+});
+
+(function(){
+  var t = localStorage.getItem('pa_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  var btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = t === 'dark' ? '☀' : '☽';
+})();
+function refreshCharts() {
+  const gc = gridColor();
+  const tc = muteColor();
+  Chart.defaults.color = tc;
+  Object.values(chCharts).forEach(ch => {
+    ch.options.scales.x.grid.color = gc;
+    ch.options.scales.y.grid.color = gc;
+    ch.options.scales.x.ticks.color = tc;
+    ch.options.scales.y.ticks.color = tc;
+    ch.update('none');
+  });
+  const vc = VIEW_CONFIG[currentView];
+  buildSlaHeatmap(vc.slaLabels, vc.slaDs);
+  // Sync 3PL B charts and heatmap to new theme
+  if (window.PB_CHARTS) {
+    const dgc = pbGridColor();
+    window.PB_CHARTS.forEach(function(ch) {
+      if (ch.options && ch.options.scales) {
+        if (ch.options.scales.x) ch.options.scales.x.grid.color = dgc;
+        if (ch.options.scales.y) ch.options.scales.y.grid.color = dgc;
+      }
+      ch.update('none');
+    });
+  }
+  if (typeof buildPbSlaHeatmap === 'function' && typeof pbCurrentView !== 'undefined') {
+    if (pbCurrentView === 'daily') {
+      applyPbDailyView();
+    } else {
+      var pbCfg = PB_VIEW_CONFIG[pbCurrentView];
+      if (pbCfg) buildPbSlaHeatmap(pbCfg.slaLabels, pbCfg.slaDs);
+    }
+  }
+}
+
+function toggleTheme(){
+  var cur  = document.documentElement.getAttribute('data-theme') || 'dark';
+  var next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('pa_theme', next);
+  document.getElementById('themeBtn').textContent = next === 'dark' ? '☀' : '☽';
+  refreshCharts();
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  // Charts rendered inside a hidden panel need a resize once visible
+  if (window.PB_CHARTS) window.PB_CHARTS.forEach(function(c) { c.resize(); });
+  Object.values(chCharts).forEach(function(c) { c.resize(); });
+}
+</script>
+</body>
+</html>

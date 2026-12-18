@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3PL Inbound Forecast Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.50.0/dist/apexcharts.min.js"></script>
+<style>
+:root {
+  --bg:#07080f; --card:#0d0f1a; --bg3:#111420; --bg4:#161929;
+  --border:rgba(255,255,255,.06); --border-hi:rgba(6,182,212,.3);
+  --text:#e2e8f0; --muted:#64748b;
+  --accent:#06b6d4; --accent-d:rgba(6,182,212,.10);
+  --red:#ef4444; --red-d:rgba(239,68,68,.15);
+  --orn:#f97316; --orn-d:rgba(249,115,22,.15);
+  --grn:#10b981; --grn-d:rgba(16,185,129,.15);
+  --amb:#f59e0b;
+  --pa:#f97316; --pb:#facc15;
+  --r:12px; --hdr:rgba(7,8,15,.92);
+}
+[data-theme="light"] {
+  --bg:#f0f4f8; --card:#ffffff; --bg3:#e8edf3; --bg4:#dde4ed;
+  --border:rgba(148,163,184,.2); --border-hi:rgba(205,4,11,.3);
+  --text:#0f172a; --muted:#64748b;
+  --accent:#cd040b; --accent-d:rgba(205,4,11,.08);
+  --hdr:rgba(240,244,248,.94);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-size:14px;line-height:1.5;min-height:100vh}
+
+/* ── Header ── */
+.hdr{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:56px;background:var(--hdr);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.hdr-brand{display:flex;align-items:center;gap:10px}
+.hdr-logo{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;letter-spacing:-.3px;background:linear-gradient(130deg,#e2e8f0 0%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+[data-theme="light"] .hdr-logo{background:linear-gradient(130deg,#0f172a 0%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text}
+.hdr-badge{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(6,182,212,.25);padding:3px 8px;border-radius:20px;background:var(--accent-d)}
+[data-theme="light"] .hdr-badge{border-color:rgba(205,4,11,.3)}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.hdr-ts{font-size:.76rem;color:var(--muted)}
+.live{width:7px;height:7px;border-radius:50%;background:var(--grn);box-shadow:0 0 8px var(--grn);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.theme-btn{width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:.2s}
+.theme-btn:hover{border-color:var(--accent);background:var(--accent-d)}
+
+/* ── Layout ── */
+.main{max-width:1640px;margin:0 auto;padding:20px 24px 52px}
+.section-title{display:flex;align-items:center;gap:10px;margin:28px 0 14px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.section-title::before{content:'';width:14px;height:1px;background:var(--accent);opacity:.7}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:var(--border-hi);box-shadow:0 0 24px rgba(6,182,212,.04)}
+.chead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px;flex-wrap:wrap}
+.ctitle{font-family:'Space Grotesk',sans-serif;font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+.csub{font-size:.7rem;color:var(--muted)}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.anim-in{animation:fu .38s ease both}
+
+/* ── Scorecard ── */
+.scorecard{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sc-col{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;transition:border-color .2s,box-shadow .2s}
+.sc-col:hover{border-color:var(--border-hi);box-shadow:0 0 24px rgba(6,182,212,.04)}
+.sc-lbl{font-family:'Space Grotesk',sans-serif;font-size:.96rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin-bottom:14px}
+.sc-body{display:flex;align-items:center;gap:16px}
+.sc-gauge-wrap{flex-shrink:0;display:flex;flex-direction:column;align-items:center}
+.sc-ytd-label{font-size:.67rem;color:var(--muted);text-align:center;margin-top:3px;letter-spacing:.02em;white-space:nowrap}
+.sc-stats{flex:1;min-width:0}
+.sc-ytd-vol{font-size:.92rem;font-weight:500;color:var(--text);margin-bottom:10px}
+.sc-ytd-of{color:var(--muted);font-weight:400}
+.sc-divider{height:1px;background:var(--border);margin-bottom:10px}
+.sc-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px}
+.sc-row:last-child{margin-bottom:0}
+.sc-rl{font-size:.82rem;color:var(--muted);white-space:nowrap}
+.sc-tag{font-size:.82rem;color:var(--muted);font-weight:500;margin-left:4px}
+.sc-val{font-size:1.08rem;font-weight:700;flex-shrink:0;line-height:1}
+.sc-val-grn{color:var(--grn)} .sc-val-red{color:var(--red)}
+.sc-val-orn{color:var(--orn)} .sc-val-gray{color:var(--muted)}
+
+/* ── Legend ── */
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.72rem;color:var(--muted)}
+.li{display:flex;align-items:center;gap:5px}
+.ld{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+
+/* ── Pill toggle switch ── */
+.view-switch{position:relative;display:inline-flex;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:3px;gap:0}
+.vs-pill{position:absolute;border-radius:6px;background:var(--card);border:1px solid var(--border-hi);box-shadow:0 1px 5px rgba(0,0,0,.3);pointer-events:none;z-index:1}
+.vs-opt{position:relative;z-index:2;display:flex;align-items:center;gap:5px;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:5px 13px;border-radius:6px;border:none;background:transparent;color:var(--muted);cursor:pointer;transition:color .15s;white-space:nowrap;font-family:'Inter',sans-serif}
+.vs-opt.active{color:var(--accent)}
+.vs-opt:hover:not(.active){color:var(--text)}
+
+/* ── Grid layouts ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid21{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+
+/* ── Delta table ── */
+.tbl{width:100%;border-collapse:collapse;font-size:.88rem}
+.tbl th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+.tbl td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.03)}
+[data-theme="light"] .tbl td{border-bottom:1px solid rgba(0,0,0,.04)}
+.tbl tr:hover td{background:rgba(255,255,255,.03)}
+[data-theme="light"] .tbl tr:hover td{background:rgba(0,0,0,.02)}
+.clr-p{color:var(--grn)} .clr-n{color:var(--red)}
+
+/* ── Footer ── */
+.footer{text-align:center;font-size:.7rem;color:var(--muted);margin-top:36px}
+
+@media(max-width:960px){.scorecard,.grid2,.grid21,.grid3{grid-template-columns:1fr}}
+@media(max-width:768px){.hdr-badge{display:none}.hdr-ts{font-size:.65rem}.main{padding:14px 16px 40px}}
+@media(max-width:600px){.hdr{padding:0 12px}.hdr-logo{font-size:14px}.hdr-ts{display:none}.main{padding:10px 10px 36px}.card,.sc-col{padding:12px 12px}.vs-opt{padding:4px 8px;font-size:.64rem;letter-spacing:.03em}.section-title{margin:20px 0 10px;font-size:.66rem}.ctitle{font-size:.68rem}.tbl{font-size:.78rem}.tbl th,.tbl td{padding:5px 6px}}
+.demo-banner-x{background:linear-gradient(90deg,rgba(139,92,246,.18),rgba(109,40,217,.22));border-bottom:1px solid rgba(139,92,246,.35);padding:8px 24px;font:500 12px/1.4 Inter,system-ui,sans-serif;color:#c4b5fd;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;position:relative;z-index:300}.demo-banner-x a{color:#a78bfa;text-decoration:none;font-weight:600;border-bottom:1px solid rgba(167,139,250,.4)}</style>
+</head>
+<body>
+<div class="demo-banner-x"><span>Demo build - all names, SKUs, quantities and costs are synthetic.</span><a href="../../index.html" target="_top">&larr; Portfolio</a></div>
+
+<header class="hdr">
+  <a href="../../index.html" target="_top" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.5;color:inherit;text-decoration:none;padding:4px 10px;border:1px solid currentColor;border-radius:6px;transition:opacity .15s;flex-shrink:0;white-space:nowrap" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.5'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Hub</a>
+  <div class="hdr-brand">
+    <div class="hdr-logo">3PL Inbound Forecast Analysis</div>
+    <div class="hdr-badge">Inbound &nbsp;&middot;&nbsp; Wk50</div>
+  </div>
+  <div class="hdr-right">
+    <div class="live"></div>
+    <div class="hdr-ts">As of 12/15/2026 &nbsp;&middot;&nbsp; 49 wks complete</div>
+    <button class="theme-btn" onclick="toggleTheme()" title="Toggle theme">&#9728;</button>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ── 1. Scorecard ── -->
+  <div class="section-title">YTD Receiving Progress</div>
+  <div class="scorecard">
+  <div class="sc-col">
+    <div class="sc-lbl" style="color:#06b6d4">Total Network</div>
+    <div class="sc-body">
+      <div class="sc-gauge-wrap"><svg viewBox="0 0 120 120" width="118" height="118"><circle cx="60" cy="60" r="46" fill="none" stroke="var(--bg3)" stroke-width="10"/><circle cx="60" cy="60" r="46" fill="none" stroke="#06b6d4" stroke-width="10" stroke-dasharray="211.0 78.0" stroke-linecap="round" transform="rotate(-90 60 60)"/><text x="60" y="67" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="20" font-weight="700" fill="#06b6d4">90.8%</text></svg></div>
+      <div class="sc-stats">
+        <div class="sc-ytd-vol">3.62M <span class="sc-ytd-of">of</span> 3.81M</div>
+        <div class="sc-divider"></div>
+        <div class="sc-row">
+          <span class="sc-rl">Last Wk <span class="sc-tag">Wk49</span></span>
+          <span class="sc-val sc-val-red">83.6%</span>
+        </div>
+        <div class="sc-row">
+          <span class="sc-rl">MTD <span class="sc-tag">Dec</span></span>
+          <span class="sc-val sc-val-red">42.3%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sc-col">
+    <div class="sc-lbl" style="color:#f97316">3PL A</div>
+    <div class="sc-body">
+      <div class="sc-gauge-wrap"><svg viewBox="0 0 120 120" width="118" height="118"><circle cx="60" cy="60" r="46" fill="none" stroke="var(--bg3)" stroke-width="10"/><circle cx="60" cy="60" r="46" fill="none" stroke="#f97316" stroke-width="10" stroke-dasharray="203.7 85.4" stroke-linecap="round" transform="rotate(-90 60 60)"/><text x="60" y="67" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="20" font-weight="700" fill="#f97316">90.2%</text></svg></div>
+      <div class="sc-stats">
+        <div class="sc-ytd-vol">2.26M <span class="sc-ytd-of">of</span> 2.46M</div>
+        <div class="sc-divider"></div>
+        <div class="sc-row">
+          <span class="sc-rl">Last Wk <span class="sc-tag">Wk49</span></span>
+          <span class="sc-val sc-val-red">84.7%</span>
+        </div>
+        <div class="sc-row">
+          <span class="sc-rl">MTD <span class="sc-tag">Dec</span></span>
+          <span class="sc-val sc-val-red">45.1%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sc-col">
+    <div class="sc-lbl" style="color:#facc15">3PL B</div>
+    <div class="sc-body">
+      <div class="sc-gauge-wrap"><svg viewBox="0 0 120 120" width="118" height="118"><circle cx="60" cy="60" r="46" fill="none" stroke="var(--bg3)" stroke-width="10"/><circle cx="60" cy="60" r="46" fill="none" stroke="#facc15" stroke-width="10" stroke-dasharray="224.8 64.3" stroke-linecap="round" transform="rotate(-90 60 60)"/><text x="60" y="67" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="17" font-weight="700" fill="#facc15">101.5%</text></svg></div>
+      <div class="sc-stats">
+        <div class="sc-ytd-vol">1.36M <span class="sc-ytd-of">of</span> 1.35M</div>
+        <div class="sc-divider"></div>
+        <div class="sc-row">
+          <span class="sc-rl">Last Wk <span class="sc-tag">Wk49</span></span>
+          <span class="sc-val sc-val-red">79.3%</span>
+        </div>
+        <div class="sc-row">
+          <span class="sc-rl">MTD <span class="sc-tag">Dec</span></span>
+          <span class="sc-val sc-val-red">39.9%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- ── 2. Weekly (3-tab toggle) ── -->
+  <div class="section-title">Weekly Detail &mdash; Total Network</div>
+  <div class="card" id="weeklyCard">
+    <div class="chead">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div class="ctitle" id="weeklyCardTitle">Weekly Accuracy % &nbsp;&middot;&nbsp; Goal: 90&ndash;110%</div>
+        <div class="legend" id="weeklyLegend">
+          <div class="li"><div class="ld" style="background:rgba(16,185,129,.8)"></div>On Target</div>
+          <div class="li"><div class="ld" style="background:rgba(239,68,68,.8)"></div>Under</div>
+          <div class="li"><div class="ld" style="background:rgba(249,115,22,.8)"></div>Over</div>
+        </div>
+      </div>
+      <div class="view-switch" id="viewSwitch">
+        <div class="vs-pill" id="vsPill"></div>
+        <button class="vs-opt active" id="tab-bar"  onclick="switchView('bar')" >&#9644; Accuracy</button>
+        <button class="vs-opt"        id="tab-var"  onclick="switchView('var')" >&Delta; Variance</button>
+        <button class="vs-opt"        id="tab-heat" onclick="switchView('heat')">&#9635; Heatmap</button>
+      </div>
+    </div>
+    <div id="view-bar">
+      <div style="overflow-x:auto">
+        <div style="min-width:2040px;height:300px;position:relative">
+          <canvas id="chartWeekly"></canvas>
+        </div>
+      </div>
+    </div>
+    <div id="view-var" style="display:none">
+      <div style="overflow-x:auto">
+        <div style="min-width:2040px;height:300px;position:relative">
+          <canvas id="chartVariance"></canvas>
+        </div>
+      </div>
+    </div>
+    <div id="view-heat" style="display:none">
+      <div id="chartHeatmap"></div>
+    </div>
+  </div>
+
+  <!-- ── 2b. Weekly Detail — 3PL A + 3PL B side-by-side ── -->
+  <div class="grid2" style="margin-top:16px">
+
+    <!-- 3PL A Weekly Card -->
+    <div class="card" id="pa-weeklyCard">
+      <div class="chead">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <div class="ctitle" id="pa-weeklyCardTitle" style="color:var(--pa)">3PL A &mdash; Weekly Accuracy % &nbsp;&middot;&nbsp; Goal: 90&ndash;110%</div>
+        </div>
+        <div class="view-switch" id="pa-viewSwitch">
+          <div class="vs-pill" id="pa-vsPill"></div>
+          <button class="vs-opt active" id="pa-tab-bar"  onclick="switchViewPa('bar')" >&#9644; Accuracy</button>
+          <button class="vs-opt"        id="pa-tab-var"  onclick="switchViewPa('var')" >&Delta; Variance</button>
+          <button class="vs-opt"        id="pa-tab-heat" onclick="switchViewPa('heat')">&#9635; Heatmap</button>
+        </div>
+      </div>
+      <div id="pa-view-bar">
+        <div style="height:260px;position:relative">
+          <canvas id="chartPaWeekly"></canvas>
+        </div>
+      </div>
+      <div id="pa-view-var" style="display:none">
+        <div style="height:260px;position:relative">
+          <canvas id="chartPaVariance"></canvas>
+        </div>
+      </div>
+      <div id="pa-view-heat" style="display:none">
+        <div id="chartPaHeatmap"></div>
+      </div>
+    </div>
+
+    <!-- 3PL B Weekly Card -->
+    <div class="card" id="pb-weeklyCard">
+      <div class="chead">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <div class="ctitle" id="pb-weeklyCardTitle" style="color:var(--pb)">3PL B &mdash; Weekly Accuracy % &nbsp;&middot;&nbsp; Goal: 90&ndash;110%</div>
+        </div>
+        <div class="view-switch" id="pb-viewSwitch">
+          <div class="vs-pill" id="pb-vsPill"></div>
+          <button class="vs-opt active" id="pb-tab-bar"  onclick="switchViewPb('bar')" >&#9644; Accuracy</button>
+          <button class="vs-opt"        id="pb-tab-var"  onclick="switchViewPb('var')" >&Delta; Variance</button>
+          <button class="vs-opt"        id="pb-tab-heat" onclick="switchViewPb('heat')">&#9635; Heatmap</button>
+        </div>
+      </div>
+      <div id="pb-view-bar">
+        <div style="height:260px;position:relative">
+          <canvas id="chartPbWeekly"></canvas>
+        </div>
+      </div>
+      <div id="pb-view-var" style="display:none">
+        <div style="height:260px;position:relative">
+          <canvas id="chartPbVariance"></canvas>
+        </div>
+      </div>
+      <div id="pb-view-heat" style="display:none">
+        <div id="chartPbHeatmap"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── 3. Monthly % + Supply Plan ── -->
+  <div class="section-title">Monthly Accuracy Trend &mdash; Total Network</div>
+  <div class="grid21">
+    <div class="card">
+      <div class="chead">
+        <div class="ctitle">Monthly % (30-Day Lag) &nbsp;&middot;&nbsp; Goal: 90&ndash;110%</div>
+        <div class="legend">
+          <div class="li"><div class="ld" style="background:var(--amb);border-radius:50%"></div>4-Month Rolling Avg</div>
+        </div>
+      </div>
+      <canvas id="chartMonthly" height="85"></canvas>
+      <div style="margin-top:6px;font-size:12px;color:var(--muted)">* 4M Rolling Avg &mdash; calculated from monthly data &nbsp;&middot;&nbsp; rising = over-forecast trend, falling = under-forecast trend</div>
+    </div>
+    <div class="card">
+      <div class="chead">
+        <div>
+          <div class="ctitle">Forecast Revision: <span style="color:var(--muted)">Nov</span> &rarr; <span style="color:var(--accent)">Dec</span></div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:3px">Week-over-week planning change vs prior month plan</div>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th style="width:20%">Month</th><th style="width:25%">3PL A &Delta; (wk)</th><th style="width:25%">3PL B &Delta; (wk)</th><th style="width:30%">Total &Delta; (wk)</th></tr></thead>
+        <tbody><tr><td colspan="4" style="color:var(--muted);text-align:center">No delta data</td></tr></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 4. Monthly Volume: Forecast vs Actual ── -->
+  <div class="section-title">Monthly Volume &mdash; Forecast vs Actual Received</div>
+  <div class="card">
+    <div class="chead">
+      <div class="ctitle">Total Network &mdash; M. Forecast (30D Lag) vs System Received</div>
+      <div class="legend">
+        <div class="li"><div class="ld" style="background:rgba(100,116,139,.55)"></div>Forecast (30D Lag)</div>
+        <div class="li"><div class="ld" style="background:rgba(6,182,212,.75)"></div>Received</div>
+      </div>
+    </div>
+    <div style="position:relative;height:220px"><canvas id="chartVolNet"></canvas></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <div class="chead">
+        <div class="ctitle">3PL A &mdash; Forecast vs Received</div>
+        <div class="legend">
+          <div class="li"><div class="ld" style="background:rgba(249,115,22,.35)"></div>Forecast</div>
+          <div class="li"><div class="ld" style="background:rgba(249,115,22,.8)"></div>Received</div>
+        </div>
+      </div>
+      <div style="position:relative;height:200px"><canvas id="chartVolPa"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="chead">
+        <div class="ctitle">3PL B &mdash; Forecast vs Received</div>
+        <div class="legend">
+          <div class="li"><div class="ld" style="background:rgba(250,204,21,.3)"></div>Forecast</div>
+          <div class="li"><div class="ld" style="background:rgba(250,204,21,.8)"></div>Received</div>
+        </div>
+      </div>
+      <div style="position:relative;height:200px"><canvas id="chartVolPb"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ── 5. 3PL Accuracy Breakdown ── -->
+  <div class="section-title">3PL Accuracy Breakdown</div>
+  <div class="grid21">
+    <div class="card">
+      <div class="chead">
+        <div class="ctitle">3PL A vs 3PL B &mdash; Monthly Accuracy %</div>
+        <div class="legend">
+          <div class="li"><div class="ld" style="background:var(--pa)"></div>3PL A</div>
+          <div class="li"><div class="ld" style="background:var(--pb)"></div>3PL B</div>
+        </div>
+      </div>
+      <canvas id="chartPaPb" height="105"></canvas>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+      <div class="ctitle">YTD Volume Mix</div>
+      <div style="width:200px;height:200px;position:relative">
+        <canvas id="chartDonut"></canvas>
+      </div>
+      <div class="legend" style="justify-content:center">
+        <div class="li"><div class="ld" style="background:var(--pa)"></div>3PL A &nbsp;65.4%</div>
+        <div class="li"><div class="ld" style="background:var(--pb)"></div>3PL B &nbsp;34.4%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">Generated 12/15/2026 &nbsp;&middot;&nbsp; Verizon Supply Chain Reverse Ops &nbsp;&middot;&nbsp; Portfolio demo</div>
+
+</main>
+
+<script>
+let isDark = true;
+
+function applyCjsDefaults() {
+  Chart.defaults.color       = isDark ? '#64748b' : '#94a3b8';
+  Chart.defaults.borderColor = isDark ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.07)';
+  Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+  Chart.defaults.font.size   = 13;
+}
+applyCjsDefaults();
+
+function gridColor() { return isDark ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.07)'; }
+function tickColor() { return isDark ? '#64748b' : '#94a3b8'; }
+function fmtVol(v) {
+  if (!v) return '—';
+  return v >= 1e6 ? (v/1e6).toFixed(2)+'M' : (v/1e3).toFixed(0)+'K';
+}
+
+// ── Weekly Accuracy Bar ───────────────────────────────────────────────────────
+const chartWeekly = new Chart(document.getElementById('chartWeekly').getContext('2d'), {
+  data: {
+    labels: ["Wk01", "Wk02", "Wk03", "Wk04", "Wk05", "Wk06", "Wk07", "Wk08", "Wk09", "Wk10", "Wk11", "Wk12", "Wk13", "Wk14", "Wk15", "Wk16", "Wk17", "Wk18", "Wk19", "Wk20", "Wk21", "Wk22", "Wk23", "Wk24", "Wk25", "Wk26", "Wk27", "Wk28", "Wk29", "Wk30", "Wk31", "Wk32", "Wk33", "Wk34", "Wk35", "Wk36", "Wk37", "Wk38", "Wk39", "Wk40", "Wk41", "Wk42", "Wk43", "Wk44", "Wk45", "Wk46", "Wk47", "Wk48", "Wk49", "Wk50", "Wk51"],
+    datasets: [
+      {
+        type: 'line', label: '_goal_top',
+        data: ["Wk01", "Wk02", "Wk03", "Wk04", "Wk05", "Wk06", "Wk07", "Wk08", "Wk09", "Wk10", "Wk11", "Wk12", "Wk13", "Wk14", "Wk15", "Wk16", "Wk17", "Wk18", "Wk19", "Wk20", "Wk21", "Wk22", "Wk23", "Wk24", "Wk25", "Wk26", "Wk27", "Wk28", "Wk29", "Wk30", "Wk31", "Wk32", "Wk33", "Wk34", "Wk35", "Wk36", "Wk37", "Wk38", "Wk39", "Wk40", "Wk41", "Wk42", "Wk43", "Wk44", "Wk45", "Wk46", "Wk47", "Wk48", "Wk49", "Wk50", "Wk51"].map(() => 110),
+        fill: { target: { value: 90 }, above: 'rgba(16,185,129,0.07)', below: 'rgba(0,0,0,0)' },
+        borderColor: 'rgba(16,185,129,0.4)', borderWidth: 1, borderDash: [5,4], pointRadius: 0, order: 0,
+      },
+      {
+        type: 'line', label: '_goal_bot',
+        data: ["Wk01", "Wk02", "Wk03", "Wk04", "Wk05", "Wk06", "Wk07", "Wk08", "Wk09", "Wk10", "Wk11", "Wk12", "Wk13", "Wk14", "Wk15", "Wk16", "Wk17", "Wk18", "Wk19", "Wk20", "Wk21", "Wk22", "Wk23", "Wk24", "Wk25", "Wk26", "Wk27", "Wk28", "Wk29", "Wk30", "Wk31", "Wk32", "Wk33", "Wk34", "Wk35", "Wk36", "Wk37", "Wk38", "Wk39", "Wk40", "Wk41", "Wk42", "Wk43", "Wk44", "Wk45", "Wk46", "Wk47", "Wk48", "Wk49", "Wk50", "Wk51"].map(() => 90),
+        fill: false,
+        borderColor: 'rgba(16,185,129,0.4)', borderWidth: 1, borderDash: [5,4], pointRadius: 0, order: 0,
+      },
+      {
+        type: 'bar', label: 'Weekly Accuracy',
+        data: [124.7, 110.0, 127.9, 97.5, 149.2, 96.9, 95.3, 89.6, 92.7, 94.6, 107.3, 95.4, 87.2, 85.6, 87.9, 78.0, 83.7, 83.4, 91.7, 93.5, 101.7, 99.9, 93.8, 105.6, 105.6, 93.5, 105.9, 108.7, 106.6, 96.7, 93.8, 95.5, 96.8, 97.5, 92.9, 87.4, 87.7, 107.4, 91.0, 73.6, 83.8, 82.7, 96.8, 92.7, 88.4, 87.8, 96.5, 91.0, 82.7, null, null],
+        backgroundColor: ["rgba(249,115,22,0.8)", "rgba(16,185,129,0.8)", "rgba(249,115,22,0.8)", "rgba(16,185,129,0.8)", "rgba(249,115,22,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(51,65,85,0.55)", "rgba(51,65,85,0.55)"],
+        borderRadius: 4, borderSkipped: false, order: 1,
+      },
+      {
+        type: 'line', label: '4W Rolling Avg',
+        data: [null, 114.6, 119.9, 115.2, 122.2, 118.6, 109.2, 106.7, 92.8, 95.0, 99.2, 100.1, 98.8, 95.8, 90.2, 87.2, 86.2, 85.6, 86.8, 90.4, 93.5, 98.0, 99.3, 101.7, 103.3, 101.5, 102.3, 102.5, 102.0, 102.7, 101.8, 99.6, 99.5, 99.8, 99.2, 95.4, 92.2, 92.7, 91.1, 88.5, 88.1, 84.3, 87.0, 92.6, 93.8, 92.5, 90.7, 90.6, 89.5, 91.7, 91.8],
+        borderColor: '#facc15', borderWidth: 2,
+        pointBackgroundColor: '#facc15', pointRadius: 3,
+        tension: 0.3, spanGaps: false, order: 0,
+      },
+    ],
+  },
+  options: {
+    maintainAspectRatio: false, responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        filter: (item) => item.dataset.label === 'Weekly Accuracy' || item.dataset.label === '4W Rolling Avg',
+        callbacks: {
+          label: (ctx) => {
+            const v = ctx.raw;
+            if (v === null || v === undefined) return ctx.dataset.label + ': No data';
+            if (ctx.dataset.label === '4W Rolling Avg') return '4W Avg: ' + v.toFixed(1) + '%';
+            const s = v < 90 ? ' — Under' : v > 110 ? ' — Over' : ' — On Target';
+            return v.toFixed(1) + '%' + s;
+          },
+        },
+      },
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { maxRotation: 45, color: tickColor(), font: { size: 12 } }, border: { color: gridColor() } },
+      y: { min: 0, max: 160, grid: { color: gridColor() }, ticks: { callback: (v) => v+'%', color: tickColor() }, border: { color: gridColor() } },
+    },
+  },
+});
+
+// ── Weekly Variance Bar ───────────────────────────────────────────────────────
+const chartVariance = new Chart(document.getElementById('chartVariance').getContext('2d'), {
+  type: 'bar',
+  data: {
+    labels: ["Wk01", "Wk02", "Wk03", "Wk04", "Wk05", "Wk06", "Wk07", "Wk08", "Wk09", "Wk10", "Wk11", "Wk12", "Wk13", "Wk14", "Wk15", "Wk16", "Wk17", "Wk18", "Wk19", "Wk20", "Wk21", "Wk22", "Wk23", "Wk24", "Wk25", "Wk26", "Wk27", "Wk28", "Wk29", "Wk30", "Wk31", "Wk32", "Wk33", "Wk34", "Wk35", "Wk36", "Wk37", "Wk38", "Wk39", "Wk40", "Wk41", "Wk42", "Wk43", "Wk44", "Wk45", "Wk46", "Wk47", "Wk48", "Wk49", "Wk50", "Wk51"],
+    datasets: [{
+      label: 'Dock − Forecast',
+      data: [32736, 7054, 29452, 755, 36851, -7511, -4991, -7481, -3266, 177, 8216, -4807, 75711, -8532, -10494, -16416, -10766, -10658, -5568, -2206, -1189, 3197, -1809, 4846, 3784, 57333, 460, 4795, 2118, -9, -2434, -723, 1544, 655, 70267, -10005, -7427, 2375, -10816, -21280, -11714, -9511, -1012, -3331, -4943, -11553, -4511, 70447, -9595, -96814, -84575],
+      backgroundColor: ["rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)"],
+      borderRadius: 4, borderSkipped: false,
+    }],
+  },
+  options: {
+    maintainAspectRatio: false, responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => {
+            const v = ctx.raw;
+            if (v === null || v === undefined) return 'No data';
+            return (v >= 0 ? '+' : '') + fmtVol(Math.abs(v)) + ' units ' + (v >= 0 ? '(over forecast)' : '(under forecast)');
+          },
+        },
+      },
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { maxRotation: 45, color: tickColor(), font: { size: 12 } }, border: { color: gridColor() } },
+      y: { grid: { color: gridColor() }, ticks: { callback: (v) => fmtVol(v), color: tickColor() }, border: { color: gridColor() } },
+    },
+  },
+});
+
+// ── Heatmap ───────────────────────────────────────────────────────────────────
+let heatmapRendered = false;
+const chartHeatmap = new ApexCharts(document.querySelector('#chartHeatmap'), {
+  chart: { type: 'heatmap', height: 200, background: 'transparent', toolbar: { show: false }, animations: { enabled: true, speed: 600 }, fontFamily: 'Inter, system-ui, sans-serif' },
+  series: [{"name": "Wk 5", "data": [{"x": "Jan", "y": 87.2}, {"x": "Feb", "y": 93.5}, {"x": "Mar", "y": 92.9}, {"x": "Apr", "y": 91.0}, {"x": "May", "y": 0}, {"x": "Jun", "y": 0}, {"x": "Jul", "y": 0}, {"x": "Aug", "y": 0}, {"x": "Sep", "y": 0}, {"x": "Oct", "y": 0}, {"x": "Nov", "y": 0}, {"x": "Dec", "y": 0}]}, {"name": "Wk 4", "data": [{"x": "Jan", "y": 97.5}, {"x": "Feb", "y": 89.6}, {"x": "Mar", "y": 95.4}, {"x": "Apr", "y": 83.7}, {"x": "May", "y": 101.7}, {"x": "Jun", "y": 105.6}, {"x": "Jul", "y": 96.7}, {"x": "Aug", "y": 97.5}, {"x": "Sep", "y": 91.0}, {"x": "Oct", "y": 96.8}, {"x": "Nov", "y": 96.5}, {"x": "Dec", "y": 0}]}, {"name": "Wk 3", "data": [{"x": "Jan", "y": 127.9}, {"x": "Feb", "y": 95.3}, {"x": "Mar", "y": 107.3}, {"x": "Apr", "y": 78.0}, {"x": "May", "y": 93.5}, {"x": "Jun", "y": 105.6}, {"x": "Jul", "y": 106.6}, {"x": "Aug", "y": 96.8}, {"x": "Sep", "y": 107.4}, {"x": "Oct", "y": 82.7}, {"x": "Nov", "y": 87.8}, {"x": "Dec", "y": 0}]}, {"name": "Wk 2", "data": [{"x": "Jan", "y": 110.0}, {"x": "Feb", "y": 96.9}, {"x": "Mar", "y": 94.6}, {"x": "Apr", "y": 87.9}, {"x": "May", "y": 91.7}, {"x": "Jun", "y": 93.8}, {"x": "Jul", "y": 108.7}, {"x": "Aug", "y": 95.5}, {"x": "Sep", "y": 87.7}, {"x": "Oct", "y": 83.8}, {"x": "Nov", "y": 88.4}, {"x": "Dec", "y": 0}]}, {"name": "Wk 1", "data": [{"x": "Jan", "y": 124.7}, {"x": "Feb", "y": 149.2}, {"x": "Mar", "y": 92.7}, {"x": "Apr", "y": 85.6}, {"x": "May", "y": 83.4}, {"x": "Jun", "y": 99.9}, {"x": "Jul", "y": 105.9}, {"x": "Aug", "y": 93.8}, {"x": "Sep", "y": 87.4}, {"x": "Oct", "y": 73.6}, {"x": "Nov", "y": 92.7}, {"x": "Dec", "y": 82.7}]}],
+  dataLabels: { enabled: true, formatter: (val) => val === 0 ? '' : val + '%', style: { fontSize: '12px', fontWeight: '600', colors: ['#fff'] } },
+  plotOptions: { heatmap: { radius: 4, colorScale: { ranges: [
+    { from: 0,     to: 0.09,  name: 'No Data',   color: '#1e2d42' },
+    { from: 0.1,   to: 89.9,  name: 'Under',     color: '#ef4444' },
+    { from: 90,    to: 110,   name: 'On Target',  color: '#10b981' },
+    { from: 110.1, to: 300,   name: 'Over',      color: '#f97316' },
+  ] } } },
+  xaxis: { categories: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], labels: { style: { colors: '#64748b', fontSize: '12px' } }, axisBorder: { show: false }, axisTicks: { show: false } },
+  yaxis: { labels: { style: { colors: '#64748b', fontSize: '12px' } } },
+  grid: { borderColor: 'rgba(255,255,255,.05)', padding: { right: 8 } },
+  legend: { show: false },
+  tooltip: { theme: 'dark', y: { formatter: (val) => val === 0 ? 'No data' : val + '%  —  ' + (val < 90 ? 'Under' : val > 110 ? 'Over' : 'On Target') } },
+  theme: { mode: 'dark' },
+});
+
+// ── Pill toggle (3-tab) ───────────────────────────────────────────────────────
+const VIEWS = ['bar', 'var', 'heat'];
+const TITLES = {
+  bar:  'Weekly Accuracy % · Goal: 90–10%',
+  var:  'Weekly Unit Variance · Dock − Forecast',
+  heat: 'Weekly Accuracy · Heatmap',
+};
+
+function setPillPos(which, prefix) {
+  const p = prefix ? prefix + '-' : '';
+  const pill = document.getElementById(p + 'vsPill');
+  const btn  = document.getElementById(p + 'tab-' + which);
+  const wrap = document.getElementById(p + 'viewSwitch');
+  if (!pill || !btn || !wrap) return;
+  const wR = wrap.getBoundingClientRect();
+  const bR = btn.getBoundingClientRect();
+  pill.style.width  = bR.width  + 'px';
+  pill.style.height = bR.height + 'px';
+  pill.style.left   = (bR.left - wR.left) + 'px';
+  pill.style.top    = (bR.top  - wR.top)  + 'px';
+}
+
+function triggerAnim(el) {
+  if (!el) return;
+  el.classList.remove('anim-in');
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('anim-in')));
+}
+
+function switchView(which) {
+  VIEWS.forEach(t => {
+    document.getElementById('view-' + t).style.display = t === which ? '' : 'none';
+    document.getElementById('tab-' + t).classList.toggle('active', t === which);
+  });
+  setPillPos(which, '');
+  document.getElementById('weeklyCardTitle').textContent = TITLES[which];
+  if (which === 'heat' && !heatmapRendered) {
+    chartHeatmap.render();
+    heatmapRendered = true;
+  }
+  // Re-trigger animation on the weekly card
+  triggerAnim(document.getElementById('weeklyCard'));
+}
+
+// ── 3PL A Weekly Charts ─────────────────────────────────────────────────────────
+const chartPaWeekly = new Chart(document.getElementById('chartPaWeekly').getContext('2d'), {
+  data: {
+    labels: ["Wk01", "Wk02", "Wk03", "Wk04", "Wk05", "Wk06", "Wk07", "Wk08", "Wk09", "Wk10", "Wk11", "Wk12", "Wk13", "Wk14", "Wk15", "Wk16", "Wk17", "Wk18", "Wk19", "Wk20", "Wk21", "Wk22", "Wk23", "Wk24", "Wk25", "Wk26", "Wk27", "Wk28", "Wk29", "Wk30", "Wk31", "Wk32", "Wk33", "Wk34", "Wk35", "Wk36", "Wk37", "Wk38", "Wk39", "Wk40", "Wk41", "Wk42", "Wk43", "Wk44", "Wk45", "Wk46", "Wk47", "Wk48", "Wk49", "Wk50", "Wk51"],
+    datasets: [
+      { type:'line', label:'_goal_top', data:["Wk01", "Wk02", "Wk03", "Wk04", "Wk05", "Wk06", "Wk07", "Wk08", "Wk09", "Wk10", "Wk11", "Wk12", "Wk13", "Wk14", "Wk15", "Wk16", "Wk17", "Wk18", "Wk19", "Wk20", "Wk21", "Wk22", "Wk23", "Wk24", "Wk25", "Wk26", "Wk27", "Wk28", "Wk29", "Wk30", "Wk31", "Wk32", "Wk33", "Wk34", "Wk35", "Wk36", "Wk37", "Wk38", "Wk39", "Wk40", "Wk41", "Wk42", "Wk43", "Wk44", "Wk45", "Wk46", "Wk47", "Wk48", "Wk49", "Wk50", "Wk51"].map(()=>110), fill:{target:{value:90},above:'rgba(16,185,129,0.07)',below:'rgba(0,0,0,0)'}, borderColor:'rgba(16,185,129,0.4)', borderWidth:1, borderDash:[5,4], pointRadius:0, order:0 },
+      { type:'line', label:'_goal_bot', data:["Wk01", "Wk02", "Wk03", "Wk04", "Wk05", "Wk06", "Wk07", "Wk08", "Wk09", "Wk10", "Wk11", "Wk12", "Wk13", "Wk14", "Wk15", "Wk16", "Wk17", "Wk18", "Wk19", "Wk20", "Wk21", "Wk22", "Wk23", "Wk24", "Wk25", "Wk26", "Wk27", "Wk28", "Wk29", "Wk30", "Wk31", "Wk32", "Wk33", "Wk34", "Wk35", "Wk36", "Wk37", "Wk38", "Wk39", "Wk40", "Wk41", "Wk42", "Wk43", "Wk44", "Wk45", "Wk46", "Wk47", "Wk48", "Wk49", "Wk50", "Wk51"].map(()=>90),  fill:false, borderColor:'rgba(16,185,129,0.4)', borderWidth:1, borderDash:[5,4], pointRadius:0, order:0 },
+      { type:'bar',  label:'Weekly Accuracy', data:[129.8, 116.5, 124.6, 96.0, 146.6, 76.9, 83.3, 83.7, 77.5, 90.0, 95.5, 85.9, 86.4, 81.0, 79.3, 73.4, 86.7, 80.6, 86.5, 92.1, 90.0, 103.1, 99.9, 96.1, 96.7, 91.0, 100.2, 100.3, 102.6, 94.7, 89.1, 96.5, 93.3, 97.8, 96.4, 77.9, 82.6, 89.0, 78.1, 69.9, 85.9, 79.5, 77.6, 86.9, 87.9, 76.1, 86.2, 92.9, 84.4, null, null], backgroundColor:["rgba(249,115,22,0.8)", "rgba(249,115,22,0.8)", "rgba(249,115,22,0.8)", "rgba(16,185,129,0.8)", "rgba(249,115,22,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(51,65,85,0.55)", "rgba(51,65,85,0.55)"], borderRadius:4, borderSkipped:false, order:1 },
+      { type:'line', label:'4W Rolling Avg',  data:[null, 121.4, 123.4, 115.8, 119.5, 111.8, 100.6, 97.2, 81.0, 83.7, 87.8, 88.4, 88.4, 84.7, 79.2, 77.8, 78.0, 78.9, 81.4, 85.2, 87.8, 92.5, 94.7, 96.9, 98.9, 97.8, 97.8, 98.8, 98.8, 99.0, 97.3, 94.2, 93.0, 94.0, 95.0, 92.7, 90.1, 87.7, 84.0, 81.0, 80.2, 78.6, 77.9, 82.8, 84.3, 83.2, 86.2, 87.3, 87.0, 89.6, 90.3], borderColor:'#facc15', borderWidth:2, pointBackgroundColor:'#facc15', pointRadius:3, tension:0.3, spanGaps:false, order:0 },
+    ],
+  },
+  options: {
+    maintainAspectRatio:false, responsive:true,
+    plugins: {
+      legend:{display:false},
+      tooltip:{
+        filter:(item)=>item.dataset.label==='Weekly Accuracy'||item.dataset.label==='4W Rolling Avg',
+        callbacks:{label:(ctx)=>{
+          const v=ctx.raw;
+          if(v===null||v===undefined) return ctx.dataset.label+': No data';
+          if(ctx.dataset.label==='4W Rolling Avg') return '4W Avg: '+v.toFixed(1)+'%';
+          const s=v<90?' — Under':v>110?' — Over':' — On Target';
+          return v.toFixed(1)+'%'+s;
+        }},
+      },
+    },
+    scales:{
+      x:{grid:{display:false},ticks:{maxRotation:45,color:tickColor(),font:{size:12}},border:{color:gridColor()}},
+      y:{min:0,max:160,grid:{color:gridColor()},ticks:{callback:(v)=>v+'%',color:tickColor()},border:{color:gridColor()}},
+    },
+  },
+});
+
+const chartPaVariance = new Chart(document.getElementById('chartPaVariance').getContext('2d'), {
+  type:'bar',
+  data:{ labels:["Wk01", "Wk02", "Wk03", "Wk04", "Wk05", "Wk06", "Wk07", "Wk08", "Wk09", "Wk10", "Wk11", "Wk12", "Wk13", "Wk14", "Wk15", "Wk16", "Wk17", "Wk18", "Wk19", "Wk20", "Wk21", "Wk22", "Wk23", "Wk24", "Wk25", "Wk26", "Wk27", "Wk28", "Wk29", "Wk30", "Wk31", "Wk32", "Wk33", "Wk34", "Wk35", "Wk36", "Wk37", "Wk38", "Wk39", "Wk40", "Wk41", "Wk42", "Wk43", "Wk44", "Wk45", "Wk46", "Wk47", "Wk48", "Wk49", "Wk50", "Wk51"], datasets:[{ label:'Dock − Forecast', data:[25295, 10850, 13870, -3869, 20386, -13218, -9156, -11561, -10786, -3812, -513, -10246, 46516, -14554, -13150, -13542, -9993, -11300, -6387, -3784, -3893, -209, -1750, -64, 18, 39712, -1717, 1742, -85, -1607, -4390, -3544, -2074, 53, 47933, -6731, -7272, -4259, -11351, -18584, -11236, -9556, -14748, -5325, -5671, -10583, -4686, 54486, -8370, -64688, -42963], backgroundColor:["rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)"], borderRadius:4, borderSkipped:false }] },
+  options:{
+    maintainAspectRatio:false, responsive:true,
+    plugins:{ legend:{display:false}, tooltip:{callbacks:{label:(ctx)=>{ const v=ctx.raw; if(v===null||v===undefined) return 'No data'; return (v>=0?'+':'')+fmtVol(Math.abs(v))+' units '+(v>=0?'(over forecast)':'(under forecast)'); }}} },
+    scales:{ x:{grid:{display:false},ticks:{maxRotation:45,color:tickColor(),font:{size:12}},border:{color:gridColor()}}, y:{grid:{color:gridColor()},ticks:{callback:(v)=>fmtVol(v),color:tickColor()},border:{color:gridColor()}} },
+  },
+});
+
+let paHeatRendered = false;
+const chartPaHeatmap = new ApexCharts(document.querySelector('#chartPaHeatmap'), {
+  chart:{type:'heatmap',height:200,background:'transparent',toolbar:{show:false},animations:{enabled:true,speed:600},fontFamily:'Inter, system-ui, sans-serif'},
+  series:[{"name": "Wk 5", "data": [{"x": "Jan", "y": 86.4}, {"x": "Feb", "y": 91.0}, {"x": "Mar", "y": 96.4}, {"x": "Apr", "y": 92.9}, {"x": "May", "y": 0}, {"x": "Jun", "y": 0}, {"x": "Jul", "y": 0}, {"x": "Aug", "y": 0}, {"x": "Sep", "y": 0}, {"x": "Oct", "y": 0}, {"x": "Nov", "y": 0}, {"x": "Dec", "y": 0}]}, {"name": "Wk 4", "data": [{"x": "Jan", "y": 96.0}, {"x": "Feb", "y": 83.7}, {"x": "Mar", "y": 85.9}, {"x": "Apr", "y": 86.7}, {"x": "May", "y": 90.0}, {"x": "Jun", "y": 96.7}, {"x": "Jul", "y": 94.7}, {"x": "Aug", "y": 97.8}, {"x": "Sep", "y": 78.1}, {"x": "Oct", "y": 77.6}, {"x": "Nov", "y": 86.2}, {"x": "Dec", "y": 0}]}, {"name": "Wk 3", "data": [{"x": "Jan", "y": 124.6}, {"x": "Feb", "y": 83.3}, {"x": "Mar", "y": 95.5}, {"x": "Apr", "y": 73.4}, {"x": "May", "y": 92.1}, {"x": "Jun", "y": 96.1}, {"x": "Jul", "y": 102.6}, {"x": "Aug", "y": 93.3}, {"x": "Sep", "y": 89.0}, {"x": "Oct", "y": 79.5}, {"x": "Nov", "y": 76.1}, {"x": "Dec", "y": 0}]}, {"name": "Wk 2", "data": [{"x": "Jan", "y": 116.5}, {"x": "Feb", "y": 76.9}, {"x": "Mar", "y": 90.0}, {"x": "Apr", "y": 79.3}, {"x": "May", "y": 86.5}, {"x": "Jun", "y": 99.9}, {"x": "Jul", "y": 100.3}, {"x": "Aug", "y": 96.5}, {"x": "Sep", "y": 82.6}, {"x": "Oct", "y": 85.9}, {"x": "Nov", "y": 87.9}, {"x": "Dec", "y": 0}]}, {"name": "Wk 1", "data": [{"x": "Jan", "y": 129.8}, {"x": "Feb", "y": 146.6}, {"x": "Mar", "y": 77.5}, {"x": "Apr", "y": 81.0}, {"x": "May", "y": 80.6}, {"x": "Jun", "y": 103.1}, {"x": "Jul", "y": 100.2}, {"x": "Aug", "y": 89.1}, {"x": "Sep", "y": 77.9}, {"x": "Oct", "y": 69.9}, {"x": "Nov", "y": 86.9}, {"x": "Dec", "y": 84.4}]}],
+  dataLabels:{enabled:true,formatter:(val)=>val===0?'':val+'%',style:{fontSize:'11px',fontWeight:'600',colors:['#fff']}},
+  plotOptions:{heatmap:{radius:4,colorScale:{ranges:[
+    {from:0,to:0.09,name:'No Data',color:'#1e2d42'},
+    {from:0.1,to:89.9,name:'Under',color:'#ef4444'},
+    {from:90,to:110,name:'On Target',color:'#10b981'},
+    {from:110.1,to:300,name:'Over',color:'#f97316'},
+  ]}}},
+  xaxis:{categories:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],labels:{style:{colors:'#64748b',fontSize:'11px'}},axisBorder:{show:false},axisTicks:{show:false}},
+  yaxis:{labels:{style:{colors:'#64748b',fontSize:'11px'}}},
+  grid:{borderColor:'rgba(255,255,255,.05)',padding:{right:8}},
+  legend:{show:false},
+  tooltip:{theme:'dark',y:{formatter:(val)=>val===0?'No data':val+'%  —  '+(val<90?'Under':val>110?'Over':'On Target')}},
+  theme:{mode:'dark'},
+});
+
+// ── 3PL B Weekly Charts ─────────────────────────────────────────────────────────
+const chartPbWeekly = new Chart(document.getElementById('chartPbWeekly').getContext('2d'), {
+  data: {
+    labels: ["Wk01", "Wk02", "Wk03", "Wk04", "Wk05", "Wk06", "Wk07", "Wk08", "Wk09", "Wk10", "Wk11", "Wk12", "Wk13", "Wk14", "Wk15", "Wk16", "Wk17", "Wk18", "Wk19", "Wk20", "Wk21", "Wk22", "Wk23", "Wk24", "Wk25", "Wk26", "Wk27", "Wk28", "Wk29", "Wk30", "Wk31", "Wk32", "Wk33", "Wk34", "Wk35", "Wk36", "Wk37", "Wk38", "Wk39", "Wk40", "Wk41", "Wk42", "Wk43", "Wk44", "Wk45", "Wk46", "Wk47", "Wk48", "Wk49", "Wk50", "Wk51"],
+    datasets: [
+      { type:'line', label:'_goal_top', data:["Wk01", "Wk02", "Wk03", "Wk04", "Wk05", "Wk06", "Wk07", "Wk08", "Wk09", "Wk10", "Wk11", "Wk12", "Wk13", "Wk14", "Wk15", "Wk16", "Wk17", "Wk18", "Wk19", "Wk20", "Wk21", "Wk22", "Wk23", "Wk24", "Wk25", "Wk26", "Wk27", "Wk28", "Wk29", "Wk30", "Wk31", "Wk32", "Wk33", "Wk34", "Wk35", "Wk36", "Wk37", "Wk38", "Wk39", "Wk40", "Wk41", "Wk42", "Wk43", "Wk44", "Wk45", "Wk46", "Wk47", "Wk48", "Wk49", "Wk50", "Wk51"].map(()=>110), fill:{target:{value:90},above:'rgba(16,185,129,0.07)',below:'rgba(0,0,0,0)'}, borderColor:'rgba(16,185,129,0.4)', borderWidth:1, borderDash:[5,4], pointRadius:0, order:0 },
+      { type:'line', label:'_goal_bot', data:["Wk01", "Wk02", "Wk03", "Wk04", "Wk05", "Wk06", "Wk07", "Wk08", "Wk09", "Wk10", "Wk11", "Wk12", "Wk13", "Wk14", "Wk15", "Wk16", "Wk17", "Wk18", "Wk19", "Wk20", "Wk21", "Wk22", "Wk23", "Wk24", "Wk25", "Wk26", "Wk27", "Wk28", "Wk29", "Wk30", "Wk31", "Wk32", "Wk33", "Wk34", "Wk35", "Wk36", "Wk37", "Wk38", "Wk39", "Wk40", "Wk41", "Wk42", "Wk43", "Wk44", "Wk45", "Wk46", "Wk47", "Wk48", "Wk49", "Wk50", "Wk51"].map(()=>90),  fill:false, borderColor:'rgba(16,185,129,0.4)', borderWidth:1, borderDash:[5,4], pointRadius:0, order:0 },
+      { type:'bar',  label:'Weekly Accuracy', data:[107.3, 86.1, 129.7, 98.1, 146.8, 89.5, 89.6, 80.6, 95.4, 101.6, 111.0, 105.7, 93.8, 85.1, 87.9, 96.4, 88.9, 91.0, 99.5, 94.3, 102.8, 105.6, 87.0, 106.7, 105.6, 89.6, 100.6, 94.3, 108.2, 105.6, 104.3, 99.2, 120.9, 95.0, 96.6, 77.6, 86.1, 96.7, 99.5, 76.5, 90.4, 90.5, 83.4, 93.8, 89.1, 77.0, 89.0, 76.7, 79.9, null, null], backgroundColor:["rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(249,115,22,0.8)", "rgba(16,185,129,0.8)", "rgba(249,115,22,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(249,115,22,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(249,115,22,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(51,65,85,0.55)", "rgba(51,65,85,0.55)"], borderRadius:4, borderSkipped:false, order:1 },
+      { type:'line', label:'4W Rolling Avg',  data:[null, 99.2, 108.2, 107.0, 115.2, 116.0, 107.9, 101.9, 90.2, 92.2, 96.4, 102.3, 102.9, 99.1, 93.5, 90.9, 89.6, 92.0, 94.4, 95.9, 98.2, 101.0, 98.7, 101.2, 102.2, 98.3, 102.0, 99.5, 101.2, 105.1, 105.0, 106.2, 107.0, 103.0, 102.5, 95.9, 89.6, 91.9, 91.1, 90.4, 90.3, 87.2, 85.2, 90.7, 92.2, 90.5, 90.4, 86.0, 81.3, 81.4, 77.7], borderColor:'#facc15', borderWidth:2, pointBackgroundColor:'#facc15', pointRadius:3, tension:0.3, spanGaps:false, order:0 },
+    ],
+  },
+  options: {
+    maintainAspectRatio:false, responsive:true,
+    plugins: {
+      legend:{display:false},
+      tooltip:{
+        filter:(item)=>item.dataset.label==='Weekly Accuracy'||item.dataset.label==='4W Rolling Avg',
+        callbacks:{label:(ctx)=>{
+          const v=ctx.raw;
+          if(v===null||v===undefined) return ctx.dataset.label+': No data';
+          if(ctx.dataset.label==='4W Rolling Avg') return '4W Avg: '+v.toFixed(1)+'%';
+          const s=v<90?' — Under':v>110?' — Over':' — On Target';
+          return v.toFixed(1)+'%'+s;
+        }},
+      },
+    },
+    scales:{
+      x:{grid:{display:false},ticks:{maxRotation:45,color:tickColor(),font:{size:12}},border:{color:gridColor()}},
+      y:{min:0,max:160,grid:{color:gridColor()},ticks:{callback:(v)=>v+'%',color:tickColor()},border:{color:gridColor()}},
+    },
+  },
+});
+
+const chartPbVariance = new Chart(document.getElementById('chartPbVariance').getContext('2d'), {
+  type:'bar',
+  data:{ labels:["Wk01", "Wk02", "Wk03", "Wk04", "Wk05", "Wk06", "Wk07", "Wk08", "Wk09", "Wk10", "Wk11", "Wk12", "Wk13", "Wk14", "Wk15", "Wk16", "Wk17", "Wk18", "Wk19", "Wk20", "Wk21", "Wk22", "Wk23", "Wk24", "Wk25", "Wk26", "Wk27", "Wk28", "Wk29", "Wk30", "Wk31", "Wk32", "Wk33", "Wk34", "Wk35", "Wk36", "Wk37", "Wk38", "Wk39", "Wk40", "Wk41", "Wk42", "Wk43", "Wk44", "Wk45", "Wk46", "Wk47", "Wk48", "Wk49", "Wk50", "Wk51"], datasets:[{ label:'Dock − Forecast', data:[3314, -4670, 7868, 950, 8249, -2091, -1691, -5665, -1316, 291, 3277, 1056, 30808, -3918, -3719, -2031, -1986, -1383, -729, -121, 183, 1548, -2460, 2367, 1087, 19673, 638, -111, 2426, 1317, 597, 804, 3197, -2025, 22566, -4590, -2216, -4, -914, -9205, -3818, -3812, -3258, -914, -1411, -5786, -2098, 23614, -7593, -31370, -21359], backgroundColor:["rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(16,185,129,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)", "rgba(239,68,68,0.75)"], borderRadius:4, borderSkipped:false }] },
+  options:{
+    maintainAspectRatio:false, responsive:true,
+    plugins:{ legend:{display:false}, tooltip:{callbacks:{label:(ctx)=>{ const v=ctx.raw; if(v===null||v===undefined) return 'No data'; return (v>=0?'+':'')+fmtVol(Math.abs(v))+' units '+(v>=0?'(over forecast)':'(under forecast)'); }}} },
+    scales:{ x:{grid:{display:false},ticks:{maxRotation:45,color:tickColor(),font:{size:12}},border:{color:gridColor()}}, y:{grid:{color:gridColor()},ticks:{callback:(v)=>fmtVol(v),color:tickColor()},border:{color:gridColor()}} },
+  },
+});
+
+let pbHeatRendered = false;
+const chartPbHeatmap = new ApexCharts(document.querySelector('#chartPbHeatmap'), {
+  chart:{type:'heatmap',height:200,background:'transparent',toolbar:{show:false},animations:{enabled:true,speed:600},fontFamily:'Inter, system-ui, sans-serif'},
+  series:[{"name": "Wk 5", "data": [{"x": "Jan", "y": 93.8}, {"x": "Feb", "y": 89.6}, {"x": "Mar", "y": 96.6}, {"x": "Apr", "y": 76.7}, {"x": "May", "y": 0}, {"x": "Jun", "y": 0}, {"x": "Jul", "y": 0}, {"x": "Aug", "y": 0}, {"x": "Sep", "y": 0}, {"x": "Oct", "y": 0}, {"x": "Nov", "y": 0}, {"x": "Dec", "y": 0}]}, {"name": "Wk 4", "data": [{"x": "Jan", "y": 98.1}, {"x": "Feb", "y": 80.6}, {"x": "Mar", "y": 105.7}, {"x": "Apr", "y": 88.9}, {"x": "May", "y": 102.8}, {"x": "Jun", "y": 105.6}, {"x": "Jul", "y": 105.6}, {"x": "Aug", "y": 95.0}, {"x": "Sep", "y": 99.5}, {"x": "Oct", "y": 83.4}, {"x": "Nov", "y": 89.0}, {"x": "Dec", "y": 0}]}, {"name": "Wk 3", "data": [{"x": "Jan", "y": 129.7}, {"x": "Feb", "y": 89.6}, {"x": "Mar", "y": 111.0}, {"x": "Apr", "y": 96.4}, {"x": "May", "y": 94.3}, {"x": "Jun", "y": 106.7}, {"x": "Jul", "y": 108.2}, {"x": "Aug", "y": 120.9}, {"x": "Sep", "y": 96.7}, {"x": "Oct", "y": 90.5}, {"x": "Nov", "y": 77.0}, {"x": "Dec", "y": 0}]}, {"name": "Wk 2", "data": [{"x": "Jan", "y": 86.1}, {"x": "Feb", "y": 89.5}, {"x": "Mar", "y": 101.6}, {"x": "Apr", "y": 87.9}, {"x": "May", "y": 99.5}, {"x": "Jun", "y": 87.0}, {"x": "Jul", "y": 94.3}, {"x": "Aug", "y": 99.2}, {"x": "Sep", "y": 86.1}, {"x": "Oct", "y": 90.4}, {"x": "Nov", "y": 89.1}, {"x": "Dec", "y": 0}]}, {"name": "Wk 1", "data": [{"x": "Jan", "y": 107.3}, {"x": "Feb", "y": 146.8}, {"x": "Mar", "y": 95.4}, {"x": "Apr", "y": 85.1}, {"x": "May", "y": 91.0}, {"x": "Jun", "y": 105.6}, {"x": "Jul", "y": 100.6}, {"x": "Aug", "y": 104.3}, {"x": "Sep", "y": 77.6}, {"x": "Oct", "y": 76.5}, {"x": "Nov", "y": 93.8}, {"x": "Dec", "y": 79.9}]}],
+  dataLabels:{enabled:true,formatter:(val)=>val===0?'':val+'%',style:{fontSize:'11px',fontWeight:'600',colors:['#fff']}},
+  plotOptions:{heatmap:{radius:4,colorScale:{ranges:[
+    {from:0,to:0.09,name:'No Data',color:'#1e2d42'},
+    {from:0.1,to:89.9,name:'Under',color:'#ef4444'},
+    {from:90,to:110,name:'On Target',color:'#10b981'},
+    {from:110.1,to:300,name:'Over',color:'#f97316'},
+  ]}}},
+  xaxis:{categories:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],labels:{style:{colors:'#64748b',fontSize:'11px'}},axisBorder:{show:false},axisTicks:{show:false}},
+  yaxis:{labels:{style:{colors:'#64748b',fontSize:'11px'}}},
+  grid:{borderColor:'rgba(255,255,255,.05)',padding:{right:8}},
+  legend:{show:false},
+  tooltip:{theme:'dark',y:{formatter:(val)=>val===0?'No data':val+'%  —  '+(val<90?'Under':val>110?'Over':'On Target')}},
+  theme:{mode:'dark'},
+});
+
+// ── 3PL A/3PL B Pill toggle ───────────────────────────────────────────────────────
+function switchViewPa(which) {
+  ['bar','var','heat'].forEach(t => {
+    document.getElementById('pa-view-'+t).style.display = t===which ? '' : 'none';
+    document.getElementById('pa-tab-'+t).classList.toggle('active', t===which);
+  });
+  setPillPos(which, 'pa');
+  const titleEl = document.getElementById('pa-weeklyCardTitle');
+  if (titleEl) titleEl.textContent = '3PL A — ' + TITLES[which];
+  if (which==='heat' && !paHeatRendered) { chartPaHeatmap.render(); paHeatRendered=true; }
+  triggerAnim(document.getElementById('pa-weeklyCard'));
+}
+
+function switchViewPb(which) {
+  ['bar','var','heat'].forEach(t => {
+    document.getElementById('pb-view-'+t).style.display = t===which ? '' : 'none';
+    document.getElementById('pb-tab-'+t).classList.toggle('active', t===which);
+  });
+  setPillPos(which, 'pb');
+  const titleEl = document.getElementById('pb-weeklyCardTitle');
+  if (titleEl) titleEl.textContent = '3PL B — ' + TITLES[which];
+  if (which==='heat' && !pbHeatRendered) { chartPbHeatmap.render(); pbHeatRendered=true; }
+  triggerAnim(document.getElementById('pb-weeklyCard'));
+}
+
+// ── Monthly Accuracy (crosshair) ──────────────────────────────────────────────
+const crosshairPlugin = {
+  id: 'crosshair',
+  afterDraw(chart) {
+    if (!chart.tooltip._active || !chart.tooltip._active.length) return;
+    const ctx = chart.ctx, x = chart.tooltip._active[0].element.x;
+    ctx.save();
+    ctx.setLineDash([4,4]); ctx.lineWidth = 1;
+    ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.12)';
+    ctx.beginPath(); ctx.moveTo(x, chart.scales.y.top); ctx.lineTo(x, chart.scales.y.bottom); ctx.stroke();
+    ctx.restore();
+  }
+};
+
+const chartMonthly = new Chart(document.getElementById('chartMonthly'), {
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    datasets: [
+      { type: 'bar',  label: 'Monthly Accuracy', data: [94.6, 115.4, 98.5, 77.6, 72.0, 107.2, 105.1, 98.9, 86.5, 86.1, 90.5, 42.5], backgroundColor: ["rgba(16,185,129,0.8)", "rgba(249,115,22,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)", "rgba(16,185,129,0.8)", "rgba(239,68,68,0.8)"], borderRadius: 5, order: 1 },
+      { type: 'line', label: '4M Rolling Avg',   data: [null, 105.4, 104.9, 97.8, 91.0, 90.3, 90.0, 95.3, 99.7, 95.1, 92.2, 78.2], borderColor: '#f59e0b', borderWidth: 2, pointBackgroundColor: '#f59e0b', pointRadius: 4, tension: 0.4, spanGaps: false, order: 0 },
+    ],
+  },
+  options: {
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: (ctx) => {
+        const v = ctx.raw;
+        if (v === null || v === undefined) return ctx.dataset.label + ': No data';
+        const s = ctx.datasetIndex === 0 ? (v < 90 ? ' — Under' : v > 110 ? ' — Over' : ' — On Target') : '';
+        return ctx.dataset.label + ': ' + v.toFixed(1) + '%' + s;
+      } } },
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: tickColor() }, border: { color: gridColor() } },
+      y: { min: 0, max: 140, grid: { color: gridColor() }, ticks: { callback: (v) => v+'%', stepSize: 20, color: tickColor() }, border: { color: gridColor() } },
+    },
+  },
+  plugins: [crosshairPlugin],
+});
+
+// ── Volume chart builder ──────────────────────────────────────────────────────
+function makeVolChart(id, fcstData, recvData, fcstColor, recvColor) {
+  return new Chart(document.getElementById(id).getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      datasets: [
+        { label: 'Forecast (30D Lag)', data: fcstData, backgroundColor: fcstColor, borderRadius: 3 },
+        { label: 'Received',           data: recvData, backgroundColor: recvColor, borderRadius: 3 },
+      ],
+    },
+    options: {
+      maintainAspectRatio: false, responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { mode: 'index', intersect: false, callbacks: { label: (ctx) => ctx.dataset.label + ': ' + fmtVol(ctx.raw) } },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: tickColor() }, border: { color: gridColor() } },
+        y: { grid: { color: gridColor() }, ticks: { callback: (v) => fmtVol(v), color: tickColor() }, border: { color: gridColor() } },
+      },
+    },
+    plugins: [partialMonthPlugin],
+  });
+}
+
+// ── Partial-month annotation plugin ──────────────────────────────────────────
+const partialMonthPlugin = {
+  id: 'partialMonth',
+  afterDraw(chart) {
+    const idx = 11;
+    if (idx < 0 || idx >= chart.data.labels.length) return;
+    const meta = chart.getDatasetMeta(1);
+    if (!meta || !meta.data[idx]) return;
+    const bar = meta.data[idx];
+    const ctx = chart.ctx;
+    ctx.save();
+    ctx.fillStyle = 'rgba(100,116,139,0.75)';
+    ctx.font = '10px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('in progress', bar.x, bar.y - 6);
+    ctx.restore();
+  }
+};
+
+const chartVolNet = makeVolChart('chartVolNet',
+  [523468, 247368, 297330, 420920, 350776, 307709, 296000, 317326, 265644, 342041, 278761, 363588], [533981, 271479, 318973, 314370, 253625, 289117, 256081, 268061, 279427, 321147, 291678, 137920],
+  'rgba(100,116,139,0.55)', 'rgba(6,182,212,0.75)');
+
+const chartVolPa = makeVolChart('chartVolPa',
+  [281962, 181331, 203156, 220675, 239410, 204629, 217088, 162947, 187875, 267025, 230026, 220436], [356174, 197778, 168959, 186085, 152005, 180258, 203450, 178553, 172323, 220235, 148361, 94138],
+  'rgba(249,115,22,0.35)', 'rgba(249,115,22,0.80)');
+
+const chartVolPb = makeVolChart('chartVolPb',
+  [142904, 111418, 113943, 157774, 138892, 87397, 108319, 92409, 113832, 148733, 102600, 131021], [144785, 122662, 153345, 110810, 91582, 104709, 93517, 102808, 96792, 126788, 103905, 51207],
+  'rgba(250,204,21,0.30)', 'rgba(250,204,21,0.80)');
+
+// ── 3PL A vs 3PL B Accuracy ───────────────────────────────────────────────────────
+const chartPaPb = new Chart(document.getElementById('chartPaPb'), {
+  type: 'bar',
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    datasets: [
+      { label: '3PL A', data: [105.4, 105.1, 98.3, 68.8, 63.6, 109.5, 104.3, 89.6, 75.1, 77.0, 81.2, 45.9], backgroundColor: 'rgba(249,115,22,0.75)', borderRadius: 4 },
+      { label: '3PL B', data: [106.1, 130.0, 105.6, 83.4, 76.9, 105.7, 106.9, 106.7, 79.2, 83.4, 100.3, 39.7], backgroundColor: 'rgba(250,204,21,0.75)', borderRadius: 4 },
+    ],
+  },
+  options: {
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: (ctx) => ctx.dataset.label + ': ' + (ctx.raw === null ? 'No data' : ctx.raw.toFixed(1) + '%') } },
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: tickColor() }, border: { color: gridColor() } },
+      y: { min: 0, max: 140, grid: { color: gridColor() }, ticks: { callback: (v) => v+'%', stepSize: 20, color: tickColor() }, border: { color: gridColor() } },
+    },
+  },
+  plugins: [partialMonthPlugin],
+});
+
+// ── Donut ─────────────────────────────────────────────────────────────────────
+const chartDonut = new Chart(document.getElementById('chartDonut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['3PL A', '3PL B'],
+    datasets: [{ data: [2042330, 1326531], backgroundColor: ['rgba(249,115,22,0.85)','rgba(250,204,21,0.85)'], borderColor: ['rgba(249,115,22,0)','rgba(250,204,21,0)'], hoverOffset: 6 }],
+  },
+  options: {
+    cutout: '65%',
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: (ctx) => ctx.label + ': ' + fmtVol(ctx.raw) + ' units' } },
+    },
+  },
+});
+
+// ── Theme toggle ──────────────────────────────────────────────────────────────
+function toggleTheme() {
+  isDark = !isDark;
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  localStorage.setItem('fa_theme', isDark ? 'dark' : 'light');
+  applyCjsDefaults();
+  const gc = gridColor(), tc = tickColor();
+
+  [chartWeekly, chartVariance, chartPaWeekly, chartPaVariance, chartPbWeekly, chartPbVariance, chartMonthly, chartPaPb, chartVolNet, chartVolPa, chartVolPb].forEach(ch => {
+    ch.options.scales.x.ticks.color  = tc;
+    ch.options.scales.x.border.color = gc;
+    ch.options.scales.y.grid.color   = gc;
+    ch.options.scales.y.ticks.color  = tc;
+    ch.options.scales.y.border.color = gc;
+    ch.update('none');
+  });
+
+  if (heatmapRendered) {
+    chartHeatmap.updateOptions({
+      theme: { mode: isDark ? 'dark' : 'light' },
+      chart: { background: 'transparent' },
+      xaxis: { labels: { style: { colors: tc } } },
+      yaxis: { labels: { style: { colors: tc } } },
+    }, false, false);
+  }
+}
+
+(function() {
+  const saved = localStorage.getItem('fa_theme');
+  if (saved === 'light') toggleTheme();
+})();
+
+// ── Pill init ─────────────────────────────────────────────────────────────────
+(function() {
+  ['', 'pa', 'pb'].forEach(function(pfx) {
+    const p = pfx ? pfx + '-' : '';
+    const pill = document.getElementById(p + 'vsPill');
+    if (pill) pill.style.transition = 'none';
+    setPillPos('bar', pfx || '');
+  });
+  requestAnimationFrame(function() {
+    ['', 'pa', 'pb'].forEach(function(pfx) {
+      const p = pfx ? pfx + '-' : '';
+      const pill = document.getElementById(p + 'vsPill');
+      if (pill) pill.style.transition = 'left .18s ease, width .18s ease, height .18s ease';
+    });
+  });
+})();
+
+// ── IntersectionObserver — re-animate every time card enters viewport ─────────
+(function() {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        triggerAnim(e.target);
+      } else {
+        e.target.classList.remove('anim-in');
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.card, .sc-col').forEach(el => {
+    el.classList.add('anim-in');  // initial paint
+    io.observe(el);
+  });
+})();
+</script>
+</body>
+</html>

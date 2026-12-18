@@ -1,648 +1,475 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=1280">
-  <title>Brian YT Shin — Supply Chain Intelligence & Automation Portfolio</title>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg:        #07080f;
-      --card:      #0d0f1a;
-      --border:    rgba(255,255,255,.06);
-      --border-hi: rgba(6,182,212,.35);
-      --accent:    #06b6d4;
-      --cyan-d:    rgba(6,182,212,.12);
-      --text:      #e2e8f0;
-      --muted:     #64748b;
-      --green:     #22c55e;
-      --amber:     #f59e0b;
-      --purple:    #8b5cf6;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brian YT Shin — Supply Chain Automation & Analytics</title>
+<meta name="description" content="Seven interactive dashboards and five automation tools for reverse logistics — built with Python, SAP scripting and Google Apps Script. All data shown is synthetic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080f; --bg2:#0b0d17; --card:#0e1120; --card2:#121629; --line:rgba(255,255,255,.07); --line-hi:rgba(6,182,212,.38);
+  --text:#e6ebf4; --muted:#8693aa; --dim:#5a667c;
+  --cyan:#06b6d4; --cyan2:#22d3ee; --violet:#8b5cf6; --green:#22c55e; --amber:#f59e0b; --rose:#f43f5e;
+  --glow:0 0 0 1px rgba(6,182,212,.14), 0 24px 60px -12px rgba(6,182,212,.18);
+  --nav-bg:rgba(7,8,15,.72);
+}
+:root[data-theme="light"]{
+  --bg:#f6f8fc; --bg2:#eef2f9; --card:#ffffff; --card2:#f6f8fc; --line:rgba(15,23,42,.1); --line-hi:rgba(8,145,178,.45);
+  --text:#0f172a; --muted:#475569; --dim:#94a3b8; --cyan:#0891b2; --cyan2:#0e7490; --violet:#7c3aed;
+  --glow:0 0 0 1px rgba(8,145,178,.16), 0 24px 60px -16px rgba(15,23,42,.22); --nav-bg:rgba(246,248,252,.78);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.display{font-family:'Space Grotesk','Inter',sans-serif;letter-spacing:-.02em}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Space Grotesk', sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
+/* nav */
+nav{position:fixed;inset:0 0 auto 0;z-index:50;background:var(--nav-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk';font-weight:700;font-size:1.02rem}
+.brand i{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#fff;font-style:normal;font-size:.78rem}
+.links{display:flex;align-items:center;gap:6px}
+.links a{padding:8px 13px;border-radius:9px;font-size:.86rem;color:var(--muted);transition:.2s}
+.links a:hover,.links a.on{color:var(--text);background:rgba(127,127,127,.12)}
+.theme{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;margin-left:6px}
+.theme:hover{border-color:var(--line-hi)}
+#progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet))}
 
-    /* ── Disclaimer Banner ─────────────────────────── */
-    .disclaimer {
-      background: rgba(6,182,212,.08);
-      border-bottom: 1px solid rgba(6,182,212,.2);
-      padding: .6rem 2rem;
-      text-align: center;
-      font-family: 'Inter', sans-serif;
-      font-size: .75rem;
-      color: var(--muted);
-      letter-spacing: .02em;
-    }
-    .disclaimer strong { color: var(--accent); font-weight: 600; }
+/* hero */
+.hero{position:relative;min-height:100vh;display:grid;align-items:center;padding:120px 0 80px;overflow:hidden}
+#net{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:'';position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 45%,transparent 0,var(--bg) 100%);pointer-events:none}
+.hero-in{position:relative;z-index:2}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.74rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan2);padding:7px 14px;border:1px solid var(--line-hi);border-radius:99px;background:rgba(6,182,212,.07)}
+.eyebrow b{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+h1{font-size:clamp(2.5rem,6.6vw,5rem);line-height:1.04;font-weight:700;margin:26px 0 22px;max-width:900px}
+h1 .grad{background:linear-gradient(120deg,var(--cyan2),var(--violet) 60%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.caret{display:inline-block;width:.07em;height:.9em;background:var(--cyan2);margin-left:5px;transform:translateY(.1em);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.lead{max-width:640px;font-size:1.1rem;color:var(--muted)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:34px 0 54px}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:12px;font-weight:600;font-size:.92rem;transition:.25s;position:relative}
+.btn.p{background:linear-gradient(135deg,var(--cyan),#0ea5e9);color:#04121a;box-shadow:0 10px 30px -8px rgba(6,182,212,.55)}
+.btn.p:hover{transform:translateY(-2px);box-shadow:0 16px 36px -8px rgba(6,182,212,.7)}
+.btn.g{border:1px solid var(--line);background:rgba(127,127,127,.06)}
+.btn.g:hover{border-color:var(--line-hi);transform:translateY(-2px)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:760px}
+.stat{padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,rgba(127,127,127,.07),transparent)}
+.stat b{display:block;font-family:'Space Grotesk';font-size:2rem;line-height:1.1}
+.stat span{font-size:.76rem;color:var(--muted)}
+.scroll{position:absolute;z-index:2;left:50%;bottom:26px;transform:translateX(-50%);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll i{width:1px;height:34px;background:linear-gradient(var(--cyan),transparent);animation:drop 1.8s infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
-    /* ── Hero ─────────────────────────────────────── */
-    .hero {
-      min-height: 92vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 2rem;
-      position: relative;
-    }
-    .hero::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(6,182,212,.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(6,182,212,.04) 1px, transparent 1px);
-      background-size: 64px 64px;
-      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 30%, transparent 100%);
-              mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 30%, transparent 100%);
-      pointer-events: none;
-    }
-    .hero-eyebrow {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: .75rem;
-      font-size: .72rem;
-      font-weight: 600;
-      letter-spacing: .18em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 1.75rem;
-    }
-    .hero-eyebrow::before,
-    .hero-eyebrow::after {
-      content: '';
-      display: block;
-      width: 2.5rem;
-      height: 1px;
-      opacity: .6;
-    }
-    .hero-eyebrow::before { background: linear-gradient(90deg, transparent, var(--accent)); }
-    .hero-eyebrow::after  { background: linear-gradient(90deg, var(--accent), transparent); }
+/* sections */
+section{padding:104px 0;position:relative}
+.sec-h{margin-bottom:44px;max-width:720px}
+.kicker{font-size:.74rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan2);margin-bottom:12px}
+h2{font-size:clamp(1.8rem,3.6vw,2.7rem);line-height:1.12;margin-bottom:14px}
+.sec-h p{color:var(--muted);font-size:1.02rem}
 
-    .hero h1 {
-      position: relative;
-      font-size: clamp(2rem, 5.5vw, 3.75rem);
-      font-weight: 700;
-      line-height: 1.12;
-      letter-spacing: -.02em;
-      background: linear-gradient(140deg, #e2e8f0 25%, var(--accent) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: 1.5rem;
-    }
-    .hero-sub {
-      position: relative;
-      font-size: 1rem;
-      color: var(--muted);
-      max-width: 480px;
-      line-height: 1.75;
-      margin-bottom: 2.5rem;
-    }
-    .hero-badges {
-      position: relative;
-      display: flex;
-      flex-wrap: wrap;
-      gap: .6rem;
-      justify-content: center;
-      margin-bottom: 3rem;
-    }
-    .hero-badge {
-      font-size: .7rem;
-      font-weight: 600;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      padding: .35rem .9rem;
-      border-radius: 20px;
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .hero-badge.cyan  { border-color: rgba(6,182,212,.3);  color: var(--accent); background: var(--cyan-d); }
-    .hero-badge.green { border-color: rgba(34,197,94,.3);  color: var(--green);  background: rgba(34,197,94,.08); }
-    .hero-badge.purple{ border-color: rgba(139,92,246,.3); color: var(--purple); background: rgba(139,92,246,.08); }
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+.node{position:relative;padding:26px 22px;border:1px solid var(--line);background:var(--card);cursor:default;transition:.3s}
+.node:first-child{border-radius:18px 0 0 18px}.node:last-child{border-radius:0 18px 18px 0}
+.node:hover,.node.on{background:var(--card2);border-color:var(--line-hi);box-shadow:var(--glow);z-index:2}
+.node .n{font-family:'Space Grotesk';font-size:.74rem;color:var(--cyan2);letter-spacing:.16em}
+.node h3{font-size:1.15rem;margin:10px 0 8px}
+.node p{font-size:.86rem;color:var(--muted)}
+.node ul{list-style:none;margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+.node li{font-size:.7rem;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.flow{position:absolute;left:0;right:0;top:50%;height:2px;z-index:1;pointer-events:none;overflow:hidden}
+.flow::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--cyan) 0 14px,transparent 14px 46px);opacity:.55;animation:run 1.4s linear infinite}
+@keyframes run{to{transform:translateX(46px)}}
+.promise{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px 26px;color:var(--muted);font-size:.9rem}
+.promise span::before{content:'✓';color:var(--green);font-weight:700;margin-right:8px}
 
-    @keyframes bounce { 0%,100%{transform:translateY(0);} 55%{transform:translateY(7px);} }
-    .scroll-hint {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: .5rem;
-      color: var(--muted);
-      font-size: .75rem;
-      letter-spacing: .06em;
-      animation: bounce 2.2s ease-in-out infinite;
-    }
-    .scroll-hint svg { width: 18px; height: 18px; stroke: var(--accent); opacity: .7; }
+/* gallery */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px}
+.chip{padding:8px 16px;border-radius:99px;border:1px solid var(--line);font-size:.84rem;color:var(--muted);transition:.2s}
+.chip:hover{border-color:var(--line-hi);color:var(--text)}
+.chip.on{background:var(--cyan);border-color:var(--cyan);color:#04121a;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px}
+.card{position:relative;border:1px solid var(--line);border-radius:20px;background:var(--card);overflow:hidden;display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .3s,opacity .4s;--mx:50%;--my:0%}
+.card::before{content:'';position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx) var(--my),rgba(6,182,212,.13),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none;z-index:3}
+.card:hover{border-color:var(--line-hi);box-shadow:var(--glow)}
+.card:hover::before{opacity:1}
+.card.hide{display:none}
+.shot{position:relative;aspect-ratio:16/9.4;overflow:hidden;background:var(--bg2);cursor:pointer;border-bottom:1px solid var(--line)}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .4s}
+.card:hover .shot img{transform:scale(1.06);filter:brightness(.55)}
+.shot .qv{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:.3s}
+.card:hover .qv{opacity:1}
+.qv span{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:99px;background:rgba(255,255,255,.96);color:#05202b;font-weight:600;font-size:.88rem;transform:translateY(10px);transition:.3s}
+.card:hover .qv span{transform:none}
+.cat{position:absolute;left:14px;top:14px;z-index:2;font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;border-radius:99px;background:rgba(7,8,15,.78);backdrop-filter:blur(8px);border:1px solid var(--line-hi);color:var(--cyan2)}
+.body{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1;position:relative;z-index:4}
+.body h3{font-size:1.22rem;margin-bottom:8px}
+.hook{font-size:.92rem;color:var(--text);opacity:.88;margin-bottom:14px}
+.bul{list-style:none;display:grid;gap:8px;margin-bottom:16px}
+.bul li{position:relative;padding-left:20px;font-size:.84rem;color:var(--muted)}
+.bul li::before{content:'';position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:2px;background:linear-gradient(135deg,var(--cyan),var(--violet));transform:rotate(45deg) scale(.8)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-bottom:16px}
+.tag{font-size:.68rem;font-weight:500;padding:4px 10px;border-radius:7px;border:1px solid var(--line);color:var(--muted);background:rgba(127,127,127,.05)}
+.tag.k{border-color:rgba(6,182,212,.3);color:var(--cyan2);background:rgba(6,182,212,.07)}
+.acts{display:flex;gap:10px}
+.acts a,.acts button{flex:1;text-align:center;padding:10px 12px;border-radius:11px;font-size:.84rem;font-weight:600;border:1px solid var(--line);transition:.2s}
+.acts .open{background:var(--cyan);border-color:var(--cyan);color:#04121a}
+.acts .open:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.acts button:hover{border-color:var(--line-hi)}
 
-    /* ── Section ──────────────────────────────────── */
-    .section {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 6rem 2rem;
-    }
-    .section-header { margin-bottom: 3.5rem; }
-    .section-label {
-      font-size: .72rem;
-      font-weight: 600;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: .75rem;
-    }
-    .section-title {
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: .5rem;
-    }
-    .section-desc { font-size: .875rem; color: var(--muted); }
+/* automation */
+.auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:22px}
+.acard{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:28px;display:grid;gap:18px;position:relative;overflow:hidden;transition:.3s;--mx:50%;--my:0%}
+.acard::before{content:'';position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx) var(--my),rgba(139,92,246,.13),transparent 60%);opacity:0;transition:.3s;pointer-events:none}
+.acard:hover{border-color:rgba(139,92,246,.45);box-shadow:0 24px 60px -16px rgba(139,92,246,.25);transform:translateY(-4px)}
+.acard:hover::before{opacity:1}
+.ahead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:1.3rem;background:linear-gradient(135deg,rgba(6,182,212,.18),rgba(139,92,246,.18));border:1px solid var(--line)}
+.acard h3{font-size:1.25rem}
+.acard .sub{font-size:.9rem;color:var(--muted)}
+.ba{display:grid;gap:10px;padding:16px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;font-size:.78rem;color:var(--muted)}
+.bar{height:10px;border-radius:99px;background:rgba(127,127,127,.15);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.row.b i{background:linear-gradient(90deg,#f43f5e,#f59e0b)}
+.row.a i{background:linear-gradient(90deg,var(--cyan),var(--green))}
+.row em{font-style:normal;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.big{display:flex;align-items:baseline;gap:10px}
+.big b{font-family:'Space Grotesk';font-size:2.4rem;line-height:1;background:linear-gradient(120deg,var(--cyan2),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+.big span{font-size:.84rem;color:var(--muted)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.76rem;color:var(--muted)}
+.steps b{padding:5px 11px;border-radius:8px;border:1px solid var(--line);font-weight:500;color:var(--text);background:rgba(127,127,127,.06)}
+.steps u{text-decoration:none;color:var(--cyan2)}
+.alink{font-size:.86rem;font-weight:600;color:var(--cyan2);display:inline-flex;gap:8px;align-items:center}
+.alink::after{content:'→';transition:transform .25s}
+.acard:hover .alink::after{transform:translateX(5px)}
 
-    /* ── Category groups ──────────────────────────── */
-    .cat-group { margin-bottom: 3.5rem; }
-    .cat-group:last-child { margin-bottom: 0; }
-    .cat-header {
-      display: flex;
-      align-items: center;
-      gap: .75rem;
-      margin-bottom: 1.25rem;
-      padding-bottom: .875rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .cat-label {
-      font-size: .75rem;
-      font-weight: 700;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      color: var(--text);
-      opacity: .45;
-    }
-    .cat-count {
-      font-size: .7rem;
-      font-weight: 500;
-      color: var(--muted);
-      opacity: .6;
-      margin-left: auto;
-    }
+/* stack */
+.stack{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.sk{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card);transition:.3s}
+.sk:hover{border-color:var(--line-hi);transform:translateY(-3px)}
+.sk h4{font-family:'Space Grotesk';font-size:1rem;margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.sk h4 i{font-style:normal;font-size:1.15rem}
+.sk div{display:flex;flex-wrap:wrap;gap:6px}
+.marq{overflow:hidden;margin-top:46px;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.marq div{display:flex;gap:12px;width:max-content;animation:mq 38s linear infinite}
+.marq:hover div{animation-play-state:paused}
+.marq span{padding:9px 18px;border:1px solid var(--line);border-radius:99px;font-size:.84rem;color:var(--muted);white-space:nowrap}
+@keyframes mq{to{transform:translateX(-50%)}}
 
-    /* ── Cards grid ───────────────────────────────── */
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-      gap: 1.25rem;
-    }
+footer{border-top:1px solid var(--line);padding:56px 0 64px;text-align:center;color:var(--muted);font-size:.86rem}
+footer .nm{font-family:'Space Grotesk';font-weight:700;font-size:1.3rem;color:var(--text);margin-bottom:8px}
+footer .lk{display:flex;justify-content:center;gap:22px;margin:18px 0}
+footer .lk a{color:var(--cyan2)}footer .lk a:hover{text-decoration:underline}
+.note{max-width:620px;margin:0 auto;font-size:.8rem;color:var(--dim)}
 
-    /* ── Card ─────────────────────────────────────── */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.75rem;
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: border-color .3s ease, box-shadow .3s ease, transform .3s ease;
-      text-decoration: none;
-      color: inherit;
-      cursor: pointer;
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    .card.visible {
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity .5s ease, transform .5s ease, border-color .3s ease, box-shadow .3s ease;
-    }
-    .card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 70% 20%, rgba(6,182,212,.06) 0%, transparent 60%);
-      pointer-events: none;
-    }
-    .card:hover {
-      border-color: var(--border-hi);
-      box-shadow: 0 0 0 1px rgba(6,182,212,.1), 0 20px 40px rgba(0,0,0,.4);
-      transform: translateY(-3px);
-    }
-    .card.wip { opacity: .6 !important; cursor: default; }
-    .card.wip:hover { transform: none; border-color: var(--border); box-shadow: none; }
+/* modal */
+.modal{position:fixed;inset:0;z-index:100;display:none;background:rgba(3,5,10,.82);backdrop-filter:blur(8px);padding:3vh 3vw}
+.modal.open{display:flex;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.mbox{margin:auto;width:min(1500px,100%);height:100%;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;border:1px solid var(--line-hi);background:var(--bg);box-shadow:0 40px 120px rgba(0,0,0,.6);animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{transform:scale(.96) translateY(14px);opacity:0}}
+.mbar{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--card)}
+.mbar b{font-family:'Space Grotesk';font-size:.98rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbar a,.mbar button{padding:8px 14px;border-radius:9px;border:1px solid var(--line);font-size:.82rem;font-weight:600}
+.mbar a:hover,.mbar button:hover{border-color:var(--line-hi)}
+.mbox iframe{flex:1;border:0;width:100%;background:var(--bg)}
 
-    .card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      margin-bottom: 1.1rem;
-    }
-    .card-icon { font-size: 1.6rem; }
-    .card-badge {
-      font-size: .62rem;
-      font-weight: 700;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      padding: .25rem .65rem;
-      border-radius: 20px;
-    }
-    .badge-live   { background: rgba(34,197,94,.12);  color: var(--green);  border: 1px solid rgba(34,197,94,.25); }
-    .badge-auto   { background: rgba(6,182,212,.12);  color: var(--accent); border: 1px solid rgba(6,182,212,.25); }
-    .badge-wip    { background: rgba(245,158,11,.1);  color: var(--amber);  border: 1px solid rgba(245,158,11,.25); }
-    .badge-demo   { background: rgba(139,92,246,.12); color: var(--purple); border: 1px solid rgba(139,92,246,.25); }
-
-    .card h3 {
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: -.01em;
-      margin-bottom: .6rem;
-      color: var(--text);
-    }
-    .card p {
-      font-size: .8rem;
-      color: var(--muted);
-      line-height: 1.65;
-      flex: 1;
-      margin-bottom: 1.1rem;
-    }
-
-    /* metric pill */
-    .card-metric {
-      display: inline-flex;
-      align-items: center;
-      gap: .4rem;
-      font-size: .72rem;
-      font-weight: 700;
-      color: var(--green);
-      background: rgba(34,197,94,.08);
-      border: 1px solid rgba(34,197,94,.2);
-      border-radius: 20px;
-      padding: .3rem .75rem;
-      margin-bottom: .9rem;
-    }
-    .card-metric svg { width: 11px; height: 11px; fill: var(--green); }
-
-    .card-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: .4rem;
-      margin-bottom: .9rem;
-    }
-    .tag {
-      font-size: .63rem;
-      font-weight: 600;
-      letter-spacing: .05em;
-      color: var(--muted);
-      background: rgba(255,255,255,.04);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: .2rem .55rem;
-    }
-    .tag.hi { border-color: rgba(6,182,212,.2); color: rgba(6,182,212,.8); background: rgba(6,182,212,.06); }
-
-    .card-meta {
-      font-size: .72rem;
-      color: var(--muted);
-      opacity: .6;
-      margin-top: auto;
-      padding-top: .75rem;
-      border-top: 1px solid var(--border);
-    }
-
-    .card-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: .4rem;
-      font-size: .75rem;
-      font-weight: 600;
-      color: var(--accent);
-      margin-top: 1rem;
-    }
-    .card-btn svg { width: 13px; height: 13px; stroke: var(--accent); transition: transform .2s; }
-    .card:hover .card-btn svg { transform: translateX(3px); }
-    .card-btn.disabled { color: var(--muted); pointer-events: none; }
-    .card-btn.disabled svg { stroke: var(--muted); }
-
-    /* divider between sections */
-    .section-divider {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 0 2rem;
-    }
-    .section-divider hr {
-      border: none;
-      border-top: 1px solid var(--border);
-    }
-
-    /* ── Footer ───────────────────────────────────── */
-    footer {
-      text-align: center;
-      padding: 3rem 2rem;
-      font-size: .78rem;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
-      margin-top: 4rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: .75rem;
-    }
-    footer .footer-name {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: .9rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, #e2e8f0, var(--accent));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    footer a {
-      color: var(--accent);
-      text-decoration: none;
-      opacity: .8;
-      transition: opacity .2s;
-    }
-    footer a:hover { opacity: 1; }
-    footer .footer-links { display: flex; gap: 1.5rem; align-items: center; }
-  </style>
+@media(max-width:900px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .pipe{grid-template-columns:1fr}.node,.node:first-child,.node:last-child{border-radius:0}.node:first-child{border-radius:18px 18px 0 0}.node:last-child{border-radius:0 0 18px 18px}.flow{display:none}
+  .auto{grid-template-columns:1fr}.links a:not(.keep){display:none}
+}
+@media(max-width:520px){.wrap{padding:0 18px}.grid{grid-template-columns:1fr}section{padding:76px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 
-  <!-- ── Disclaimer ───────────────────────────────── -->
-  <div class="disclaimer">
-    <strong>Notice:</strong>&nbsp; All data displayed across this portfolio is fictional and generated for demonstration purposes only.
-    No proprietary, confidential, or personally identifiable information is included. Automated jobs shown do not run in this environment.
-  </div>
-
-  <!-- ── Hero ─────────────────────────────────────── -->
-  <section class="hero">
-    <div class="hero-eyebrow">Supply Chain Intelligence · Automation · Analytics</div>
-    <h1>Brian YT Shin<br>Portfolio</h1>
-    <p class="hero-sub">
-      Senior Manager — Supply Chain at Verizon. Specializing in logistics automation, data pipeline engineering,
-      and interactive analytics dashboards — built with Python, SAP scripting, and Google Apps Script.
-    </p>
-    <div class="hero-badges">
-      <span class="hero-badge cyan">Python</span>
-      <span class="hero-badge cyan">SAP GUI Scripting</span>
-      <span class="hero-badge cyan">Google Apps Script</span>
-      <span class="hero-badge green">Chart.js · Plotly</span>
-      <span class="hero-badge green">Windows Scheduler</span>
-      <span class="hero-badge purple">Logistics · Reverse Ops</span>
-    </div>
-    <div class="scroll-hint">
-      <span>Scroll to explore</span>
-      <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
-      </svg>
-    </div>
-  </section>
-
-  <!-- ── Dashboards ────────────────────────────────── -->
-  <div class="section">
-    <div class="section-header">
-      <div class="section-label">Live Dashboards</div>
-      <div class="section-title">Analytics Dashboards</div>
-      <div class="section-desc">Interactive dashboards built on Python data pipelines and Google Apps Script web apps — shown here with dummy data.</div>
-    </div>
-
-    <!-- Inventory -->
-    <div class="cat-group">
-      <div class="cat-header">
-        <span class="cat-label">Inventory</span>
-        <span class="cat-count">2 dashboards</span>
-      </div>
-      <div class="cards-grid">
-
-        <a class="card" href="dashboards/wh99-storage/index.html">
-          <div class="card-top">
-            <span class="card-icon">👷</span>
-            <span class="card-badge badge-demo">Demo</span>
-          </div>
-          <h3>Manual Storage Dashboard</h3>
-          <p>Inventory status and capacity analysis. SKU-level stacking, disposition breakdown, and historical trend — updated weekly via automated Python pipeline.</p>
-          <div class="card-tags">
-            <span class="tag hi">Python</span>
-            <span class="tag hi">Apps Script</span>
-            <span class="tag">Chart.js</span>
-            <span class="tag">Verizon Ops</span>
-          </div>
-          <div class="card-meta">Weekly · Dummy data</div>
-          <span class="card-btn">
-            View Dashboard
-            <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-          </span>
-        </a>
-
-        <a class="card" href="dashboards/wh41-rtv/index.html">
-          <div class="card-top">
-            <span class="card-icon">📦</span>
-            <span class="card-badge badge-demo">Demo</span>
-          </div>
-          <h3>Accessory Return-to-Vendor & Bid Sale Storage Location Dashboard</h3>
-          <p>Accessory return-to-vendor (RTV) and Bid Sale storage overview. OEM/Model classification, disposition analysis — daily automated updates via Python + Apps Script pipeline.</p>
-          <div class="card-tags">
-            <span class="tag hi">Python</span>
-            <span class="tag hi">Apps Script</span>
-            <span class="tag">Chart.js</span>
-            <span class="tag">Verizon Ops</span>
-          </div>
-          <div class="card-meta">Daily · Dummy data</div>
-          <span class="card-btn">
-            View Dashboard
-            <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-          </span>
-        </a>
-
-      </div>
-    </div>
-
-    <!-- Reconciliation -->
-    <div class="cat-group">
-      <div class="cat-header">
-        <span class="cat-label">Reconciliation</span>
-        <span class="cat-count">1 dashboard</span>
-      </div>
-      <div class="cards-grid">
-
-        <a class="card" href="dashboards/3pl-recon/index.html">
-          <div class="card-top">
-            <span class="card-icon">🔍</span>
-            <span class="card-badge badge-demo">Demo</span>
-          </div>
-          <h3>3PL Recon Dashboard</h3>
-          <p>IMEI-based inventory reconciliation tracking Missing, Mismatch, and Duplicate records across Verizon, 3PL #1, and 3PL #2. Fully automated via Windows Task Scheduler.</p>
-          <div class="card-tags">
-            <span class="tag hi">Python</span>
-            <span class="tag hi">Apps Script</span>
-            <span class="tag">Plotly</span>
-            <span class="tag hi">Windows Scheduler</span>
-          </div>
-          <div class="card-meta">Daily automated batch · Dummy data</div>
-          <span class="card-btn">
-            View Dashboard
-            <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-          </span>
-        </a>
-
-      </div>
+<nav>
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><i>BS</i> Brian YT Shin</a>
+    <div class="links">
+      <a href="#how">How it works</a><a href="#dash" class="keep">Dashboards</a><a href="#auto" class="keep">Automation</a><a href="#stack">Stack</a>
+      <button class="theme" id="theme" aria-label="Toggle theme" title="Toggle theme">◐</button>
     </div>
   </div>
+  <div id="progress"></div>
+</nav>
 
-  <div class="section-divider"><hr></div>
-
-  <!-- ── Case Studies ──────────────────────────────── -->
-  <div class="section">
-    <div class="section-header">
-      <div class="section-label">Automation Case Studies</div>
-      <div class="section-title">Process Automation Projects</div>
-      <div class="section-desc">End-to-end automation solutions eliminating manual work, reducing error rates, and accelerating operational reporting.</div>
+<header class="hero" id="top">
+  <canvas id="net"></canvas>
+  <div class="wrap hero-in">
+    <span class="eyebrow"><b></b> Supply chain · reverse logistics</span>
+    <h1>I build <span class="grad" id="word">dashboards</span><span class="caret"></span><br>that run themselves.</h1>
+    <p class="lead">Senior supply-chain manager at Verizon who ships production tools: interactive dashboards, SAP GUI robots and Google Apps Script pipelines — with no servers to babysit and no licenses to buy.</p>
+    <div class="cta">
+      <a class="btn p" href="#dash">Explore the dashboards →</a>
+      <a class="btn g" href="#auto">See the automation</a>
     </div>
-
-    <div class="cat-group">
-      <div class="cat-header">
-        <span class="cat-label">Data & Reporting</span>
-        <span class="cat-count">2 projects</span>
-      </div>
-      <div class="cards-grid">
-
-        <a class="card" href="case-studies/lots-analysis/index.html">
-          <div class="card-top">
-            <span class="card-icon">📊</span>
-            <span class="card-badge badge-auto">Automation</span>
-          </div>
-          <h3>Bid Sale Lot Reconciliation Automation</h3>
-          <p>Automated lot reconciliation and consolidation across multiple 3PL providers. Eliminates manual Excel work with Python-driven data consolidation and Scripting Tracker integration.</p>
-          <div class="card-metric">
-            <svg viewBox="0 0 12 12"><path d="M6 1l1.5 3 3.5.5-2.5 2.5.5 3.5L6 9l-3 1.5.5-3.5L1 4.5 4.5 4z"/></svg>
-            75% time reduction · 2 hr → 30 min/day
-          </div>
-          <div class="card-tags">
-            <span class="tag hi">Python</span>
-            <span class="tag hi">Scripting Tracker</span>
-            <span class="tag">Excel Automation</span>
-            <span class="tag">openpyxl</span>
-          </div>
-          <span class="card-btn">
-            View Case Study
-            <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-          </span>
-        </a>
-
-        <a class="card" href="case-studies/sap-bid-fix/index.html">
-          <div class="card-top">
-            <span class="card-icon">⚙️</span>
-            <span class="card-badge badge-auto">Automation</span>
-          </div>
-          <h3>SAP Bid Sale Order Correction Automation</h3>
-          <p>SAP GUI scripting automation to detect and correct bid sale order discrepancies — with parallel background processing across multiple warehouse sites simultaneously.</p>
-          <div class="card-metric">
-            <svg viewBox="0 0 12 12"><path d="M6 1l1.5 3 3.5.5-2.5 2.5.5 3.5L6 9l-3 1.5.5-3.5L1 4.5 4.5 4z"/></svg>
-            85% time reduction · ~2 hr saved/day
-          </div>
-          <div class="card-tags">
-            <span class="tag hi">SAP GUI Scripting</span>
-            <span class="tag hi">Scripting Tracker</span>
-            <span class="tag hi">Python</span>
-            <span class="tag">Win32API</span>
-            <span class="tag">Parallel Processing</span>
-          </div>
-          <span class="card-btn">
-            View Case Study
-            <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-          </span>
-        </a>
-
-      </div>
-    </div>
-
-    <div class="cat-group">
-      <div class="cat-header">
-        <span class="cat-label">Workflow Automation</span>
-        <span class="cat-count">2 projects</span>
-      </div>
-      <div class="cards-grid">
-
-        <a class="card" href="case-studies/acl-automation/index.html">
-          <div class="card-top">
-            <span class="card-icon">✅</span>
-            <span class="card-badge badge-auto">Automation</span>
-          </div>
-          <h3>Wireless Accessory Master Data Entry Automation</h3>
-          <p>Automated SKU validation and matrix reconciliation using Google Apps Script. Enforces business rules on each record — eliminating manual review and data entry errors.</p>
-          <div class="card-metric">
-            <svg viewBox="0 0 12 12"><path d="M6 1l1.5 3 3.5.5-2.5 2.5.5 3.5L6 9l-3 1.5.5-3.5L1 4.5 4.5 4z"/></svg>
-            Data accuracy ↑ · Validation rules enforced
-          </div>
-          <div class="card-tags">
-            <span class="tag hi">Google Apps Script</span>
-            <span class="tag hi">Python</span>
-            <span class="tag">SKU Validation</span>
-            <span class="tag">Google Sheets</span>
-          </div>
-          <span class="card-btn">
-            View Case Study
-            <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-          </span>
-        </a>
-
-        <a class="card" href="case-studies/crossdock/index.html">
-          <div class="card-top">
-            <span class="card-icon">🚦</span>
-            <span class="card-badge badge-wip">WIP</span>
-          </div>
-          <h3>CrossDock Shipment Workflow Automation</h3>
-          <p>End-to-end CrossDock workflow automation. Gmail parsing for inbound shipment notifications, automated reply dispatch, and real-time Google Sheets status updates.</p>
-          <div class="card-tags">
-            <span class="tag hi">Google Apps Script</span>
-            <span class="tag">Gmail API</span>
-            <span class="tag">Google Sheets</span>
-            <span class="tag">Email Automation</span>
-          </div>
-          <span class="card-btn">
-            View Case Study
-            <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-          </span>
-        </a>
-
-      </div>
+    <div class="stats">
+      <div class="stat"><b data-n="7">0</b><span>live dashboards</span></div>
+      <div class="stat"><b data-n="5">0</b><span>automation tools</span></div>
+      <div class="stat"><b data-n="0">0</b><span>servers to maintain</span></div>
     </div>
   </div>
+  <div class="scroll">scroll<i></i></div>
+</header>
 
-  <!-- ── Footer ────────────────────────────────────── -->
-  <footer>
-    <div class="footer-name">Brian YT Shin</div>
-    <div class="footer-links">
-      <a href="https://www.linkedin.com/in/yong-tae-brian-shin-54790593/" target="_blank" rel="noopener">
-        LinkedIn
-      </a>
-      <span style="color:var(--border);font-size:1rem;">·</span>
-      <a href="https://github.com/Terabyte2561" target="_blank" rel="noopener">
-        GitHub
-      </a>
+<section id="how" class="wrap">
+  <div class="sec-h reveal">
+    <div class="kicker">How it works</div>
+    <h2>From inbox attachment to decision-ready chart — untouched by human hands.</h2>
+    <p>Every dashboard below follows the same four-stage pattern. Hover a stage to see what happens inside.</p>
+  </div>
+  <div class="pipe reveal" id="pipe">
+    <div class="flow"></div>
+    <div class="node"><div class="n">01 · CAPTURE</div><h3>Sources</h3><p>Scheduled SAP exports, 3PL emails and Drive files arrive on their own — nobody forwards anything.</p><ul><li>SAP GUI scripting</li><li>Gmail attachments</li><li>Drive sync</li></ul></div>
+    <div class="node"><div class="n">02 · TRANSFORM</div><h3>Python &amp; Apps Script</h3><p>Parse, reconcile, enrich and cost every row. Business rules live in code, not in someone's head.</p><ul><li>pandas</li><li>openpyxl</li><li>Apps Script</li></ul></div>
+    <div class="node"><div class="n">03 · SNAPSHOT</div><h3>Versioned history</h3><p>Each run is stored as a dated snapshot, so every KPI can show day-over-day, week-over-week and since-launch change.</p><ul><li>Sheets</li><li>Drive</li><li>JSON cubes</li></ul></div>
+    <div class="node"><div class="n">04 · SERVE</div><h3>Single-file dashboards</h3><p>One HTML file per dashboard — charts, filters and animations included. Opens instantly, works on a phone.</p><ul><li>Chart.js</li><li>Plotly</li><li>Apps Script web app</li></ul></div>
+  </div>
+  <div class="promise reveal"><span>No servers</span><span>No licenses</span><span>No manual refresh</span><span>One URL per dashboard</span></div>
+</section>
+
+<section id="dash" class="wrap">
+  <div class="sec-h reveal">
+    <div class="kicker">Dashboards &amp; tools</div>
+    <h2>Production dashboards, re-skinned with synthetic data.</h2>
+    <p>These are the real pages — same code, same charts, same interactions — with every name, SKU, quantity and cost replaced. Hover a card for a quick view, or open it full-screen.</p>
+  </div>
+  <div class="chips reveal" id="chips"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="auto" class="wrap">
+  <div class="sec-h reveal">
+    <div class="kicker">Automation case studies</div>
+    <h2>Robots for the work nobody wants to do twice.</h2>
+    <p>SAP GUI scripting, parallel processing and mail-driven workflows that replace repetitive, error-prone manual steps.</p>
+  </div>
+  <div class="auto" id="auto-grid"></div>
+</section>
+
+<section id="stack" class="wrap">
+  <div class="sec-h reveal">
+    <div class="kicker">Toolbox</div>
+    <h2>Boring, durable technology — on purpose.</h2>
+    <p>Everything is built to keep running when its author is on vacation.</p>
+  </div>
+  <div class="stack reveal">
+    <div class="sk"><h4><i>🐍</i> Data &amp; automation</h4><div><span class="tag k">Python</span><span class="tag">pandas</span><span class="tag">openpyxl</span><span class="tag">pdfplumber</span><span class="tag">Windows Task Scheduler</span></div></div>
+    <div class="sk"><h4><i>🤖</i> SAP robotics</h4><div><span class="tag k">SAP GUI Scripting</span><span class="tag">Win32 API</span><span class="tag">Parallel sessions</span><span class="tag">Popup handling</span></div></div>
+    <div class="sk"><h4><i>☁️</i> Google platform</h4><div><span class="tag k">Apps Script</span><span class="tag">Sheets</span><span class="tag">Drive</span><span class="tag">Gmail</span><span class="tag">clasp</span></div></div>
+    <div class="sk"><h4><i>📊</i> Visualisation</h4><div><span class="tag k">Chart.js</span><span class="tag k">Plotly</span><span class="tag">ApexCharts</span><span class="tag">DataTables</span><span class="tag">Vanilla JS</span></div></div>
+    <div class="sk"><h4><i>🧠</i> AI-assisted build</h4><div><span class="tag k">Claude Code</span><span class="tag">Rapid prototyping</span><span class="tag">Test-by-screenshot</span></div></div>
+    <div class="sk"><h4><i>🎨</i> Product thinking</h4><div><span class="tag">Light &amp; dark themes</span><span class="tag">Responsive</span><span class="tag">Delta KPIs</span><span class="tag">Access control</span></div></div>
+  </div>
+  <div class="marq" aria-hidden="true"><div id="marq"></div></div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="nm">Brian YT Shin</div>
+    <div>Supply chain · Reverse logistics · Verizon Reverse Ops</div>
+    <div class="lk">
+      <a href="https://www.linkedin.com/in/yong-tae-brian-shin-54790593/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/Terabyte2561" target="_blank" rel="noopener">GitHub</a>
     </div>
-    <div>Operations Analyst · Logistics Automation · Verizon Reverse Ops</div>
-  </footer>
+    <p class="note">Everything on this site is a personal demonstration, not an official Verizon site. Verizon and its logo are trademarks of their owner. Partner, product and SKU names, quantities, costs and valuations shown are fictional or randomly generated; no confidential or personal data is included. Scheduled jobs shown do not run in this environment.</p>
+  </div>
+</footer>
 
-  <script>
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.add('visible');
-          observer.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.08 });
-    document.querySelectorAll('.card').forEach(c => observer.observe(c));
-  </script>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Quick view">
+  <div class="mbox">
+    <div class="mbar"><b id="mtitle"></b><a id="mopen" href="#" target="_blank" rel="noopener">Open full page ↗</a><button id="mclose">Close ✕</button></div>
+    <iframe id="mframe" title="Dashboard quick view" loading="lazy"></iframe>
+  </div>
+</div>
 
+<script>
+/* ---------- data ---------- */
+const DASH = [
+  {slug:'wh41-rtv', cat:'Inventory', t:'Accessory RTV & Bid Sale',
+   hook:'Daily health check on accessory inventory waiting to go back to vendors or to auction — across two 3PLs.',
+   b:['Six-bucket aging and OEM stacks expose what has been stuck for 90+ days','Every KPI carries day-over-day, week-over-week and since-launch deltas','Cost back-filled per SKU × quantity, so aging has a dollar value'],
+   tags:[['Python',1],['Chart.js',1],['Apps Script',0],['Gmail pipeline',0]]},
+  {slug:'wh99-storage', cat:'Inventory', t:'Manual Storage (WH-99)',
+   hook:'Capacity command-center for a manually stacked warehouse zone — are we about to run out of floor?',
+   b:['Utilization against a 65% target with a 34-day trend and daily change','Top-15 SKUs × age band for every disposition category','365+ day items and weekly biggest gainers / reducers'],
+   tags:[['Python',1],['Plotly',1],['Email alerts',0]]},
+  {slug:'sap-daily-inventory', cat:'Inventory', t:'Inventory & Valuation',
+   hook:'Daily SAP inventory, valued — squeezed into a ~6,000-cell cube that pivots instantly in the browser.',
+   b:['Stage → storage location → SKU-type drill-down with a Units ⇄ Value switch','5G include / exclude toggle and 30-day trend by SKU type','Top models by value; weekly cost blended by valuation type'],
+   tags:[['Python',1],['SAP',1],['Chart.js',0],['Apps Script',0]]},
+  {slug:'outbound', cat:'Outbound', t:'Outbound SLA & Aging',
+   hook:'Are we shipping on time? SLA, order aging and today\'s pick queue by channel — measured in business hours.',
+   b:['SLA clock skips weekends and US holidays','Daily / weekly / monthly heatmaps per channel','Open-order aging table plus a morning briefing for the Vqrhel line'],
+   tags:[['Python',1],['Chart.js',1],['DataTables',0]]},
+  {slug:'3pl-recon', cat:'Reconciliation', t:'3PL Recon',
+   hook:'IMEI-level reconciliation between our books and the 3PLs\' — rebuilt every morning, automatically.',
+   b:['Missing / Mismatch / Duplicate per site, each with a vs-yesterday delta','Since-launch scorecard that shows the backlog shrinking','Composition by site, mismatch type and material type'],
+   tags:[['Python',1],['Plotly',1],['Windows Scheduler',1]]},
+  {slug:'forecast-accuracy', cat:'Inbound', t:'Inbound Forecast Accuracy',
+   hook:'Did the forecast match what actually hit the dock? Weekly and monthly accuracy against a 90–110% goal.',
+   b:['Three switchable views per site: accuracy, variance, heatmap','Monthly accuracy with a 4-month rolling average','Forecast revision tracker — week-over-week plan change'],
+   tags:[['Python',1],['Chart.js',1],['ApexCharts',0],['pdfplumber',0]]},
+  {slug:'device-total', cat:'Inventory', t:'3PL Device Total',
+   hook:'Every device across both 3PLs — automated storage vs manual, by age, disposition and location, with a bin-utilization gauge.',
+   b:['ASRS bin utilization gauge plus a 13-snapshot trend with change bars','Six aging buckets by disposition, storage location and OEM','Movement vs previous snapshot: location-to-location flow'],
+   tags:[['Python',1],['Chart.js',1],['Gmail pipeline',0],['Apps Script',0]]}
+];
+const AUTO = [
+  {href:'case-studies/lots-analysis/index.html', ico:'📊', t:'Bid Sale Lot Reconciliation', sub:'Consolidates lot files from several 3PLs into one reconciled view — no more copy-paste Excel marathons.',
+   before:['2 hr',100],after:['30 min',25], big:['75%','less time per day'], steps:['Collect files','Consolidate','Reconcile','Tracker update']},
+  {href:'case-studies/sap-bid-fix/index.html', ico:'⚙️', t:'SAP Bid Sale Order Correction', sub:'A SAP GUI robot finds and fixes bid-sale order discrepancies — running warehouse sites in parallel in the background.',
+   before:['~2.3 hr',100],after:['~20 min',15], big:['85%','less time per day'], steps:['Detect','Fix in SAP','Parallel sites','Log result']},
+  {href:'case-studies/imei-search/index.html', ico:'🔎', t:'IMEI Search Tool', sub:'Paste a list of IMEIs, get a spreadsheet back in about a minute — searched across a multi-gigabyte master no spreadsheet can open.',
+   big:['Self-service','no more one-off data pulls'], steps:['Paste IMEIs','Chunked read','Match','Sheet / Excel']},
+  {href:'case-studies/crossdock/index.html', ico:'🚦', t:'CrossDock Shipment Workflow', sub:'Fully automated: parses inbound shipment emails, creates the follow-up SAP orders, tracks freight and keeps a live tracker — no manual steps.',
+   big:['Fully automated','inbox → SAP → tracker'], steps:['Parse email','Create order','Track freight','Reply + Sheet']},
+  {href:'case-studies/acl-automation/index.html', ico:'✅', t:'Master-Data Entry Automation', sub:'Apps Script validation chain that enforces business rules on every new SKU row before it reaches the 3PL.',
+   big:['100%','rows rule-checked'], steps:['Enter SKU','Validate rules','Reconcile matrix','Submit']}
+];
+const STACK = ['Python','SAP GUI Scripting','Google Apps Script','Chart.js','Plotly','ApexCharts','pandas','openpyxl','Gmail automation','Drive-served HTML','Windows Task Scheduler','Delta KPIs','Dark / light themes','Responsive layouts','Claude Code'];
+
+/* ---------- render ---------- */
+const $ = s => document.querySelector(s);
+const cats = ['All', ...new Set(DASH.map(d => d.cat))];
+$('#chips').innerHTML = cats.map((c, i) => `<button class="chip${i ? '' : ' on'}" data-c="${c}">${c}</button>`).join('');
+$('#grid').innerHTML = DASH.map((d, i) => `
+  <article class="card reveal" data-c="${d.cat}" style="transition-delay:${(i % 3) * 70}ms">
+    <div class="shot" data-q="${i}"><span class="cat">${d.cat}</span>
+      <img loading="lazy" src="assets/thumbs/${d.slug}.jpg" alt="${d.t} preview"><div class="qv"><span>▶ Quick view</span></div></div>
+    <div class="body">
+      <h3>${d.t}</h3><p class="hook">${d.hook}</p>
+      <ul class="bul">${d.b.map(x => `<li>${x}</li>`).join('')}</ul>
+      <div class="tags">${d.tags.map(t => `<span class="tag${t[1] ? ' k' : ''}">${t[0]}</span>`).join('')}</div>
+      <div class="acts"><button data-q="${i}">Quick view</button><a class="open" href="dashboards/${d.slug}/index.html">Open full ↗</a></div>
+    </div></article>`).join('');
+$('#auto-grid').innerHTML = AUTO.map((a, i) => `
+  <a class="acard reveal" href="${a.href}" style="transition-delay:${i * 70}ms">
+    <div class="ahead"><div><h3>${a.t}</h3></div><div class="ico">${a.ico}</div></div>
+    <p class="sub">${a.sub}</p>
+    ${a.before ? `<div class="ba">
+      <div class="row b"><span>Before</span><div class="bar"><i data-w="${a.before[1]}"></i></div><em>${a.before[0]}</em></div>
+      <div class="row a"><span>After</span><div class="bar"><i data-w="${a.after[1]}"></i></div><em>${a.after[0]}</em></div></div>` : ''}
+    <div class="big"><b>${a.big[0]}</b><span>${a.big[1]}</span></div>
+    <div class="steps">${a.steps.map((s, k) => `${k ? '<u>→</u>' : ''}<b>${s}</b>`).join('')}</div>
+    <span class="alink">Read the case study</span></a>`).join('');
+$('#marq').innerHTML = [...STACK, ...STACK].map(s => `<span>${s}</span>`).join('');
+
+/* ---------- filter ---------- */
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
+  document.querySelectorAll('#grid .card').forEach(c => c.classList.toggle('hide', b.dataset.c !== 'All' && c.dataset.c !== b.dataset.c));
+});
+
+/* ---------- modal ---------- */
+const modal = $('#modal'), frame = $('#mframe');
+function openQ(i) {
+  const d = DASH[i]; $('#mtitle').textContent = d.t + ' — quick view';
+  $('#mopen').href = 'dashboards/' + d.slug + '/index.html';
+  frame.src = 'dashboards/' + d.slug + '/index.html';
+  modal.classList.add('open'); document.body.style.overflow = 'hidden';
+}
+function closeQ() { modal.classList.remove('open'); frame.src = 'about:blank'; document.body.style.overflow = ''; }
+document.addEventListener('click', e => { const q = e.target.closest('[data-q]'); if (q) openQ(+q.dataset.q); });
+$('#mclose').onclick = closeQ;
+modal.addEventListener('click', e => { if (e.target === modal) closeQ(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQ(); });
+
+/* ---------- spotlight on cards ---------- */
+document.addEventListener('pointermove', e => {
+  const c = e.target.closest('.card,.acard'); if (!c) return;
+  const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+});
+
+/* ---------- reveal, counters, bars ---------- */
+const io = new IntersectionObserver(es => es.forEach(en => {
+  if (!en.isIntersecting) return; en.target.classList.add('in');
+  en.target.querySelectorAll('.bar i').forEach(b => b.style.width = b.dataset.w + '%');
+  io.unobserve(en.target);
+}), {threshold: .12});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+function count(el) {
+  const n = +el.dataset.n, t0 = performance.now(), D = 1300;
+  (function f(t) { const p = Math.min(1, (t - t0) / D); el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(t0);
+}
+setTimeout(() => document.querySelectorAll('.stat b').forEach(count), 500);
+
+/* ---------- typed word ---------- */
+const words = ['dashboards', 'automation', 'pipelines', 'decisions'], w = $('#word'); let wi = 0, ci = words[0].length, del = true;
+(function tick() {
+  const cur = words[wi];
+  if (del) { ci--; if (ci <= 0) { del = false; wi = (wi + 1) % words.length; } }
+  else { ci++; if (ci >= words[wi].length) { del = true; setTimeout(tick, 1500); w.textContent = words[wi]; return; } }
+  w.textContent = words[wi].slice(0, Math.max(ci, 0)) || '​';
+  setTimeout(tick, del ? 45 : 85);
+})();
+setTimeout(() => {}, 0);
+
+/* ---------- nav: progress, active link, theme ---------- */
+const prog = $('#progress');
+addEventListener('scroll', () => {
+  const h = document.documentElement; prog.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
+}, {passive: true});
+const secs = ['how', 'dash', 'auto', 'stack'].map(id => document.getElementById(id));
+const so = new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting) document.querySelectorAll('.links a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
+}), {rootMargin: '-45% 0px -50% 0px'});
+secs.forEach(s => so.observe(s));
+const root = document.documentElement;
+try { const s = localStorage.getItem('pf-theme'); if (s) root.dataset.theme = s; } catch (e) {}
+$('#theme').onclick = () => {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('pf-theme', root.dataset.theme); } catch (e) {}
+};
+document.querySelectorAll('.node').forEach(n => n.addEventListener('mouseenter', () => {
+  document.querySelectorAll('.node').forEach(x => x.classList.toggle('on', x === n));
+}));
+
+/* ---------- hero network canvas ---------- */
+(function () {
+  const cv = $('#net'), ctx = cv.getContext('2d'); let W, H, pts = [], mx = -999, my = -999, vis = true;
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function size() {
+    const dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(90, W * H / 15000)); pts = Array.from({length: n}, () => ({x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35, r: Math.random() * 1.6 + .8}));
+  }
+  addEventListener('resize', size); size();
+  cv.parentElement.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+  cv.parentElement.addEventListener('pointerleave', () => { mx = my = -999; });
+  new IntersectionObserver(es => vis = es[0].isIntersecting).observe(cv);
+  function col(a) { return (root.dataset.theme === 'light' ? 'rgba(8,145,178,' : 'rgba(34,211,238,') + a + ')'; }
+  function frame() {
+    requestAnimationFrame(frame); if (!vis) return; ctx.clearRect(0, 0, W, H);
+    for (const p of pts) {
+      p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1;
+      const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy);
+      if (d < 130) { p.x += dx / d * 1.6; p.y += dy / d * 1.6; }
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fillStyle = col(.7); ctx.fill();
+    }
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 140) { ctx.strokeStyle = col((1 - d / 140) * .35); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    }
+    if (mx > 0) for (const p of pts) { const d = Math.hypot(p.x - mx, p.y - my); if (d < 170) { ctx.strokeStyle = 'rgba(139,92,246,' + (1 - d / 170) * .55 + ')'; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mx, my); ctx.stroke(); } }
+  }
+  if (reduce) { vis = true; frame(); } else frame();
+})();
+</script>
 </body>
 </html>
